@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "When writing or auditing application code, handling authentication/secrets, SQL/HTML inputs, concurrency, or database commands"
 ---
 
 # SECURITY.MD - Security Guardrails

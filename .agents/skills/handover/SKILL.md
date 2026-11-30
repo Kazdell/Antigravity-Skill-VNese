@@ -1,66 +1,52 @@
 ---
 name: handover
 description: >-
-  Tạo tài liệu bàn giao phiên dịch ngược & tái tạo (Session Handover Document)
-  kèm sổ cái bằng chứng (Evidence IDs, SHA-256 digests, VA/RVA coordinates),
-  trạng thái code tái tạo và prompt khởi tạo phiên mới.
+  Đóng gói trạng thái phiên làm việc hiện tại (Git status đa repo, các module đã
+  sửa/kiểm chứng, quyết định kiến trúc hoặc sổ cái Offset/Evidence RE) thành tài
+  liệu bàn giao chuẩn kèm prompt khởi tạo phiên chat mới sạch ngữ cảnh.
 ---
 
-# /handover — Reverse Engineering & Reconstruction Session Handover
+# /handover — Universal Session Handover & Clean-Context Continuity
 
-Đóng gói toàn bộ kết quả điều tra dịch ngược (`evidence_id`, cấu trúc gói tin, địa chỉ hàm) và tiến độ tái tạo tính năng của phiên hiện tại thành tài liệu bàn giao chuẩn (`handover-YYYY-MM-DD.md`).
-
-## 1. Quy trình Thực hiện (3 Bước)
-
-1. **Tổng hợp Hiện trạng & Đóng phiên**:
-   - Xuất gói bằng chứng nếu cần (`export_evidence_bundle`) và đóng sạch các phiên đang mở (`close_binary`).
-   - Kiểm tra trạng thái Git của dự án tái tạo (`git status --short`).
-2. **Tạo File Handover**:
-   - Dùng `write_file` tạo artifact `handover-YYYY-MM-DD.md` trong thư mục Artifact của phiên hội thoại.
-3. **Xuất Prompt Khởi tạo Phiên Mới**:
-   - Cung cấp đoạn prompt ngắn gọn kèm đường dẫn link tới file handover để người dùng copy sang phiên mới.
+Đóng gói toàn bộ tiến độ khi phiên hội thoại đã dài (thay vì `/compact` nhiều lần làm loãng chi tiết) để chuyển sang cửa sổ chat mới với ngữ cảnh tinh gọn 100%.
 
 ---
 
-## 2. Mẫu Tài liệu Chuẩn (`handover-YYYY-MM-DD.md`)
+## 1. Quy Trình Thực Hiện (3 Bước)
+
+1. **Thu Thập Trạng Thái Thực Tế (Batch 1 Lượt)**:
+   - Kiểm tra `git status --short` và nhánh hiện tại của repo (hoặc từng sub-repo đã chạm vào nếu là workspace đa repo như `D:\QLKHDT`).
+   - Nếu đang ở phiên Dịch ngược / Modding: đóng sạch các kết nối phân tích đang mở và đối chiếu `OFFSETS_DICTIONARY.md` / `evidence_id` đã xác minh.
+2. **Ghi Tài Liệu `handover-YYYY-MM-DD.md`**:
+   - Ghi vào thư mục Artifact của phiên hiện tại (hoặc `docs/handover/handover-YYYY-MM-DD.md` nếu dự án có sẵn quy ước lưu nội bộ).
+3. **Xuất Prompt Khởi Tạo Phiên Mới**:
+   - In đoạn prompt ngắn gọn ở cuối phản hồi kèm đường dẫn tuyệt đối tới file `handover-YYYY-MM-DD.md` để User copy sang cuộc trò chuyện mới.
+
+---
+
+## 2. Khung Nội Dung Chuẩn (`handover-YYYY-MM-DD.md`)
 
 ```markdown
-# handover-YYYY-MM-DD.md — [Tên Mục tiêu Dịch ngược / Dự án Tái tạo]
+# Handover YYYY-MM-DD — [Tên Dự Án / Tính Năng]
 
-## 1. Target & Reconstruction Context
-- **Target Artifacts**: `[đường dẫn file binary / APK / ASAR / capture + SHA-256 digest]`
-- **Target Tech Stack (Reconstruction)**: `[Ngôn ngữ + Framework đích]`
-- **REA Session Status**: `CLOSED & CLEAN` (hoặc đường dẫn Evidence Bundle đã xuất)
-- **Last Compile / Verification**: `[PASS / BUILD SUCCESSFUL]`
+## 1. Bối Cảnh & Trạng Thái Môi Trường
+- **Workspace / Sub-repos tác động**: `[đường dẫn + tên nhánh Git]`
+- **Trạng thái Build / Test gần nhất**: `[PASS / Đang dở tại ...]`
 
----
+## 2. Hạng Mục Đã Hoàn Thành & Quyết Định Kiến Trúc
+- `[File / API / Module]`: Tóm tắt thay đổi chính & hợp đồng dữ liệu đã chốt.
+- *(Nếu là RE / Modding)* **Verified Evidence / Offsets**: `Track`, `VA/RVA`, `AOB Signature`, phân loại `Observed` vs `Inferred`.
 
-## 2. Key Reverse Engineered Findings (Evidence Ledger)
-| Hạng mục / Hàm / Endpoint | Tọa độ (VA/RVA / Route / File) | Phân loại (`Observed` / `Inferred`) | Evidence ID & Mô tả cơ chế |
-| :--- | :--- | :--- | :--- |
-| `[Tên hàm / API]` | `0x140001230` / `/api/v1/...` | `Observed` | `ev_...` — [Mô tả ngắn] |
-
----
-
-## 3. Reconstructed Modules & Verification Status
-| File Dự Án Đích | Ánh xạ từ Hành vi Gốc | Trạng thái |
-| :--- | :--- | :--- |
-| `FileName` | `[Hành vi / Thuật toán tương ứng]` | ✅ Verified / ⏳ In Progress |
-
----
-
-## 4. Open Unknowns & Next Steps Queue
-1. **[PRIORITY]** [Hạng mục cần giải mã / tái tạo ngay đầu phiên tới]
-2. **[MEDIUM]** [Hạng mục tiếp theo]
-3. **[UNKNOWN]** [Các nhánh dữ liệu chưa có mẫu capture cần bổ sung]
+## 3. Việc Đang Dở & Hàng Đợi Tiếp Theo (Next Steps Queue)
+1. **[ƯU TIÊN 1]** [Bước cụ thể cần làm ngay khi mở phiên mới + file:line]
+2. **[ƯU TIÊN 2]** [Bước kế tiếp]
+3. **[LƯU Ý / RỦI RO]** [Điểm nghẽn hoặc ràng buộc không được vi phạm]
 ```
 
 ---
 
-## 3. Mẫu Prompt Khởi tạo Phiên Mới (In ra cuối phản hồi)
+## 3. Mẫu Prompt Copy Sang Chat Mới
 
 ```markdown
-### Prompt Khởi tạo Phiên Mới (Copy sang New Chat)
-
-> Tiếp tục dịch ngược và tái tạo dự án **[Tên Project]**. Hãy dùng `read_file` đọc tài liệu bàn giao kèm sổ cái bằng chứng tại link file `handover-YYYY-MM-DD.md` của phiên trước và thực hiện hạng mục số 1 trong phần **Next Steps Queue**.
+> Tiếp tục công việc dự án **[Tên Dự Án]**. Hãy dùng `read_file` đọc tài liệu bàn giao tại `[Đường dẫn tuyệt đối tới handover-YYYY-MM-DD.md]` và thực hiện ngay hạng mục **[ƯU TIÊN 1]** trong phần Next Steps Queue.
 ```

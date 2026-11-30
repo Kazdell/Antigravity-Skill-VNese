@@ -1,21 +1,22 @@
 ---
 name: document
 description: >-
-  Viết và cập nhật tài liệu kỹ thuật cho phân hệ: Doc comments (Javadoc /
-  Rustdoc / XML Docs / Docstrings) cho Service/Utility, OpenAPI/Swagger cho
-  Controller/Handler, và tài liệu kiến trúc / nghiệp vụ Markdown.
+  Viết và đồng bộ tài liệu kỹ thuật khớp 100% mã nguồn thực tế: Doc comments
+  (Rustdoc/XML Docs/JSDoc/Docstrings), OpenAPI/Swagger annotations và tài liệu
+  kiến trúc Markdown.
 ---
 
-# /document — Technical Documentation & API Specs
+# /document — Technical Documentation & API Specification
 
-Đồng bộ tài liệu kỹ thuật và đặc tả API với mã nguồn thực tế của phân hệ.
+Đồng bộ hóa tài liệu hàm, đặc tả API và sơ đồ kiến trúc dựa trên mã nguồn thực tế.
 
-## Quy tắc Thực hiện
+## Quy Tắc Thực Hiện
 
-1. **Doc Comments cho Service / Domain / Utility**:
-   - Viết tài liệu hàm rõ ràng (`///` trong Rust/C#, `/** ... */` trong Java/TS, `"""..."""` trong Python) cho các hàm nghiệp vụ phức tạp và hàm helper dùng chung.
-   - Giữ nguyên mọi comment/docstring hợp lệ đang có trong file.
-2. **OpenAPI / Schema Annotations trên API Handler**:
-   - Khai báo mô tả endpoint và mã phản hồi trực tiếp trên Controller/Handler theo đúng quy ước của dự án (`@Operation`, `#[utoipa::path]`, `[ProducesResponseType]`, FastAPI `summary`/`responses`).
-3. **Tài liệu Kiến trúc & Nghiệp vụ**:
-   - Dùng `read_file` đọc mã nguồn thực tế trước khi viết tài liệu vào thư mục tài liệu của dự án để đảm bảo tên bảng, tên trường DTO và mã trạng thái khớp 100% với code.
+1. **Đọc Code Thật Trước Khi Viết (`read_file`)**:
+   - Đảm bảo tên bảng, trường DTO, kiểu trả về và mã lỗi HTTP khớp tuyệt đối với code hiện hành (không suy diễn).
+2. **Doc Comments Trên Mã Nguồn**:
+   - Bổ sung docstrings ngắn gọn, súc tích (`///`, `/** ... */`, `"""..."""`) cho public API và hàm nghiệp vụ phức tạp; **giữ nguyên** các comment hợp lệ sẵn có.
+3. **Đặc Tả API (OpenAPI / Schema)**:
+   - Cập nhật annotation chuẩn của dự án (`#[utoipa::path]`, `@Operation`, `[ProducesResponseType]`, FastAPI schema).
+4. **Tài Liệu Kiến Trúc**:
+   - Trình bày bằng Markdown gọn sạch kèm sơ đồ Mermaid hợp lệ khi mô tả luồng dữ liệu.

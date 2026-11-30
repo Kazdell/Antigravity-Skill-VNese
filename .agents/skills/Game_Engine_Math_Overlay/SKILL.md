@@ -1,11 +1,33 @@
 ---
 name: Game Engine Architecture & Overlay Mathematics
-description: Core architecture concepts of Unity/Unreal Engine, View Matrix math, World-to-Screen (W2S) algorithms, and GLFW transparent click-through overlay.
+description: Track A (External) architecture — External Performance Guardrails (Batch-Read RPM, Decoupled Threading & VSync), Unity/UE lifecycles, Row/Column-Major W2S math, and GLFW transparent click-through overlay.
 ---
 
 # GAME ENGINE ARCHITECTURE & OVERLAY MATHEMATICS (EXTERNAL)
 
-This skill covers the spatial transformations, native game loops, and independent overlay rendering techniques used to display visual information (such as ESP bounding boxes) on the game screen from out-of-process.
+This skill covers performance-safe external memory polling, spatial transformations, native game loops, and independent overlay rendering techniques from out-of-process.
+
+> **Track Coverage**: This skill covers **Track A (External)** overlay only.
+> For **Track B (Internal)** DirectX SwapChain hook overlay, see [`Code_Injection_Internal_Modding/SKILL.md`](../Code_Injection_Internal_Modding/SKILL.md).
+> For AC stealth caveats on `WDA_EXCLUDEFROMCAPTURE` & overlays, see [`AC_Bypass_Strategy/SKILL.md`](../AC_Bypass_Strategy/SKILL.md).
+
+---
+
+## 0. External Performance Guardrails (MANDATORY)
+
+Poorly paced external trainers cause micro-stutters and high CPU usage. Enforce these 3 rules:
+1. **Batch-Read Structs (1 Syscall Instead of 40)**: Never call `ReadProcessMemory` per field inside an entity loop. Read a contiguous `256–1024 byte` block in **one** `RPM` call into a stack buffer and parse fields locally.
+   ```cpp
+   alignas(16) uint8_t raw[0x200];
+   if (SafeReadBlock(hProc, entityPtr, raw, sizeof(raw))) {
+       float hp = *reinterpret_cast<float*>(raw + OFF_HEALTH);
+       Vector3 pos = *reinterpret_cast<Vector3*>(raw + OFF_POS);
+   }
+   ```
+2. **Decoupled Threads & Sleep Discipline**: Never spin-loop at 100% CPU. Separate **Slow State Poller** (`5–15 Hz`, `sleep_for(100ms)` for entity discovery/inventory/stats) from **Fast ESP Poller** (`60–120 Hz` for ViewMatrix & active positions), sharing a double-buffered snapshot with the Render Thread.
+3. **Foreground-Only Rendering & VSync**: Enable VSync (`glfwSwapInterval(1)`) and sleep `50–100ms` skipping frame rendering whenever the target game window is minimized or unfocused (`GetForegroundWindow()`).
+
+> **W2S Matrix Trap (Row-Major vs Column-Major)**: DirectX/UE matrices are commonly **Row-Major**, while OpenGL/Unity `Matrix4x4` are commonly **Column-Major**. If ESP boxes move inversely or stretch off-screen, transpose the 4×4 indexing (`m[col][row]` vs `m[row][col]`) during Phase-0 Live Probe verification.
 
 ---
 

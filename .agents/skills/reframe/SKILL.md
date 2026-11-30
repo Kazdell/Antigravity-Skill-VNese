@@ -1,19 +1,27 @@
 ---
 name: reframe
 description: >-
-  Làm rõ yêu cầu dịch ngược hoặc tái tạo tính năng mơ hồ, phát hiện điểm mù
-  (blind spots / Unknowns) về giao thức / định dạng binary / kiến trúc đích và
-  chuyển thành đặc tả thực thi chính xác.
+  Quét điểm mù kỹ thuật (Tech stack, Version, Kiến trúc, Ràng buộc, YAGNI hoặc
+  Track RE/Modding) và tái cấu trúc yêu cầu thô thành Sandwich Technical Prompt
+  chặt chẽ trước khi thực thi.
 ---
 
-# /reframe — Requirement Clarification & Blind-Spot Check
+# /reframe — Technical Blind-Spot Scan & Sandwich Prompting
 
-Làm sắc nét các yêu cầu dịch ngược hoặc tái tạo tính năng trước khi lập kế hoạch (`/plan`) hoặc viết code:
+Biến một ý tưởng ngắn hoặc yêu cầu còn mơ hồ thành đặc tả kỹ thuật rõ ràng, không đoán mò, đúng tinh thần Karpathy & YAGNI.
 
-1. **Quét Điểm mù & Bằng chứng Sẵn có (Blind-Spot & Evidence Scan)**:
-   - Kiểm tra nhanh xem mục tiêu người dùng cung cấp thuộc loại nào (Native PE/ELF/Mach-O, APK, Electron ASAR, `.har`/`.pcap`, hay source code dự án đích).
-   - Xác định rõ những gì đã `Observed` (đã có bằng chứng), những gì đang `Inferred` (giả thuyết), và những gì còn `Unknown` (chưa có capture, thiếu khóa giải mã, chưa rõ tham số đầu vào).
-2. **Đặt Câu hỏi Ngắn gọn (nếu cần)**:
-   - Chỉ hỏi 1–3 câu trực diện vào mục tiêu phân tích hoặc quyết định kiến trúc của dự án đích (hoặc dùng công cụ `ask_question`).
-3. **Đóng gói Đặc tả Thực thi (Reframed Spec)**:
-   - Mục tiêu phân tích/tái tạo + Danh sách artifact/file liên quan + Ràng buộc Evidence Provenance & Zero Defensive Redundancy.
+---
+
+## Quy Trình 4 Bước Gọn Sắc
+
+1. **Quét Điểm Mù & Thiên Lệch Kỹ Thuật (Blind-Spot Scan)**:
+   - Kiểm tra các thông số cốt lõi chưa rõ: Phiên bản ngôn ngữ/framework, kiến trúc phân hệ, hợp đồng API/DB, ràng buộc hiệu năng/bảo mật.
+   - *(Nếu là RE / Game Modding)*: Kiểm tra Engine, kiến trúc `x86`/`x64`, Anti-Cheat và chống thiên lệch nhảy vào vá RAM phức tạp (Track A/B) khi có thể khôi phục/sửa mã nguồn trực tiếp (Track C qua `dnSpy`, `jadx`, `gdre_tools`).
+   - Loại bỏ ngay các chi tiết over-engineering không được yêu cầu (YAGNI).
+2. **Đối Chiếu Nhanh Ngữ Cảnh Có Sẵn (`<= 2` bước đọc)**:
+   - Kiểm tra nhanh manifest dự án (`pom.xml`, `package.json`, `Cargo.toml`...) hoặc tài liệu trạng thái (`OFFSETS_DICTIONARY.md`, `.agents/rules/`) để không hỏi lại điều đã có trong repo.
+3. **Hỏi Làm Rõ Ngắn Gọn (2–4 Câu Trực Diện)** nếu thông tin quyết định chưa tồn tại trong codebase.
+4. **Xuất Sandwich Technical Prompt & Đề Xuất Chế Độ Chạy**:
+   - **Top (Guardrails & Strictness)**: Mức độ chặt chẽ (`Ultra-Strict` cho DB migration/security/binary offset; `Baseline` cho tính năng chuẩn; `Creative` cho mẫu giao diện) + các file cấm chạm vào.
+   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song từ Data/Contract -> Core Logic -> Integration/Verify, kèm gợi ý tầng điều phối (`Direct Scalpel` hay `Native Swarm`).
+   - **Bottom (Safety & Verification Gate)**: Điều kiện nghiệm thu biên dịch/test ngắn gọn trước khi hoàn tất.

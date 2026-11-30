@@ -5,6 +5,9 @@ description: Hướng dẫn kỹ thuật dịch ngược, đóng gói, vá class
 
 # KỸ THUẬT MODDING GAME JAVA SWING & JAVASSIST
 
+> **Bước trước**: Cần decompile JAR trước khi patch. Xem `/mod-dump STEP 1E` (jadx workflow).
+> **Bước sau**: Sau khi patch xong → chạy `/mod-test` để verify không có lỗi runtime.
+
 ## 1. Tránh vá trực tiếp Class UI / Class khổng lồ
 *   **Không vá trực tiếp:** Cấm vá trực tiếp các class JFrame/UI chính (như `Project.class`) hoặc các class quá nặng chứa nhiều class ẩn phức tạp.
 *   **Giải pháp:** Viết một lớp Launcher trung gian (ví dụ: `ModLauncher.java`) để chạy mã mod (như bật menu cheat) trước, sau đó dùng phản xạ hoặc gọi trực tiếp `GameMain.main(args)`.

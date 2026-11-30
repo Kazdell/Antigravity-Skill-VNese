@@ -1,31 +1,54 @@
 ---
 name: master
 description: >-
-  Siêu kỹ năng điều phối hợp nhất (Unified Master Pipeline) cho Dịch ngược &
-  Tái tạo tính năng bắc cầu tương đối qua /reframe + /grill-me -> /plan ->
-  /orchestrate + /goal -> /audit với Kim Tự Tháp Đệ Quy (Cấp 1 -> Cấp 5), Kiểm
-  soát Tiến độ 25%-50%-75%-100% ETA và Smart Victory Auditor.
+  Siêu kỹ năng đường ống khép kín đầu-cuối (Unified Master Pipeline): Bắc cầu
+  /code-index + /reframe + /grill-me -> /plan -> /orchestrate + /create + /goal
+  (Unified 3-Tier Native Swarm) -> /audit. Chỉ cần gõ ý tưởng thô.
 ---
 
-# /master — Unified Reverse Engineering & Reconstruction Pipeline (`Relative Bridge + Grill-Me + Goal Protocol`)
+# /master — Unified End-to-End Master Pipeline (`Index + Reframe + Grill-Me -> Plan -> Swarm/Goal -> Audit`)
 
-## Pha 1: Bắc cầu [../reframe/SKILL.md](../reframe/SKILL.md) + [../static-binary-triage/SKILL.md](../static-binary-triage/SKILL.md) + Chế độ `/grill-me`
-1. Đọc và áp dụng quy trình tại [../reframe/SKILL.md](../reframe/SKILL.md) và [../static-binary-triage/SKILL.md](../static-binary-triage/SKILL.md) (khảo sát tĩnh `detail: "summary"`, ghi toàn bộ bảng phát hiện và `evidence_id` vào Artifact, khung chat chỉ tóm tắt 3–5 ý cốt lõi).
-2. **Kích hoạt `<GRILL_ME>` (Trừ khi User ghi `[skip-interview]` hoặc yêu cầu phân tích đơn lẻ đã rõ 100%)**:
-   - Tự kiểm tra nhanh các bằng chứng tĩnh (`<= 3` lệnh summary) nếu câu hỏi có thể trả lời trực tiếp từ binary/artifact.
-   - Với mọi nhánh kiến trúc tái tạo, phạm vi mục tiêu hoặc giả thuyết giao thức cần chốt: đi dọc từng nhánh của cây quyết định bằng công cụ `ask_question` (**hỏi từng câu một — `1 question at a time`**), luôn đặt phương án khuyến nghị lên đầu kèm tiền tố `(Recommended)` cho đến khi thống nhất hoàn toàn với User trước khi sang Pha 2.
+Đường ống điều phối khép kín từ một **ý tưởng thô ngắn gọn** đến khi kiểm chứng bàn giao hoàn chỉnh, kết hợp **Zero-Overhead Execution**, **Unified 3-Tier Native Swarm** và tự động móc nối **Domain Skills** của từng Workspace.
 
-## Pha 2: Bắc cầu [../plan/SKILL.md](../plan/SKILL.md) + [../feature-reconstruction/SKILL.md](../feature-reconstruction/SKILL.md) — Cây Kim Tự Tháp & Cam kết ETA
-1. Đọc và áp dụng quy trình tại [../plan/SKILL.md](../plan/SKILL.md) và [../feature-reconstruction/SKILL.md](../feature-reconstruction/SKILL.md).
-2. Lập kế hoạch `implementation_plan.md` ánh xạ từ các mục `Observed` sang kiến trúc dự án đích theo **Cây Kim Tự Tháp (`1 Domain/Layer = 1 pyramid-lead Cấp 2` $\rightarrow$ Cấp 3..5; `Span of Control <= 4` nhánh/Lead, `<= 4` file/Leaf Worker, tối đa Cấp 5)**, **Ma trận Giao thoa Bất đối xứng theo `evidence_id` trên vùng $(i \cap i+1)$** và công bố **Tổng `100% ETA` (Trần tối đa `120% ETA`, kèm đệm động $\Delta \in [5\%, 10\%]$ tỉ lệ nghịch với thời gian: $\le 6\text{p}$ dùng $10\%$, $\ge 60\text{p}$ tối đa $5\%$)** cho User **trước khi** khởi chạy bất kỳ Subagent nào.
+---
 
-## Pha 3: Bắc cầu [../orchestrate/SKILL.md](../orchestrate/SKILL.md) + [../create/SKILL.md](../create/SKILL.md) + Chế độ `/goal`
-1. Đọc và thực thi đúng quy trình 4 pha tại [../orchestrate/SKILL.md](../orchestrate/SKILL.md) kết hợp [../create/SKILL.md](../create/SKILL.md):
-   - Tác vụ `<= 5` file / `<= 2` binary: Cấp 1 trực tiếp thực thi (`0` Subagent).
-   - Tác vụ `> 5` file hoặc dịch ngược/tái tạo đa tầng (cả Read-Only Audit lẫn Reconstruction): Bắt buộc định nghĩa và khởi tạo `pyramid-lead` (1 Lead Cấp 2/Layer, tự đẻ tiếp Cấp 3..5), `pyramid-worker`, `victory-auditor` trên `Workspace: "inherit"` (cấm gọi `research` phẳng); bật hội thoại ngầm 1 bậc (`Max 1 Peer Ping-Pong` + `[50% MILESTONE PUSH]`) và kiểm soát tiến độ chủ động bằng `schedule` tại các mốc có đệm động `25%+Δ - 50%+Δ - 75%+Δ - 100%+Δ` (chỉ cưỡng chế thúc giục / `kill` khi chạm trần `120% ETA`).
-2. **Kích hoạt `<GOAL>` (Autonomous Goal Persistence Loop)**:
-   - Thiết lập danh sách nghĩa vụ tái tạo (`Obligation Ledger / Goal Checklist`). Không được dừng lại giữa chừng khi mục tiêu chưa đạt 100%; nếu có nhánh chậm/kẹt hoặc lệch giao thức vùng giao, tự động kích hoạt `Work Stealing` (ở 50% ETA), `Fast-Track Takeover` (ở 75% ETA) hoặc vòng sửa bổ sung cho tới khi toàn bộ nghĩa vụ đạt `100% PASS`.
+## Pha 1: Định Vị Context (`../code-index/SKILL.md`) + Quét Điểm Mù (`../reframe/SKILL.md`) + `/grill-me`
 
-## Pha 4: Bắc cầu [../audit/SKILL.md](../audit/SKILL.md) — Hậu kiểm `Victory Auditor`, Biên dịch & Đóng phiên
-1. Đọc và áp dụng quy trình thẩm định tại [../audit/SKILL.md](../audit/SKILL.md) kết hợp báo cáo `VICTORY_VERIFIED` từ `victory-auditor` (Cấp 1–3).
-2. **Final Cleanup & Verify**: Đóng toàn bộ phiên REA đang mở (`close_binary`). Nếu có sửa Backend dự án đích, chỉ Cấp 1 chạy **1 lệnh kiểm tra biên dịch nhanh ở bước cuối cùng** (nếu biên dịch báo lỗi, theo chế độ `<GOAL>` phải tự sửa dứt điểm đến khi biên dịch thành công; chỉ chạy scoped Golden I/O test khi User yêu cầu).
+1. **Tự Động Định Vị Ngữ Cảnh (User không cần đính kèm `@file` thủ công)**:
+   - Nếu dự án có `.agents/state/SERVICE_INDEX.md`, đọc ngay file đó + dùng `semble search` (theo [../code-index/SKILL.md](../code-index/SKILL.md)) để định vị chính xác các file/API liên quan trong `<= 3` bước gộp song song.
+   - Nhận diện các **Workspace Domain Skills** hiện có (VD: `qlkhdt-be-feature`, `qlkhdt-fe-screen`, `qlkhdt-api-bridge` ở `D:\QLKHDT`; hoặc `mod-plan`, `AC_Bypass_Strategy`, `Reverse_Engineering_Offsets` ở `D:\Modding`).
+2. **Quét Điểm Mù Kỹ Thuật (`[../reframe/SKILL.md](../reframe/SKILL.md)`)**:
+   - Kiểm tra các điểm mù kiến trúc, version, hợp đồng API/DB, ràng buộc bảo mật/hiệu năng (hoặc Track A/B/C nếu là RE) và lược bỏ chi tiết thừa theo YAGNI.
+3. **Kích Hoạt `<GRILL_ME>`** *(Bỏ qua nếu User ghi `[skip-interview]` hoặc mọi nhánh đã rõ 100%)*:
+   - Không hỏi những gì đã tự đọc được từ codebase/index.
+   - Với mọi nhánh nghiệp vụ, kiến trúc hoặc phạm vi cần chốt: dùng `ask_question` đi từng điểm quyết định rõ ràng (luôn đặt phương án khuyến nghị lên đầu kèm tiền tố `(Recommended)`) cho đến khi thống nhất hoàn toàn mới sang Pha 2.
+
+---
+
+## Pha 2: Thiết Kế Kiến Trúc & Khóa Hợp Đồng Biên (`../plan/SKILL.md`)
+
+1. Đọc và áp dụng [../plan/SKILL.md](../plan/SKILL.md) để ghi kế hoạch vào Artifact `implementation_plan.md`:
+   - **Blast Radius & File Ownership**: Liệt kê chính xác các phân hệ/repo và tách quyền sở hữu file độc lập (cấm để 2 worker sửa chung 1 file).
+   - **Boundary Contract**: Chốt cứng API endpoint, DTO, DB schema, hoặc `evidence_id` / struct layout trước khi viết code.
+   - **3-Tier Dispatch Choice**: Chọn rõ **Tầng 0** (`<= 5` files — Direct Scalpel), **Tầng 1** (Read-Only Parallel Scouts), hoặc **Tầng 2** (`> 5` files / Đa phân hệ — Built-in Native `swarm`).
+2. Trình bày kế hoạch gọn gàng chờ User duyệt trước khi sửa lớn (trừ khi User chỉ định chạy thẳng `[auto]`).
+
+---
+
+## Pha 3: Thực Thi Điều Phối & Bám Đích `<GOAL>` (`../orchestrate/SKILL.md` + `../create/SKILL.md`)
+
+1. Thực thi theo [../orchestrate/SKILL.md](../orchestrate/SKILL.md) kết hợp [../create/SKILL.md](../create/SKILL.md) và các **Domain Skills** của Workspace:
+   - **Tầng 0 (`<= 5` files)**: Jarvis trực tiếp chỉnh sửa gọn sắc trong 1 luồng (`0` subagent).
+   - **Tầng 2 (`> 5` files / Multi-Repo / BE+FE / RE đa tầng)**: Đọc `native_swarm/SKILL.md` và khởi chạy **Native Swarm** (`workspace: "share"` cho các Author sửa/build song song, `workspace: "inherit"` cho Reader/Verifier, giao tiếp qua mã `#seq` + `#channels`, kèm worker `monitor` canh kẹt tự động). Trong `brief` của mỗi Author, nhúng sẵn context đã định vị ở Pha 1, Contract ở Pha 2 và tên Domain Skill tương ứng.
+2. **Kích Hoạt `<GOAL>` (Autonomous Goal Persistence)**:
+   - Theo dõi sát danh sách nghĩa vụ (`Obligation Checklist`) đã cam kết ở Pha 2; không dừng nửa chừng khi chưa đạt 100%. Nếu Verifier hoặc trình biên dịch báo lỗi/lệch Contract, tự động điều phối sửa dứt điểm đến khi đạt `100% PASS`.
+
+---
+
+## Pha 4: Thẩm Định Chéo, Kiểm Chứng Biên Dịch & Bàn Giao (`../audit/SKILL.md`)
+
+1. Áp dụng [../audit/SKILL.md](../audit/SKILL.md) (kết hợp skill review chuyên biệt của dự án như `qlkhdt-mr-review` nếu có) để kiểm tra bảo mật, clean code và tuân thủ quy ước kiến trúc trên `git diff`.
+2. **Land Work, Update Index & Scoped Verify**:
+   - Nếu chạy Swarm trên `workspace: "share"`, gộp sạch thay đổi đã duyệt về nhánh chính trước khi đóng Swarm (`[done]`).
+   - Nếu có thêm mới module / `@RestController` / route lớn và dự án đang dùng `.agents/state/SERVICE_INDEX.md`, cập nhật bổ sung vào file đó.
+   - Chạy **1 lệnh kiểm tra biên dịch / lint / scoped test cuối cùng** trên đúng phân hệ vừa thay đổi (đóng sạch phiên binary/debugger nếu làm RE); tự sửa dứt điểm nếu lỗi build trước khi báo cáo kết quả ngắn gọn kèm link file.

@@ -1,41 +1,35 @@
 ---
 trigger: glob
-glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb}"
+glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb,c,cpp,h,hpp}"
 ---
 
-# BACKEND.MD — Backend Clean Code, Idioms & Architecture Rules
-
-> **Lưu ý cấu hình**: Khi chuyên biệt hóa cho dự án cụ thể (qua `/customize-stack`), thu hẹp `glob` ở trên về đúng đuôi file của ngôn ngữ Backend (ví dụ `**/*.rs` cho Rust, `**/*.cs` cho .NET, `**/*.go` cho Go, `**/*.java` cho Java) và cập nhật mục **4. STACK-SPECIFIC IDIOMS** bên dưới.
+# BACKEND.MD — Backend, Native & Systems Clean Code Rules
 
 ## 1. CLEAN CODE & FLAT CONTROL FLOW
 1. **No Inline Fully-Qualified Names (FQCN / Deep Module Paths)**:
    - Cấm viết đường dẫn module/namespace/package đầy đủ lặp đi lặp lại trong thân hàm hoặc test; bắt buộc khai báo `import` / `use` / `using` tường minh ở đầu file.
 2. **Guard Clauses & Flat Control Flow (No Pyramid of Doom)**:
-   - Kiểm tra điều kiện biên, quyền truy cập và trạng thái hợp lệ ngay đầu hàm (`if invalid { return/throw }`), giữ luồng xử lý chính (Happy Path) phẳng ở mức thụt lề tối thiểu.
-   - Cấm lồng ghép toán tử 3 ngôi (nested ternary) hoặc chuỗi `if-else` sâu; ưu tiên dùng combinators (`map`, `and_then`, `filter`, `coalesce`), pattern matching, hoặc tách thành helper method có tên rõ nghĩa.
+   - Kiểm tra điều kiện biên, con trỏ/handle, quyền truy cập và trạng thái hợp lệ ngay đầu hàm (`if invalid { return/throw }`), giữ luồng xử lý chính (Happy Path) phẳng ở mức thụt lề tối thiểu.
+   - Cấm lồng ghép toán tử 3 ngôi (nested ternary) hoặc chuỗi `if-else` sâu; ưu tiên dùng combinators (`map`, `and_then`, `filter`), pattern matching, hoặc tách thành helper method có tên rõ nghĩa.
 3. **Immutability & Exhaustive Branching**:
    - Ưu tiên biến bất biến (`let`, `readonly`, `final`, `const`) và trả về collection rỗng thay vì `null`/`nil` khi danh sách không có phần tử.
    - Không tự ý xóa nhánh xử lý mặc định (`default` / `_`) trong `switch` / `match` nếu hệ thống dùng để bảo vệ tương thích ngược đối với dữ liệu/enum ngoài.
 
 ## 2. MANDATORY SHARED UTILITIES (DRY — REUSE OVER REINVENT)
 1. **Core & Shared Library First**:
-   - Luôn kiểm tra và tái sử dụng các module dùng chung của dự án cho: chuẩn hóa chuỗi, tra cứu Enum, xây dựng bộ lọc truy vấn động (query predicates/specifications), phân trang (`PagedData`), đóng gói response (`BaseResponse`), nén/xuất file, và lấy thông tin người dùng hiện tại (`CurrentUser` / `SecurityContext`).
-   - Đóng gói logic biến đổi/validate lặp lại giữa nhiều Service/Handler vào module `*Helper` hoặc domain utility dùng chung.
-2. **Constants & Timezone Discipline**:
-   - Tập trung các mã lỗi, message key lặp lại vào module hằng số dùng chung; không hardcode chuỗi phân tán.
-   - Mọi thao tác lấy thời gian hiện tại phải dùng UTC hoặc hằng số múi giờ chuẩn của hệ thống (tránh gọi hàm lấy giờ hệ thống ngầm định không rõ timezone). Không khởi tạo lặp lại các đối tượng nặng (formatter, regex compiler, HTTP client) bên trong vòng lặp.
+   - Tái sử dụng các module dùng chung của dự án (AOB scanner, safe RPM/WPM wrapper, overlay renderer, logger, config loader) thay vì viết lại lặp lại giữa các trainer/module.
+2. **Constants & Resource Hygiene**:
+   - Tập trung các offset, AOB signature, error codes vào `OFFSETS_DICTIONARY.md` / `offsets.hpp` / hằng số dùng chung; không khởi tạo lặp lại tài nguyên nặng (handle, formatter, regex, HTTP client) bên trong vòng lặp.
 
 ## 3. BOUNDARY VALIDATION & STATIC ANALYSIS DISCIPLINE
 1. **Zero Defensive Redundancy**:
-   - Validate dữ liệu đầu vào ngay tại biên API (Request DTO / Schema Validator / Typed Extractor). Khi dữ liệu đã đi vào tầng Service/Domain với kiểu hợp lệ, không viết lại các câu lệnh kiểm tra `null`/rỗng dư thừa.
-   - Không truy vấn DB lặp lại ở tầng điều phối (Handler/Action) những gì tầng Domain Service bên dưới đã lock và kiểm tra.
+   - Validate dữ liệu đầu vào ngay tại biên (API / IPC / Config / Memory Page Boundary). Khi dữ liệu đã hợp lệ ở tầng biên, không kiểm tra trùng lặp dư thừa ở các hàm nội bộ bên dưới.
 2. **Surgical Static Analysis / Linter Fixes**:
-   - Khi sửa cảnh báo từ trình biên dịch hoặc linter (`clippy`, `Roslyn/Sonar`, `golangci-lint`, `ruff`, `SonarQube`), chỉ sửa đúng vùng lỗi bằng `edit_file` (giữ nguyên `CRLF`).
-   - Khi hàm có quá nhiều tham số (>7), ưu tiên loại bỏ các tham số có thể suy diễn từ tham số khác trước, sau đó mới gom nhóm các trường cùng ngữ cảnh vào `struct` / `record` / `options object`.
+   - Khi sửa cảnh báo từ trình biên dịch hoặc linter (`clippy`, `MSVC`, `Roslyn`, `golangci-lint`, `ruff`), chỉ sửa đúng vùng lỗi bằng `edit_file` (giữ nguyên `CRLF`).
+   - Khi hàm có quá nhiều tham số (`> 7`), gom nhóm các trường cùng ngữ cảnh vào `struct` / `record` / `options object`.
 
-## 4. STACK-SPECIFIC IDIOMS (CẬP NHẬT THEO NGÔN NGỮ DỰ ÁN)
-- **Ngôn ngữ / Framework hiện tại**: `[Chưa chuyên biệt hóa — Chạy /customize-stack để điền chuẩn ngôn ngữ như Rust / .NET / Go / Python / Java]`
-- **Lệnh kiểm tra biên dịch nhanh (Lead Agent)**: `[Ví dụ: cargo check | dotnet build --no-restore | go build ./... | ./gradlew compileJava]`
-- **Quy ước đặc thù của ngôn ngữ**:
-  - *Quản lý lỗi*: Dùng cơ chế lỗi chuẩn của dự án (Domain Error / `Result<T, AppError>` / Custom Exception được Global Handler bắt tự động); tuyệt đối không nuốt lỗi im lặng hoặc dùng `unwrap()`/`panic!` trong code nghiệp vụ.
-  - *Truy cập dữ liệu & Transaction*: Tránh truy vấn N+1 trong vòng lặp; sử dụng batch query (`IN` / `JOIN`) và quản lý phạm vi transaction rõ ràng (chỉ đọc vs. ghi).
+## 4. STACK-SPECIFIC IDIOMS (MODDING / SYSTEMS / BACKEND)
+- **Lệnh kiểm tra biên dịch nhanh (Lead Agent)**: `cargo check` (Rust), `cmake --build build --config Release` (C++), `dotnet build --no-restore` (C#/.NET), `go build ./...` (Go).
+- **Quy ước đặc thù**:
+  - *Quản lý lỗi & Memory Safety*: Dùng `Result<T, E>` / RAII (`HandleGuard`, `unique_ptr`) để tự đóng handle/free memory; tuyệt đối không `unwrap()`/`panic!` trong code runtime hoặc bỏ qua giá trị trả về của `VirtualQueryEx` / `ReadProcessMemory`.
+  - *Struct Alignment*: Với native structs giao tiếp memory game, luôn xác minh `#pragma pack` / `#[repr(C)]` khớp từng byte với `ReClass.NET`.

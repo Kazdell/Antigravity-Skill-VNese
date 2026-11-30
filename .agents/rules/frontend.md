@@ -1,6 +1,6 @@
 ---
 trigger: glob
-glob: "**/*.{ts,tsx,js,jsx,html,vue,svelte,scss,css}"
+glob: "**/*.{ts,tsx,js,jsx,html,vue,svelte,scss,css,dart,swift,kt,xml,gd}"
 ---
 
 # FRONTEND.MD — Frontend Clean Code & Zero-Waste Rules

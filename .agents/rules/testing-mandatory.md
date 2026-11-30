@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "When running builds, typechecks, unit/integration tests, or writing test mocks"
 ---
 
 # ON-DEMAND & SCOPED TESTING RULE (ZERO-WASTE)
