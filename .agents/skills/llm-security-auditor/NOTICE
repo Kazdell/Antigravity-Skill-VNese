@@ -1,0 +1,20 @@
+llm-security-auditor (Antigravity-Skill-VNese)
+==============================================
+
+This skill incorporates and adapts scripts and reference documentation from:
+  prompt-injection-auditor (https://github.com/screem500/prompt-injection-auditor)
+  Copyright 2026 Mijlad bin Mishari Al-Subaie
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Summary of modifications made for Antigravity-Skill-VNese (per Apache-2.0 §4(b)):
+- SKILL.md: Rewritten in Vietnamese, consolidated with resilience scoring,
+  hardened prompt rewrite workflow, OWASP ASI01-10 mapping, and strict 3-variant
+  lab testing & tool-call log verification discipline.
+- scripts/pi_scan.py: Removed optional Arabic-specific `language_rules` import
+  to keep the zero-dependency bundle compact for English/Vietnamese workspaces;
+  all 18 prompt-level and 2026 agent-runtime rules remain intact.
+- scripts/mcp_guard.py: Unchanged core logic (Arabic rules already optional via
+  ImportError fallback).
+- scripts/pi_shield.py & scripts/normalization.py: Retained intact.
+- references/test-payloads.md: Appended lab discipline checklist (disconnect
+  side-effect tools, >=3 variants per class, verify tool-call logs).

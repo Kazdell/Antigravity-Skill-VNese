@@ -26,7 +26,8 @@ description: "When the user asks to fix bugs, analyze errors, investigate issues
 ## 3. FIXING PROTOCOL (Surgeon Mode & Goal-Driven Loop)
 
 1. **Goal-Driven Verification Loop (`Isolate -> Root-Cause Fix -> Verify`)**: Chuyển yêu cầu sửa lỗi thành mục tiêu kiểm chứng rõ ràng: xác định đúng điều kiện gây lỗi trong `<= 3` file $\rightarrow$ sửa đúng nguyên nhân gốc (không vá triệu chứng hay chèn check phòng thủ mù quáng) $\rightarrow$ kiểm chứng bằng biên dịch hoặc chạy scoped test liên quan.
-2. **Surgical Scope & Self-Cleanup**: Chỉ chạm vào những dòng gây lỗi. Xóa sạch log debug tạm thời và các import/biến dư thừa phát sinh từ bản vá của mình; tuyệt đối không refactor ké vùng code lân cận.
+2. **3-Strike Architecture Stop**: Nếu **3 lần sửa liên tiếp** vẫn thất bại trên cùng triệu chứng, **DỪNG ngay việc vá lỗi bề mặt** — lùi lại đánh giá lại giả định, hợp đồng dữ liệu hoặc kiến trúc module liên quan và trình bày nguyên nhân/phương án để người dùng quyết định.
+3. **Surgical Scope & Self-Cleanup**: Chỉ chạm vào những dòng gây lỗi. Xóa sạch log debug tạm thời và các import/biến dư thừa phát sinh từ bản vá của mình; tuyệt đối không refactor ké vùng code lân cận.
 
 ---
 

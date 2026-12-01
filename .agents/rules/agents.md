@@ -13,13 +13,16 @@ trigger: always_on
    - Dùng `read_file`, `edit_file` (1–30 dòng/lần; cấm gọi >3 lệnh xóa 1 dòng liên tiếp hoặc để lại hàm rỗng), `write_file`. Cấm dùng lệnh shell (`cat`, `sed`, `Get-Content`, `Set-Content`, `rm`) để đọc/sửa/xóa file.
    - **Touch Only What You Must**: Không tự ý "cải tiến", format lại, sửa comment hay refactor vùng code lân cận đang chạy tốt.
    - **Clean Up Only Your Own Mess**: Tự dọn dẹp các import/use, biến, hàm nội bộ trở nên dư thừa do chính thay đổi của mình tạo ra; nhưng không tự ý xóa dead code có sẵn nếu không được yêu cầu.
-3. **Grep-Then-Slice Read (`<= 5` Reads)**:
-   - **CẤM**: Đọc từng trang file >200 dòng (`L1..800`), đọc các file cấu hình định tuyến tổng (`*.routes.*`), hoặc chạy `Get-ChildItem -Recurse` ở thư mục gốc chứa thư mục build/dependencies (`node_modules`, `target`, `bin`, `obj`, `build`, `dist`, `.venv`).
+3. **Grep-Then-Slice & One-Flow Batching (`<= 5` Reads)**:
+   - **One-Flow Parallel Batching & Direct Locus Jump**: Gom các lệnh `read_file` độc lập (khung 200–600 dòng có chủ đích, không cắt vụn 30–50 dòng) và kiểm tra liên quan vào **1 lượt song song duy nhất**; khi đã có traceback/`file:line`/symbol rõ ràng thì nhảy thẳng tới vị trí đó ngay Lượt 1. Cấm lặp vòng `thought -> read_file -> thought -> read_file` tuần tự; giữ `<thought>` cô đọng dạng điện tín (không nhai lại log/code cũ).
+   - **Bounded Terminal Output**: Giới hạn đầu ra các lệnh dễ nổ log (`build`, `test`, `diff`, `search`) ngay trong pipeline (`Select-Object -First/-Last` hoặc lọc lỗi); nếu log lớn thì ghi ra `scratch/` và chỉ đọc lát cắt lỗi để giữ ngữ cảnh tăng tuyến tính $O(N)$.
+   - **CẤM**: Đọc mù toàn bộ file lớn, đọc các file cấu hình định tuyến tổng (`*.routes.*`), hoặc chạy `Get-ChildItem -Recurse` ở thư mục gốc chứa thư mục build/dependencies (`node_modules`, `target`, `bin`, `obj`, `build`, `dist`, `.venv`).
    - **Dynamic Path Resolution**: Tự động xác định thư mục gốc của phân hệ Backend (nơi chứa file manifest như `Cargo.toml`, `*.csproj`, `go.mod`, `pyproject.toml`, `build.gradle`, `package.json`) và thư mục nguồn dựa trên workspace đang mở. Khi đã biết tên file/module, gọi `read_file` trực tiếp vào file đó.
    - **Cú pháp tìm kiếm PowerShell hợp lệ** (cấm truyền `-Recurse` vào `Select-String`): Chỉ quét trong thư mục mã nguồn của phân hệ mục tiêu bằng lệnh `Get-ChildItem -Path "<đường-dẫn-thư-mục-nguồn>" -Filter "*.<ext>" -Recurse | Select-String -Pattern "..."`.
    - **Direct Call-Chain Containment (`<= 3` Files)**: Khi debug API/tính năng, chỉ đọc chuỗi gọi trực tiếp (`Handler/Controller` $\rightarrow$ `Service/UseCase` $\rightarrow$ `Repository/Query`, tối đa `3` file). Cấm tự ý đọc lan sang phân hệ khác, nhảy BE $\leftrightarrow$ FE, hoặc chạy lệnh kiểm tra tiến trình/port OS. Nếu thiếu thông tin tham số đầu vào gây lỗi, dừng ngay sau `<= 3` file và hỏi người dùng.
-4. **Verification & Output Style**:
-   - **Backend Edited**: Chỉ Lead agent di chuyển vào thư mục gốc của service vừa sửa và chạy lệnh kiểm tra biên dịch nhanh (`cargo check`, `dotnet build --no-restore`, `go build ./...`, `gradlew compileJava`, v.v.) **1 lần duy nhất ở cuối** (cấm chạy từ thư mục gốc đa dự án hoặc poll `manage_task`).
+4. **Multi-Repo Topology & Verification Style**:
+   - **Multi-Repo Topology Guard**: Nếu workspace gom nhiều Git sub-repo độc lập (thư mục cha không có `.git` gốc), **CẤM** chạy `git`, build hoặc test ở thư mục gốc; luôn `Set-Location` vào đúng sub-repo mục tiêu.
+   - **Backend Edited**: Chỉ Lead agent (hoặc duy nhất `verifier` trong Native Swarm) di chuyển vào thư mục gốc của service vừa sửa và chạy lệnh kiểm tra biên dịch/test nhanh (`cargo check`, `dotnet build --no-restore`, `go build ./...`, `.\mvnw.cmd test "-Dtest=..."`, `gradlew compileJava`, v.v.) **1 lần duy nhất ở cuối** (cấm chạy từ thư mục gốc đa dự án, cấm nhân bản nhiều tiến trình Cold-JVM liên tiếp hoặc poll `manage_task`).
    - **Frontend Edited**: Không chạy lệnh build/typecheck (`tsc`, `ng build`, `vite build`) khi đã có live watcher. Không tự ý chạy DB query hay unit test trừ khi được yêu cầu.
    - Giao tiếp tiếng Việt ngắn gọn, dẫn link file/symbol theo đường dẫn thực tế của workspace hiện tại; chi tiết bảng biểu ghi vào file artifact trong thư mục Artifact của phiên hội thoại (trả lời chat chỉ tóm tắt 3–5 ý chính + link). Không chạy lệnh Git thay đổi dữ liệu khi chưa xin phép.
 
@@ -29,12 +32,15 @@ trigger: always_on
 3. **Frontend (Trust Shared Controls & Single Validation)**: Tin tưởng shared form controls và dữ liệu trả về từ response chuẩn. Validate 1 lần tại hàm validate/save dùng chung; tái sử dụng các hàm utility kiểm tra quyền/người dùng hiện tại trong bộ tiện ích dùng chung của dự án.
 
 ## 3. CHANGE POLICY & UNIFIED 3-TIER TEAMWORK PROTOCOL
-1. **Approval Gates**: Lên kế hoạch và hỏi trước khi thêm bảng/migration DB, đổi public API contract, hoặc refactor nhiều file. Tuân thủ tuyệt đối danh sách file đóng băng (Frozen List) nếu dự án có quy định.
+1. **Approval Gates, Frozen Zones & Shared-File Contention Guard**:
+   - Lên kế hoạch và hỏi trước khi thêm bảng/migration DB, đổi public API contract, hoặc refactor nhiều file.
+   - **Frozen Design System / Core Zone**: Tuyệt đối không tự sửa/thêm component trong vùng đóng băng của dự án (VD: `shared/ui/`, `shared/utils/`, `core/`, `src/scss/`). Nếu yêu cầu/bug buộc phải đổi Design System, dừng sửa vùng đó và báo `DESIGN_SYSTEM_CHANGE_REQUIRED`.
+   - **Shared-File Contention**: Với các file điểm nóng dùng chung dễ conflict (`*.routes.*`, `api.providers.*`, menu/access config, `db-changelog-master.xml`, `messages_*.properties`), chỉ sửa kiểu **chỉ-thêm (additive)** phần của mình và bắt buộc liệt kê trước trong Plan.
 2. **Unified 3-Tier Dispatch (Direct Scalpel $\rightarrow$ Parallel Scouts $\rightarrow$ Native Swarm)**:
    - **Tầng 0 — Direct Scalpel (`<= 5` Files / 1 Phân hệ)**: Jarvis trực tiếp `read_file` và `edit_file` song song; **CẤM** gọi Subagent hay Swarm.
    - **Tầng 1 — Parallel Scouts (`invoke_subagent` | Read-Only 2–3 Nhánh)**: Chỉ dùng khi cần khảo sát độc lập 1 chiều để giữ sạch context chính, không sửa file chéo và không cần thảo luận ngang hàng.
-   - **Tầng 2 — Native Swarm (`> 5` Files / Đa phân hệ / Dịch ngược đa tầng / Cần Author $\leftrightarrow$ Verifier)**: Bắt buộc nạp skill built-in `swarm` (`native_swarm` / `/orchestrate` / `/teamwork`):
-     - **Contract-First Brief**: Ngay khi `swarm{action:"add"}`, quy định rõ quyền sở hữu file (`You own ... Do NOT touch ...`), `Boundary Contract` (API/IPC/struct/`evidence_id`) và tiêu chí hoàn thành.
-     - **Workspace Isolation**: Cấp `workspace: "share"` cho các Author cùng sửa code/build song song để không đè file hoặc khóa thư mục build; giữ `workspace: "inherit"` cho Reader/RE và `verifier`.
-     - **Board `#seq`, `#channels` & Peer Verification**: Giao tiếp trực tiếp qua mã bài `#seq` (không copy-paste qua Coordinator); chia `#channel` khi `> 6` workers; cứ 2–4 Authors gắn 1 `verifier` kiểm tra diff/test/rác decompiler và ping thẳng `@author`.
+   - **Tầng 2 — Native Swarm (`> 5` Files / Đa phân hệ / Cần Author $\leftrightarrow$ Verifier)**: Bắt buộc nạp skill built-in `swarm` (`native_swarm` / `/orchestrate` / `/teamwork`):
+     - **Contract-First Brief**: Ngay khi `swarm{action:"add"}`, quy định rõ quyền sở hữu file (`You own ... Do NOT touch ...`), `Boundary Contract` (API/DTO/Schema) và tiêu chí hoàn thành.
+     - **Workspace Isolation & Single-Verifier Build**: Cấp `workspace: "share"` cho các Author cùng sửa code song song trong cùng repo để không đè file; giữ `workspace: "inherit"` cho Reader và `verifier`. Các `author`/`scout` **CẤM** tự chạy build/test nặng giữa chừng — việc chạy build/test cuối chỉ do duy nhất `verifier` đảm nhiệm sau khi các Author hoàn tất.
+     - **Board `#seq`, `#channels` & Peer Verification**: Giao tiếp trực tiếp qua mã bài `#seq` (không copy-paste qua Coordinator); chia `#channel` khi `> 6` workers; cứ 2–4 Authors gắn 1 `verifier` kiểm tra diff/contract/lint/test và ping thẳng `@author`.
      - **Automated Stall Watchdog**: Luôn thêm worker `monitor` (`swarm_monitor`) tự động canh kẹt ngầm (thay thế hoàn toàn việc đặt timer `schedule` ETA thủ công) và `narrator` (khi khả dụng). Coordinator không tự ôm việc code/build dài để luôn rảnh tay phản hồi User.

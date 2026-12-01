@@ -1,85 +1,51 @@
-#  Tuyên Ngôn Thiết Kế (Design Manifesto)
+# Tuyên Ngôn Thiết Kế (Design Manifesto)
 
-> *"Giao diện không chỉ là vỏ bọc, nó là linh hồn của sản phẩm."*
+> *"Giao diện không phải lớp trang trí phủ lên sản phẩm; mỗi quyết định thị giác phải phục vụ cấu trúc, sự rõ ràng và trải nghiệm sử dụng thật."*
 
-Tài liệu này không phải là hướng dẫn sử dụng công cụ. Đây là tập hợp những **Nguyên tắc Cốt lõi (Core Principles)** mà dự án Google Antigravity cam kết tuân thủ để đạt chuẩn "High-Craft" & "Premium".
+Tài liệu này quy định những **Nguyên tắc Cốt lõi (Core Principles)** giúp giao diện đạt chuẩn tinh gọn, có chủ đích và dễ tiếp cận, đồng thời tôn trọng tuyệt đối thứ tự ưu tiên **Frozen Design System > `DESIGN.md` > `/anti-slop-design`**.
 
 ---
 
-## I. Triết Lý Cốt Lõi (The Philosophy)
+## I. Ba Triết Lý Cốt Lõi
 
-### 1. Hệ Thống Đi Trước (System First)
-Chúng tôi không thiết kế từng trang rời rạc. Chúng tôi xây dựng một **Hệ sinh thái**.
-- Mọi màu sắc, khoảng cách, font chữ đều phải xuất phát từ `design-system/MASTER.md`.
-- Sự nhất quán (Consistency) > Sự sáng tạo tùy tiện.
+### 1. Hệ Thống & Kỷ Luật Token (System First)
+- Không thiết kế từng màn hình rời rạc và không hardcode mã màu/font rải rác.
+- Dự án đã có vùng Design System đóng băng (`frontend.md` §3.1) bắt buộc tuân thủ hệ hiện hữu; dự án mới định nghĩa và khóa token trong `DESIGN.md`.
+- Sự nhất quán có chủ đích luôn quan trọng hơn việc nhồi nhét hiệu ứng bắt mắt.
 
 ### 2. Sự Chủ Đích (Intentionality)
-Mọi pixel đều có lý do để tồn tại.
-- Không dùng placeholder vô nghĩa.
-- Không dùng icon emoji rẻ tiền ( ). Dùng SVG/Vector cao cấp (Heroicons, Lucide).
-- Animation phải có ý nghĩa (phản hồi xúc giác), không phải để trang trí.
+- Mọi thành phần, màu sắc, khoảng trống và chuyển động đều phải giải thích được lý do tồn tại trong một câu.
+- Không dùng dữ liệu bịa đặt trông như thật (số liệu ảo, đánh giá giả, tên mẫu `John Doe`), không dùng emoji làm icon UI, không giữ nút hoặc liên kết chết.
+- Chuyển động chỉ dùng để dẫn hướng sự chú ý hoặc phản hồi thao tác (150-250ms, chỉ animate `transform`/`opacity`), không chạy vòng lặp vô nghĩa và luôn tôn trọng `prefers-reduced-motion: reduce`.
 
-### 3. Vẻ Đẹp Của Cấu Trúc (Structural Beauty)
-- **Hierarchy**: Tiêu đề chính (`H1`) phải kiêu hãnh. Nội dung phụ (`text-muted`) phải khiêm nhường.
-- **Whitespace**: Khoảng trắng là yếu tố sang trọng nhất. Đừng sợ khoảng trắng.
-
----
-
-## II. Tiêu Chuẩn "High-Craft" (The Standard)
-
-Để được coi là "Hoàn thiện", một giao diện phải vượt qua các bài kiểm tra sau:
-
-### 1. Bài Test "Xúc Giác" (The Tactile Test)
-- [ ] **Cursor**: Mọi thứ click được phải có `cursor-pointer`.
-- [ ] **Hover**: Khi lướt chuột qua, vật thể phải "thở" (đổi màu nhẹ, nâng lên, đổ bóng).
-- [ ] **Timing**: Chuyển động phải mượt (150-300ms). Không giật cục, không rề rà.
-
-### 2. Bài Test "Ánh Sáng" (The Lighting Test)
-- [ ] **Dark Mode**: Không phải là nền đen, mà là sự xếp chồng của các lớp xám (Deep Gray layers).
-- [ ] **Glassmorphism**: Hiệu ứng kính phải rõ ràng trên nền sáng (`bg-white/80`), không tàng hình.
-- [ ] **Contrast**: Chữ phải đọc được trong mọi điều kiện ánh sáng.
-
-### 3. Bài Test "Chuyên Nghiệp" (The Professional Test)
-- [ ] **Icons**: Đồng bộ kích thước (thường là 24x24).
-- [ ] **Typography**: Dùng font chữ hiện đại (Inter, Geist, Outfit). Không dùng font mặc định `Times New Roman`.
-- [ ] **Mobile**: Không bao giờ được phép cuộn ngang (Horizontal Scroll) ngoài ý muốn.
+### 3. Tiết Chế & Rõ Ràng (Restraint & Structural Clarity)
+- **Phân cấp thị giác (Hierarchy):** Dùng tỷ lệ chữ, độ đậm và khoảng trắng để dẫn mắt thay vì đóng khung mọi thứ bằng viền dày hay đổ bóng nặng.
+- **Bảng màu tiết chế:** Giới hạn 2-3 màu trung tính/cốt lõi và 1 màu nhấn duy nhất đặt đúng điểm tương tác chính.
+- **Tiếp cận toàn diện (Accessibility First):** Mọi văn bản và thành phần tương tác phải đạt chuẩn tương phản WCAG AA (`4.5:1` cho chữ thường, `3.0:1` cho chữ lớn và viền/biểu tượng điều khiển) và vận hành trọn vẹn bằng bàn phím.
 
 ---
 
-## III. Quy Trình Hiện Thực Hóa (The Process)
+## II. Ba Bài Kiểm Tra Chất Lượng
 
-Khi bắt đầu một màn hình mới, chúng tôi tư duy theo trình tự:
+### 1. Bài Test Tương Phản & Bề Mặt (Contrast & Surface)
+- [ ] Mọi cặp chữ/nền đã kiểm định định lượng bằng `contrast-check.py` (không ước lượng bằng mắt).
+- [ ] Dark mode (nếu có) dùng các tầng bề mặt xám có sắc độ rõ ràng, không phải nền đen đặc thiếu phân lớp, và giữ nguyên độ đọc ở mọi thành phần.
+- [ ] Không lạm dụng glassmorphism, neon glow hay gradient tím-xanh mặc định; nếu dùng làm điểm nhấn có lý do rõ ràng, giới hạn tối đa 1-2 phần tử.
 
-1.  **Định Hình (Shape)**: Xác định loại sản phẩm (SaaS, E-commerce, Dashboard...).
-2.  **Khung Sườn (Skeleton)**: Dựng layout với `html-tailwind` chuẩn chỉnh.
-3.  **Chi Tiết (Soul)**: Thêm Micro-interactions, xử lý trạng thái Loading/Error.
-4.  **Kiểm Tra (Audit)**: So sánh với các nguyên tắc trên.
+### 2. Bài Test Tương Tác & Xúc Giác (Interaction & Tactile)
+- [ ] Mọi thành phần tương tác dùng đúng thẻ ngữ nghĩa (`<button>`, `<a href>`), có đủ trạng thái `hover`, `active`, `disabled` và `:focus-visible` rõ nét (`>= 3:1`).
+- [ ] Vùng chạm mobile tối thiểu `44x44px`, không tràn ngang (`overflow-x: clip`).
+- [ ] Mọi màn hình dữ liệu có đủ 3 trạng thái **Empty** (nêu lý do + hành động tiếp), **Loading** và **Error** (nêu nguyên nhân + cách khắc phục).
 
----
-
-## IV. Kỹ Thuật Thẩm Mỹ Nâng Cao (Advanced Aesthetics)
-
-Để đạt đẳng cấp "Premium" thực sự, chúng tôi học hỏi từ những người giỏi nhất (Linear, Aceternity, Magic UI).
-
-### 1. Hiệu Ứng "Linear" (The Subtle Glow)
-> *Học từ Linear.app*
-- **Border**: Không dùng border đơn sắc. Dùng `border-white/10` kết hợp với `bg-gradient-to-b` nhẹ.
-- **Micro-Glow**: Các nút bấm hoặc card khi hover phải có hiệu ứng phát sáng nhẹ từ viền (Subtle Border Glow).
-
-### 2. Chuyển Động "Magic" (The Bento Motion)
-> *Học từ Magic UI / Bento Grids*
-- **Layout**: Sử dụng Bento Grid (Lưới hợp cơm) để tổ chức thông tin.
-- **Motion**:
-    - Dùng `Marquee` (chữ chạy) cho danh sách đối tác/logo.
-    - Dùng `Typing Effect` cho các câu slogan chính.
-    - Số liệu (Numbers) phải tự động nhảy (Count up) khi lướt tới.
-
-### 3. Chiều Sâu "Aceternity" (The Cinematic Depth)
-> *Học từ Aceternity UI*
-- **Background**: Không dùng nền phẳng. Dùng `Grid Background`, `Spotlight` hoặc `Aurora` (Cực quang) để tạo chiều sâu vô tận.
-- **Lighting**: Giả lập nguồn sáng chiếu vào card (Spotlight Card) để tạo cảm giác vật lý 3D.
+### 3. Bài Test Cấu Trúc Nội Dung (Content-Driven Composition)
+- [ ] Bố cục được xây quanh nhiệm vụ chính của người dùng, không rập khuôn template (Hero + 3 thẻ đều nhau + Bento Grid + Marquee + Count-up).
+- [ ] Chọn bộ font phù hợp bản sắc sản phẩm theo `DESIGN.md`, không sử dụng font hay bộ icon theo thói quen máy móc.
 
 ---
 
-*Được tổng hợp và đúc kết từ tri thức của UI/UX Pro Max.*
-*Viết lại bởi: Dokhacgiakhoa's Agent.*
+## III. Quy Trình Thực Hiện Chuẩn
+
+1. **Xác định ranh giới:** Kiểm tra dự án có Frozen Design System hay `DESIGN.md` tại gốc trước khi viết dòng CSS đầu tiên.
+2. **Dựng cấu trúc theo nội dung:** Sắp xếp thứ tự khối và thông tin theo quyết định mà người dùng cần thực hiện.
+3. **Hoàn thiện trạng thái thật:** Xây đủ Empty, Loading, Error, bàn phím và responsive cho mọi breakpoint.
+4. **Nghiệm thu:** Chạy kiểm tra tương phản (`contrast-check.py`) và đối chiếu Delivery Gate của `/anti-slop-design`.

@@ -7,10 +7,15 @@ description: >-
 
 # /monitor — DevOps Observability & Health Monitoring
 
-Thiết lập hoặc kiểm tra hệ thống giám sát vận hành Production. *(Để giám sát chống kẹt cho đội hình Swarm, hệ thống dùng built-in `swarm_monitor`).*
+Thiết lập hoặc rà soát năng lực giám sát vận hành cho ứng dụng. *(Lưu ý: Để giám sát chống kẹt cho đội hình Swarm, hệ thống dùng skill riêng `swarm_monitor`).*
 
-## Các Hạng Mục Triển Khai
-1. **Structured Logging**: Cấu hình JSON logging kèm `traceId`/`requestId`, ẩn thông tin nhạy cảm (PII/secrets).
-2. **Error Tracking**: Cài đặt Sentry / OpenTelemetry / Datadog theo tech stack của dự án.
-3. **Health Endpoints**: Bổ sung `/health` (liveness) và `/ready` (kiểm tra kết nối CSDL/Cache).
-4. **Alerting**: Đề xuất ngưỡng cảnh báo cho lỗi 5xx, độ trễ p95/p99 và CPU/RAM.
+## Các Bước Triển Khai
+
+1. **Structured Logging**:
+   - Cấu hình log định dạng JSON chuẩn (kèm `timestamp`, `level`, `requestId`/`traceId`, và che các trường nhạy cảm PII/tokens).
+2. **Error Tracking**:
+   - Tích hợp SDK giám sát lỗi phù hợp với tech stack (Sentry, OpenTelemetry, Datadog, v.v.).
+3. **Health & Readiness Endpoints**:
+   - Xây dựng `/health` (liveness) và `/ready` (kiểm tra kết nối DB/Cache cốt lõi với timeout ngắn).
+4. **Thresholds & Alerting**:
+   - Định nghĩa ngưỡng cảnh báo cho tỉ lệ lỗi 5xx, độ trễ p95/p99 và mức tiêu thụ tài nguyên.

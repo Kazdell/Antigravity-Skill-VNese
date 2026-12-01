@@ -12,11 +12,24 @@ description: >-
 ## Các Chế Độ Hỗ Trợ
 - `/deploy check` — Chỉ chạy Pre-deployment Checklist, chưa đẩy lên server.
 - `/deploy preview` — Triển khai bản thử nghiệm / staging.
-- `/deploy production` — Triển khai bản chính thức (yêu cầu User xác nhận trước khi thực thi).
+- `/deploy production` — Triển khai bản chính thức (yêu cầu User xác nhận cổng an toàn HITL).
 - `/deploy rollback` — Khôi phục nhanh về phiên bản ổn định liền trước.
 
 ## Quy Trình 4 Bước
-1. **Pre-Deployment Checklist**: Typecheck / Lint / Build cục bộ `0 errors`; không lộ secret cứng trong code; biến môi trường khớp cấu hình đích.
-2. **Build & Deploy**: Triển khai qua CLI chuẩn của nền tảng (`vercel --prod`, `railway up`, `fly deploy`, `docker compose up -d`).
-3. **Health Check**: Xác minh endpoint `/health`, kết nối CSDL và log khởi động.
-4. **Báo Cáo & Phương Án Rollback**: Xuất tóm tắt phiên bản, URL và lệnh rollback dự phòng.
+
+### 1. Pre-Deployment Checklist
+- **Code & Build**: Typecheck / Lint / Build cục bộ sạch lỗi (`0 errors`).
+- **Security**: Không lộ biến nhạy cảm cứng trong repo; file `.env.example` và cấu hình biến môi trường đã khớp.
+- **Approval Gate**: Xác nhận rõ môi trường đích với User trước khi chạy lệnh deploy thật.
+
+### 2. Build & Triển Khai Theo Nền Tảng
+- **Vercel**: `vercel` (preview) / `vercel --prod` (production)
+- **Railway**: `railway up`
+- **Fly.io**: `fly deploy`
+- **Docker / Self-hosted**: `docker compose build && docker compose up -d`
+
+### 3. Post-Deploy Health Check
+- Kiểm tra HTTP status endpoint `/health`, kết nối CSDL và log khởi động 30 giây đầu.
+
+### 4. Báo Cáo Triển Khai / Phương Án Rollback
+- Xuất tóm tắt phiên bản, môi trường, URL và trạng thái Health Check (kèm lệnh rollback tức thì nếu phát sinh lỗi).

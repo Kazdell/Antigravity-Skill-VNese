@@ -1,76 +1,93 @@
 ---
 name: customize-stack
 description: >-
-  Chuyên biệt hóa bộ Reverse Engineering & Reconstruction Harness (.agents) cho
-  ngôn ngữ / framework đích cụ thể (như Rust, .NET / C#, Go, Python, Node.js,
-  Java / Spring Boot, C/C++, React/Angular...). Kích hoạt ngay khi người dùng
+  Chuyên biệt hóa bộ .agents (rules, build/test commands, coding idioms) cho
+  ngôn ngữ / framework đích cụ thể (Rust, .NET/C#, Go, Python/FastAPI, Java 21 /
+  Spring Modulith, Angular 19-21 Signals, Node/TS...). Kích hoạt khi người dùng
   yêu cầu "cấu hình phù hợp cho ngôn ngữ X" hoặc "init stack".
 ---
 
-# /customize-stack — Target Stack Specialization for Reverse Engineering & Reconstruction
+# /customize-stack — Target Stack Specialization
 
-Khi người dùng yêu cầu: *"Hãy cấu hình bộ `.agents` này phù hợp cho ngôn ngữ Rust / .NET / Go / Python..."* (để tái tạo tính năng dịch ngược hoặc viết công cụ phân tích trên ngôn ngữ đó), hãy thực hiện quy trình 4 bước dưới đây để chuyên biệt hóa phần ngôn ngữ đích **mà vẫn giữ nguyên 100% kỷ luật REA Evidence Provenance (`Observed` vs `Inferred` vs `Unknown`), Zero-Waste và PreToolUse Hook**.
+Khi người dùng yêu cầu: *"Hãy cấu hình bộ `.agents` này phù hợp cho ngôn ngữ/framework X"*, hãy thực hiện quy trình 4 bước dưới đây để chuyên biệt hóa phần công nghệ đích mà vẫn giữ nguyên 100% kỷ luật **Zero-Waste, Karpathy Protocol, Frozen Design System và Unified 3-Tier Native Swarm**.
 
 ---
 
-## Quy trình 4 Bước Chuyên Biệt Hóa
+## Quy Trình 4 Bước Chuyên Biệt Hóa
 
-### Bước 1: Nhận diện Ngôn ngữ Mục tiêu (Target Stack)
-1. Nếu workspace đã có dự án đích, kiểm tra nhanh file manifest (`Cargo.toml`, `*.sln`/`*.csproj`, `go.mod`, `pyproject.toml`, `package.json`, `build.gradle`).
-2. Nếu người dùng chỉ nêu tên ngôn ngữ (ví dụ: *"cấu hình cho Rust"* hoặc *"cấu hình cho .NET"*), áp dụng ngay **Preset Chuẩn Thực Chiến** bên dưới.
+### Bước 1: Nhận Diện Ngôn Ngữ / Framework Mục Tiêu
+1. Nếu workspace đã có dự án, kiểm tra nhanh file manifest (`pom.xml`, `build.gradle`, `package.json`, `angular.json`, `Cargo.toml`, `*.sln`/`*.csproj`, `go.mod`, `pyproject.toml`).
+2. Nếu người dùng chỉ nêu tên ngôn ngữ/framework, áp dụng ngay **Preset Chuẩn Thực Chiến** bên dưới.
 
-### Bước 2: Chuyên biệt hóa Bộ Rules (`.agents/rules/`)
+### Bước 2: Chuyên Biệt Hóa Bộ Rules (`.agents/rules/`)
 Dùng `edit_file` cập nhật:
 1. **`rules/backend.md`**:
-   - Thu hẹp `glob` ở frontmatter về đúng đuôi file của ngôn ngữ đích (`**/*.rs`, `**/*.cs`, `**/*.go`, `**/*.py`, `**/*.java`).
-   - Điền chi tiết vào mục **4. STACK-SPECIFIC IDIOMS**: quy ước chuyển hóa giả mã decompiler sang code idiomatic của ngôn ngữ đích, quản lý lỗi, parser nhị phân/giao thức, và lệnh kiểm tra biên dịch nhanh.
-2. **`rules/frontend.md`** (nếu tái tạo giao diện Web/Electron):
-   - Thu hẹp `glob` và bổ sung quy ước riêng của framework UI đích.
+   - Thu hẹp `glob` ở frontmatter về đúng đuôi file ngôn ngữ đích (`**/*.java`, `**/*.rs`, `**/*.cs`, `**/*.go`, `**/*.py`).
+   - Điền chi tiết mục **4. STACK-SPECIFIC IDIOMS**: kiến trúc module, quản lý lỗi, truy vấn DB, thời gian/tiền tệ và lệnh kiểm tra biên dịch/test nhanh.
+2. **`rules/frontend.md`** *(nếu có Frontend)*:
+   - Thu hẹp `glob` và bổ sung quy ước riêng của framework UI đích (component, state, router, linter, vùng Design System đóng băng).
 3. **`rules/testing-mandatory.md`**:
-   - Cập nhật lệnh kiểm tra biên dịch nhanh 1 lần ở cuối và cú pháp chạy scoped test / Golden I/O test khớp với công cụ build của ngôn ngữ đích.
+   - Cập nhật đúng lệnh kiểm tra biên dịch 1 lần ở cuối và cú pháp scoped test khớp công cụ build của dự án.
 
-### Bước 3: Chuyên biệt hóa các Core Skills (`.agents/skills/`)
-Dùng `edit_file` cập nhật lệnh build/test và mẫu cấu trúc trong:
-- `skills/create/SKILL.md` & `skills/feature-reconstruction/SKILL.md`: Điền cấu trúc tầng của ngôn ngữ đích để ánh xạ từ `Reconstruction Obligation Ledger` sang code thực tế.
-- `skills/code-quality/SKILL.md` & `skills/audit/SKILL.md`: Điền bộ quy tắc Linter (`clippy`, `Roslyn/Sonar`, `golangci-lint`, `ruff`, `SonarQube`) và các anti-pattern khi dịch từ pseudocode sang ngôn ngữ đích.
-- `skills/test/SKILL.md`: Điền mẫu Golden Input/Output Equivalence Test chuẩn của ngôn ngữ đích.
+### Bước 3: Chuyên Biệt Hóa Core Skills (`.agents/skills/`)
+Dùng `edit_file` cập nhật lệnh build/lint/test và cấu trúc tầng trong:
+- `skills/create/SKILL.md`: Khung tầng thư mục chuẩn của stack đích.
+- `skills/audit/SKILL.md`: Linter/static analysis cụ thể (`clippy`, `SonarQube`, `Biome`, `ESLint`, `ruff`, `golangci-lint`).
+- `skills/test/SKILL.md`: Cú pháp chạy scoped test chuẩn của dự án.
 
-### Bước 4: Tạo thêm 1–2 Skill Đặc thù Ngôn ngữ (Tuỳ chọn)
-Nếu ngôn ngữ đích có các thư viện chuyên dụng cho việc tái tạo giao thức/binary (ví dụ Rust `nom`/`bytes`/`serde`, .NET `Span<byte>`/`BinaryPrimitives`), có thể tạo thêm 1 skill mẫu tương ứng trong `.agents/skills/`. Tuyệt đối không tạo skill alias rỗng.
+### Bước 4: Bổ Sung Skill Đặc Thù Dự Án (Tuỳ Chọn)
+Chỉ tạo thêm skill nội bộ dự án khi có quy ước nghiệp vụ hoặc thư viện riêng lặp lại nhiều lần (tuyệt đối không tạo skill alias rỗng hay trùng với skill nền).
 
 ---
 
-## Tham chiếu Nhanh: Presets Chuẩn Cho Ngôn Ngữ Đích
+## Tham Chiếu Nhanh: Presets Chuẩn Thực Chiến
 
-### 🦀 1. Preset cho **Rust** (`glob: "**/*.rs"`)
-- **Fast Compile Check (Lead Agent, 1 lần ở cuối)**: `cargo check --workspace` (hoặc `cargo clippy --all-targets -- -D warnings` khi audit).
-- **Scoped / Golden I/O Test Command**: `cargo test <test_name_filter> -- --nocapture`.
-- **Idiomatic Reconstruction & Clean Code**:
-  - **Binary & Protocol Parsing**: Dùng `bytes::Buf`, `nom`, `winnow`, hoặc `zerocopy`/`bytemuck` kèm kiểm tra độ dài rõ ràng thay vì ép kiểu con trỏ raw `unsafe` như trong giả mã C của Ghidra.
-  - **CẤM `unwrap()` / `expect()` trong code tái tạo**: Bắt buộc dùng toán tử `?` với `thiserror` phản ánh đúng các nhánh lỗi quan sát được từ binary/capture gốc.
-  - **Borrowing over Cloning**: Ưu tiên `&[u8]`, `&str`, `Cow<'_, [u8]>` khi xử lý gói tin/buffer.
+### ☕ 1. Preset **Java 21 / Spring Boot 3.x + Spring Modulith** (`glob: "**/*.java"`)
+- **Single Cold-JVM Verification (1 lệnh duy nhất ở cuối)**:
+  - Maven: `.\mvnw.cmd test "-Dtest=ModularityTest,*I18nKeysTest,<ScopedTest>"` *(hoặc `.\mvnw.cmd test-compile` nếu chỉ kiểm biên dịch; cấm tách rời `test-compile` rồi mới chạy `test`)*.
+  - Gradle: `.\gradlew.bat test --tests "*ModularityTest" --tests "*<ScopedTest>"`.
+- **Modulith & Access Modifier Boundary**:
+  - Package-by-feature (`<base>.<feature>`); tách sub-feature `<feature>/<sub>/` 1 chiều (`root -> sub -> root.dto`) khi feature `> 25` files hoặc Service `> 300` dòng.
+  - **`public` CHỈ gồm**: `<Feature>Api` (bắt buộc có Javadoc), `dto/` (`@NamedInterface("dto")`), Guard/SPI, Domain Event `record` (chỉ ID + giá trị).
+  - **`package-private` cho toàn bộ phần còn lại**: Controller (method `public`), Service, Entity, Repository, Mapper, `<Feature>Error`, `*Cache`, `*KafkaListener`.
+  - **Liên feature**: Tham chiếu bằng `UUID` (`VARCHAR(36)`, **cấm `@ManyToOne`/FK xuyên feature**); gọi qua `<Other>Api`, Guard hoặc Spring Event (cấm Kafka nội bộ giữa các module cùng service).
+- **Clean Code, REST, DB & i18n Idioms**:
+  - Cấm wildcard `import .*` và Inline FQCN; dùng `@RequiredArgsConstructor` (cấm field `@Autowired`).
+  - **Entity**: `@Getter @NoArgsConstructor(PROTECTED)` + `@FieldNameConstants` (cấm `@Setter`/`@Data`/`@EqualsAndHashCode`/`@ToString`); đổi trạng thái qua domain method; inject `Clock` cho thời gian; tiền dùng `BigDecimal` (`NUMBER(19,2)`, cấm `float`/`double`).
+  - **DTO & Controller**: Request DTO `@Getter @Setter` + `@TrimAndValid` (`@Valid @Nested`); Response/Summary dùng `record`. Base `/api/v1/<kebab-plural>`, `/search` trước `/{id}`, đổi trạng thái `POST /{id}/<verb>`. Controller cấm trả `ResponseEntity`/`void` — thao tác ghi trả `IdResponse.of(repository.saveAndFlush(entity))`.
+  - **Error, Swagger & i18n**: Lỗi duy nhất qua enum `<Feature>Error implements ErrorCode`; Swagger dùng `@Tag`, `@Operation`, `@ApiErrors` (cấm `@ApiResponse`); đồng bộ đủ key validation/error/enum trong `messages_vi.properties` (ASCII `\uXXXX`, nháy đơn `''`) và `messages_en.properties`.
+  - **Query & Migration**: JPQL `@Query` + projection (cấm load entity rồi map, cấm `fetch join` collection khi paging), lọc `deleted = false`, `LIKE ... ESCAPE '\\'`, sort qua `SortWhitelist`. Liquibase đặt tên `UPPER_SNAKE`, có `preConditions` + `rollback`, conditional unique index cho `DELETED = 0`, cấm sửa `changeSet` đã chạy.
 
-### 🟣 2. Preset cho **.NET / C#** (`glob: "**/*.cs"`)
-- **Fast Compile Check (Lead Agent, 1 lần ở cuối)**: `dotnet build --no-restore -v q`.
-- **Scoped / Golden I/O Test Command**: `dotnet test --no-build --filter "FullyQualifiedName~<TestClassOrMethod>"`.
-- **Idiomatic Reconstruction & Clean Code**:
-  - **High-Performance Binary/Buffer Parsing**: Dùng `ReadOnlySpan<byte>`, `BinaryPrimitives` và `System.Text.Json` source generators thay vì mảng byte trung gian tốn GC.
-  - **EF Core & Async Discipline**: Dùng `.AsNoTracking()` cho truy vấn đọc, truyền `CancellationToken` xuyên suốt, dùng Primary Constructor và `record` bất biến cho DTO/Message.
+### 🅰️ 2. Preset **Angular 19–21 (Standalone + Signals)** (`glob: "**/*.{ts,html,scss}"`)
+- **Lint & Verification (1 lần ở cuối)**: `pnpm lint` (Biome/ESLint) — **cấm** chạy `biome format --write` trùm lên `core/`/`layout/` và kiểm tra `git diff --stat` không chạm vùng đóng băng (`shared/ui/`, `shared/utils/`, `core/`, `src/scss/`).
+- **Architecture & Signals**:
+  - 100% Standalone Components + `ChangeDetectionStrategy.OnPush` + Signals (`signal`, `computed`, `input`, `output`, `inject()`; cấm `NgModule`, constructor DI, `@Input`/`@Output`, `*ngIf`/`*ngFor` — dùng `@if`/`@for (...; track ...)`/`@switch`).
+  - Cấu trúc `features/<domain>/{data-access, pages, components, models}` + `<domain>.routes.ts` (lazy-load `loadComponent`/`loadChildren`, gắn route guard & `MODULE_ACCESS` + menu).
+  - **Luồng bất biến**: `Component -> Facade -> Abstract XxxApi -> XxxMockApi | XxxHttpApi` (chọn binding duy nhất tại `api.providers.ts`; cấm Component inject `XxxApi`/`HttpClient`; cấm import `mock/` ngoài `mock/` và `api.providers.ts`).
+  - 1 Facade theo thực thể/màn; gộp màn Thêm/Sửa/Xem tương đồng bằng `mode` thay vì nhân bản component.
+- **Angular Gotchas Thực Chiến (Chống Bug Ngầm)**:
+  - **Đọc `rxResource` an toàn**: Qua helper guard `hasValue()` (VD `resourceValue(r)`), không gọi trực tiếp `r.value()` khi resource đang lỗi; `toSignal(http$)` bắt buộc bọc `catchError`.
+  - **Cleanup**: Dùng `takeUntilDestroyed(destroyRef)` / `take(1)` / `DestroyRef.onDestroy()` (cấm implement `OnDestroy`).
+  - **Anti Double-Toast**: Request tự bắt lỗi cục bộ phải truyền ngữ cảnh tắt global interceptor toast (VD `silentHttpErrors([status])`).
+  - **UI & Form Traps**: `effect()` có reset form bắt buộc bọc `untracked(...)`; dialog gắn `[focusOnShow]="false"` + `appendTo="body"` (select/datepicker trong dialog cũng `appendTo="body"`); cấm truyền `new Date()` tạo mới mỗi lượt render vào binding; cấm hex/rgb cứng (dùng design tokens); cấm `[innerHTML]`/`bypassSecurityTrust*` với dữ liệu thô; nút chỉ có icon bắt buộc có `aria-label`.
 
-### 🐹 3. Preset cho **Go (Golang)** (`glob: "**/*.go"`)
-- **Fast Compile Check (Lead Agent, 1 lần ở cuối)**: `go build ./...` (và `go vet ./...`).
+### 🦀 3. Preset **Rust** (`glob: "**/*.rs"`)
+- **Fast Compile Check (1 lần ở cuối)**: `cargo check --workspace` (hoặc `cargo clippy --all-targets -- -D warnings` khi audit).
+- **Scoped Test Command**: `cargo test <test_name_filter> -- --nocapture`.
+- **Idioms**: Dùng `?` với `thiserror`/`anyhow` (cấm `unwrap()`/`expect()` trong code nghiệp vụ); ưu tiên `&[u8]`, `&str`, `Cow<'_, [u8]>` thay vì clone thừa; dùng `bytes`/`serde` rõ ràng.
+
+### 🟣 4. Preset **.NET / C#** (`glob: "**/*.cs"`)
+- **Fast Compile Check (1 lần ở cuối)**: `dotnet build --no-restore -v q`.
+- **Scoped Test Command**: `dotnet test --no-build --filter "FullyQualifiedName~<TestClassOrMethod>"`.
+- **Idioms**: Dùng `.AsNoTracking()` cho truy vấn đọc, truyền `CancellationToken` xuyên suốt, `record` bất biến cho DTO, `decimal` cho tiền tệ, `TimeProvider` cho thời gian, và Primary Constructors.
+
+### 🐹 5. Preset **Go (Golang)** (`glob: "**/*.go"`)
+- **Fast Compile Check (1 lần ở cuối)**: `go build ./...` (và `go vet ./...`).
 - **Scoped Test Command**: `go test -v -run "^Test<Name>$" ./path/to/pkg`.
-- **Idiomatic Reconstruction & Clean Code**:
-  - Dùng `encoding/binary`, `bytes.Reader`, bọc lỗi tường minh với `fmt.Errorf("...: %w", err)` và truyền `context.Context` ở tham số đầu tiên.
+- **Idioms**: Bọc lỗi tường minh `fmt.Errorf("...: %w", err)`, truyền `context.Context` ở tham số đầu tiên, struct/interface tối giản không over-abstract.
 
-### 🐍 4. Preset cho **Python** (`glob: "**/*.py"`)
-- **Fast Compile / Lint Check (Lead Agent, 1 lần ở cuối)**: `ruff check .`.
-- **Scoped Test Command**: `pytest -k "<test_name>" -q`.
-- **Idiomatic Reconstruction & Clean Code**:
-  - Dùng `pydantic` v2 cho API/schema, `struct` / `construct` cho binary parsing, type hints 100% (`bytes`, `memoryview`, `Annotated`).
-
-### ☕ 5. Preset cho **Java 21 / Spring Boot 4** (`glob: "**/*.java"`)
-- **Fast Compile Check (Lead Agent, 1 lần ở cuối)**: `.\gradlew.bat compileJava`.
-- **Scoped Test Command**: `.\gradlew.bat test --tests "*<TargetTestClass>"`.
-- **Idiomatic Reconstruction & Clean Code**:
-  - Cấm Inline FQCN; cấm check null thừa sau `@Valid`/`@PathVariable`; dùng `record`, Pattern Matching for `switch`, `ByteBuffer` (với `ByteOrder` tường minh) và `@RequiredArgsConstructor`.
+### 🐍 6. Preset **Python / FastAPI Production** (`glob: "**/*.py"`)
+- **Fast Lint / Type Check (1 lần ở cuối)**: `uv run ruff check .` (hoặc `ruff check . && ty check` / `mypy <path>`).
+- **Scoped Test Command**: `uv run pytest -k "<test_name>" -q` (hoặc `pytest -k "<test_name>" -q`).
+- **Idioms Cốt Lõi**: `pydantic` v2 (`extra="forbid"`, tách `Create/Update/Read`), type hints 100%, `Decimal` cho tiền tệ, `datetime.now(timezone.utc)` (tránh naive datetime), `async_sessionmaker(expire_on_commit=False)` + `lazy="raise"` chống N+1.
+- **FastAPI Production Reference (nạp khi làm dự án FastAPI)**: Đọc đầy đủ 28 quy tắc production (Router $\rightarrow$ Service $\rightarrow$ Model, 1 transaction/use case, `Annotated` dependencies, multi-tenancy `organization_id` $\rightarrow$ 404, Alembic expand-migrate-contract, pure-ASGI middleware, Argon2/PyJWT, Redis rate limit, async worker/SSE, Postgres testcontainers) tại [references/fastapi-production.md](./references/fastapi-production.md).

@@ -5,7 +5,7 @@ glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb}"
 
 # BACKEND.MD — Backend Clean Code, Idioms & Architecture Rules
 
-> **Lưu ý cấu hình**: Khi chuyên biệt hóa cho dự án cụ thể (qua `/customize-stack`), thu hẹp `glob` ở trên về đúng đuôi file của ngôn ngữ Backend (ví dụ `**/*.rs` cho Rust, `**/*.cs` cho .NET, `**/*.go` cho Go, `**/*.java` cho Java) và cập nhật mục **4. STACK-SPECIFIC IDIOMS** bên dưới.
+> **Lưu ý cấu hình & Thứ tự ưu tiên `glob` (`*.ts`)**: Khi chuyên biệt hóa cho dự án cụ thể (qua `/customize-stack`), thu hẹp `glob` ở trên về đúng đuôi file của ngôn ngữ Backend (ví dụ `**/*.rs` cho Rust, `**/*.cs` cho .NET, `**/*.go` cho Go, `**/*.java` cho Java) và cập nhật mục **4. STACK-SPECIFIC IDIOMS** bên dưới. Khi cùng khớp `**/*.ts` với `frontend.md`: tệp thuộc mã nguồn Frontend (component, template, facade, UI state) **ưu tiên `frontend.md`** (bao gồm quy tắc không tự chạy `tsc`/build khi có live watcher); tệp thuộc dịch vụ Backend Node/TS (controller, service, repository, API) áp dụng **`backend.md`**.
 
 ## 1. CLEAN CODE & FLAT CONTROL FLOW
 1. **No Inline Fully-Qualified Names (FQCN / Deep Module Paths)**:
@@ -21,9 +21,13 @@ glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb}"
 1. **Core & Shared Library First**:
    - Luôn kiểm tra và tái sử dụng các module dùng chung của dự án cho: chuẩn hóa chuỗi, tra cứu Enum, xây dựng bộ lọc truy vấn động (query predicates/specifications), phân trang (`PagedData`), đóng gói response (`BaseResponse`), nén/xuất file, và lấy thông tin người dùng hiện tại (`CurrentUser` / `SecurityContext`).
    - Đóng gói logic biến đổi/validate lặp lại giữa nhiều Service/Handler vào module `*Helper` hoặc domain utility dùng chung.
-2. **Constants & Timezone Discipline**:
+2. **Constants, Precision & Timezone Discipline**:
    - Tập trung các mã lỗi, message key lặp lại vào module hằng số dùng chung; không hardcode chuỗi phân tán.
-   - Mọi thao tác lấy thời gian hiện tại phải dùng UTC hoặc hằng số múi giờ chuẩn của hệ thống (tránh gọi hàm lấy giờ hệ thống ngầm định không rõ timezone). Không khởi tạo lặp lại các đối tượng nặng (formatter, regex compiler, HTTP client) bên trong vòng lặp.
+   - **Monetary Precision**: Mọi giá trị tiền tệ hoặc đại lượng tài chính bắt buộc dùng kiểu thập phân chính xác (`BigDecimal`, `Decimal`, `DECIMAL/NUMERIC`), **cấm tuyệt đối** `float`/`double`.
+   - **Injectable Clock & Timezone**: Mọi thao tác lấy thời gian hiện tại phải inject qua `Clock`/time provider với UTC hoặc múi giờ chuẩn của hệ thống (tránh gọi `now()` tĩnh không rõ timezone và khó unit test). Không khởi tạo lặp lại các đối tượng nặng (formatter, regex compiler, HTTP client) bên trong vòng lặp.
+3. **Data Integrity & Query Discipline**:
+   - **Migration Immutability**: Cấm sửa các file migration/changelog DB đã chạy; luôn tạo file migration mới có điều kiện an toàn và rollback.
+   - **Soft-Delete & Projection**: Với bảng xóa mềm, luôn lọc `deleted = false` và dùng conditional unique index (chỉ enforce unique trên bản ghi đang hoạt động). Cấm trả raw Entity trực tiếp ra API và cấm `fetch join` collection khi phân trang (dùng query projection + whitelist sort).
 
 ## 3. BOUNDARY VALIDATION & STATIC ANALYSIS DISCIPLINE
 1. **Zero Defensive Redundancy**:
