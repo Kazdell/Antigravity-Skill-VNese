@@ -1,54 +1,68 @@
 {
+  "note": "Reference starter presets for greenfield projects only. Never apply on projects with a Frozen Design System. Verify all text/surface pairs with contrast-check.py before shipping.",
   "themes": [
     {
-      "name": "Luxury Elegance",
-      "emotion": "Sang trọng, Tinh tế, Cao cấp",
+      "name": "Architectural Limestone",
+      "emotion": "Tối giản, chuẩn mực, bền vững",
       "colors": {
-        "primary": "#1A1A1A",
-        "secondary": "#C5A059",
-        "accent": "#F5F5F5",
-        "background": "#FFFFFF",
-        "text": "#121212"
+        "primary": "#1A1C1E",
+        "secondary": "#595E64",
+        "accent": "#B8422E",
+        "surface": "#F7F5F2",
+        "canvas": "#FFFFFF",
+        "on-primary": "#FFFFFF",
+        "on-accent": "#FFFFFF"
       },
       "typography": {
-        "heading": "Playfair Display, serif",
-        "body": "Inter, sans-serif"
+        "heading": "Public Sans, system-ui, sans-serif",
+        "body": "Public Sans, system-ui, sans-serif",
+        "mono": "Space Grotesk, monospace"
       }
     },
     {
-      "name": "Cyber Tech",
-      "emotion": "Hiện đại, Tương lai, Mạnh mẽ",
+      "name": "Editorial Slate",
+      "emotion": "Chính xác, điềm tĩnh, ưu tiên dữ liệu",
       "colors": {
-        "primary": "#00F2FF",
-        "secondary": "#7000FF",
-        "accent": "#121212",
-        "background": "#050505",
-        "text": "#FFFFFF"
+        "primary": "#111827",
+        "secondary": "#4B5563",
+        "accent": "#1D4ED8",
+        "surface": "#F8FAFC",
+        "canvas": "#FFFFFF",
+        "on-primary": "#FFFFFF",
+        "on-accent": "#FFFFFF"
       },
       "typography": {
-        "heading": "Orbitron, sans-serif",
-        "body": "JetBrains Mono, monospace"
+        "heading": "IBM Plex Sans, system-ui, sans-serif",
+        "body": "IBM Plex Sans, system-ui, sans-serif",
+        "mono": "IBM Plex Mono, monospace"
       }
     },
     {
-      "name": "Friendly Soft",
-      "emotion": "Thân thiện, Gần gũi, An toàn",
+      "name": "Graphite Studio (Dark)",
+      "emotion": "Kỹ thuật, tập trung cao, tương phản rõ",
       "colors": {
-        "primary": "#4F46E5",
-        "secondary": "#EC4899",
-        "accent": "#F3F4F6",
-        "background": "#FFFFFF",
-        "text": "#1F2937"
+        "primary": "#F3F4F6",
+        "secondary": "#9CA3AF",
+        "accent": "#10B981",
+        "surface": "#18181B",
+        "canvas": "#0F1012",
+        "on-primary": "#0F1012",
+        "on-accent": "#052E16"
       },
       "typography": {
-        "heading": "Outfit, sans-serif",
-        "body": "Plus Jakarta Sans, sans-serif"
+        "heading": "Plus Jakarta Sans, system-ui, sans-serif",
+        "body": "Plus Jakarta Sans, system-ui, sans-serif",
+        "mono": "JetBrains Mono, monospace"
       }
     }
   ],
   "rules": {
-    "border_radius": "12px",
-    "box_shadow": "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
-    "glassmorphism": "backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);"
+    "border_radius": {
+      "sm": "4px",
+      "md": "8px",
+      "lg": "16px"
+    },
+    "elevation": "Use surface lightness and 1px hairline borders by default; reserve drop shadows for floating popovers and dialogs.",
+    "focus_ring": "2px solid current accent token with >= 3:1 contrast and 2px offset"
   }
 }

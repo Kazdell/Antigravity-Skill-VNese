@@ -50,27 +50,27 @@ Both give the same binary (SHA-256
 ## Recover and analyze
 
 ```sh
-rea recover-javascript-sources <scratch-or-temp-dir>/web-scripts/app.js <scratch-or-temp-dir>/recovered-app --json
-rea analyze-javascript-application <scratch-or-temp-dir>/recovered-app/modules --json
+rea recover-javascript-sources /tmp/web-scripts/app.js /tmp/recovered-app --json
+rea analyze-javascript-application /tmp/recovered-app/modules --json
 
 # Recover related code-split chunks together; repeat --additional-path.
-rea recover-javascript-sources <scratch-or-temp-dir>/web-scripts/main.js <scratch-or-temp-dir>/recovered-chunks \
-  --additional-path <scratch-or-temp-dir>/web-scripts/runtime.js \
-  --additional-path <scratch-or-temp-dir>/web-scripts/shared.js \
-  --additional-path <scratch-or-temp-dir>/web-scripts/checkout.chunk.js --json
+rea recover-javascript-sources /tmp/web-scripts/main.js /tmp/recovered-chunks \
+  --additional-path /tmp/web-scripts/runtime.js \
+  --additional-path /tmp/web-scripts/shared.js \
+  --additional-path /tmp/web-scripts/checkout.chunk.js --json
 ```
 
 MCP input:
 
 ```json
 {
-  "path": "<scratch-or-temp-dir>/web-scripts/main.js",
+  "path": "/tmp/web-scripts/main.js",
   "additional_paths": [
-    "<scratch-or-temp-dir>/web-scripts/runtime.js",
-    "<scratch-or-temp-dir>/web-scripts/shared.js",
-    "<scratch-or-temp-dir>/web-scripts/checkout.chunk.js"
+    "/tmp/web-scripts/runtime.js",
+    "/tmp/web-scripts/shared.js",
+    "/tmp/web-scripts/checkout.chunk.js"
   ],
-  "output_directory": "<scratch-or-temp-dir>/recovered-chunks"
+  "output_directory": "/tmp/recovered-chunks"
 }
 ```
 
@@ -149,6 +149,6 @@ non-retryable `resource_constraint` with `resource: "file-size"` and
 valid UTF-8 is an `invalid_format` request issue. These limits apply per
 operation and do not claim aggregate host containment across concurrent callers.
 
-See testing.md (`testing.md` in `guides/`) for the focused real
+See [source recovery verification](../../testing-lanes.md#javascript-source-recovery) for the focused real
 Wakaru CLI/MCP lane and its source-owned compiler fixtures. Other host platforms
 and Bun/Vue recovery are not claimed by this adapter.

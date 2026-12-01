@@ -36,6 +36,7 @@ never claims closure:
 rea build-reconstruction-obligation-ledger \
   '{
     "evidence_bundle": {
+      "evidence_format": 2,
       "artifacts": [],
       "providers": [],
       "environments": [],
@@ -318,7 +319,7 @@ does not define it.
   "verifier": {
     "verifier_id": "rpc.cancel.conformance",
     "claim_id": "protocol.rpc.cancel.v1",
-    "command": "npm run test:protocol -- cancel",
+    "command": "npm run test:focused -- tests/boundary/mcp/progressMcp.test.ts",
     "authority": "protocol",
     "status": "pass",
     "result_evidence_id": "ev_5555555555555555555555555555555555555555555555555555555555555555",
@@ -419,4 +420,4 @@ identifies a changed ledger; it does not establish that a verifier ran again.
 Applicability is checked against the retained proof's explicit bindings.
 
 For named boundaries with explicit verifier contracts and package-proof kinds,
-see reconstruction coverage (`reconstruction-coverage.md` in `guides/`).
+see [reconstruction coverage](../reconstruction-coverage.md).

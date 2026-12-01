@@ -13,5 +13,20 @@
         ]
       }
     ]
+  },
+  "workspace-scan-skill-write": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/scan-skill-write.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }

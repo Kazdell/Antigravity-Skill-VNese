@@ -16,7 +16,7 @@ description: >-
 
 1. **Tự Động Định Vị Ngữ Cảnh (User không cần đính kèm `@file` thủ công)**:
    - Nếu dự án có `.agents/state/SERVICE_INDEX.md`, đọc ngay file đó + dùng `semble search` (theo [../code-index/SKILL.md](../code-index/SKILL.md)) để định vị chính xác các file/API liên quan trong `<= 3` bước gộp song song.
-   - Nhận diện các **Workspace Domain Skills** hiện có (VD: `qlkhdt-be-feature`, `qlkhdt-fe-screen`, `qlkhdt-api-bridge` ở `D:\QLKHDT`; hoặc `mod-plan`, `AC_Bypass_Strategy`, `Reverse_Engineering_Offsets` ở `D:\Modding`).
+   - Nhận diện các **Workspace Domain Skills** hiện có (VD: các skill nghiệp vụ của dự án; hoặc `mod-plan`, `AC_Bypass_Strategy`, `Reverse_Engineering_Offsets` ở workspace Modding).
 2. **Quét Điểm Mù Kỹ Thuật (`[../reframe/SKILL.md](../reframe/SKILL.md)`)**:
    - Kiểm tra các điểm mù kiến trúc, version, hợp đồng API/DB, ràng buộc bảo mật/hiệu năng (hoặc Track A/B/C nếu là RE) và lược bỏ chi tiết thừa theo YAGNI.
 3. **Kích Hoạt `<GRILL_ME>`** *(Bỏ qua nếu User ghi `[skip-interview]` hoặc mọi nhánh đã rõ 100%)*:
@@ -47,7 +47,7 @@ description: >-
 
 ## Pha 4: Thẩm Định Chéo, Kiểm Chứng Biên Dịch & Bàn Giao (`../audit/SKILL.md`)
 
-1. Áp dụng [../audit/SKILL.md](../audit/SKILL.md) (kết hợp skill review chuyên biệt của dự án như `qlkhdt-mr-review` nếu có) để kiểm tra bảo mật, clean code và tuân thủ quy ước kiến trúc trên `git diff`.
+1. Áp dụng [../audit/SKILL.md](../audit/SKILL.md) (kết hợp [../mr-review/SKILL.md](../mr-review/SKILL.md) nếu cần bảng chấm MR sâu) để kiểm tra bảo mật, clean code và tuân thủ quy ước kiến trúc trên `git diff`.
 2. **Land Work, Update Index & Scoped Verify**:
    - Nếu chạy Swarm trên `workspace: "share"`, gộp sạch thay đổi đã duyệt về nhánh chính trước khi đóng Swarm (`[done]`).
    - Nếu có thêm mới module / `@RestController` / route lớn và dự án đang dùng `.agents/state/SERVICE_INDEX.md`, cập nhật bổ sung vào file đó.

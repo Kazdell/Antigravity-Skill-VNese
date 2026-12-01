@@ -36,7 +36,7 @@ Khi bài toán thuộc **Tầng 2**, thực hiện chính xác 5 bước sau:
 1. Đặt tên cho Swarm: `swarm{action: "title", title: "<mô tả ngắn gọn mục tiêu>"}`.
 2. Nếu có `> 6` workers hoặc `>= 2` mảng tách biệt rõ rệt, tạo kênh riêng (`swarm{action: "channel", op: "create", channel: "backend", topic: "..."}`) để giữ kênh `main` yên tĩnh.
 3. Thêm các **Domain Authors / Investigators** (đặt tên theo việc làm như `backend`, `ui`, `re-static`, `protocol` — cấm đặt `agent-1`):
-   - **Sửa code / chạy build đồng thời**: Cấp `workspace: "share"` (mỗi Author có working copy riêng, không khóa `target/`/`obj/` hay đè file nhau).
+   - **Sửa code song song trong cùng repo**: Cấp `workspace: "share"` (mỗi Author có working copy riêng, không đè file nhau). Các Author **CẤM** tự chạy lệnh build/JVM/test nặng giữa chừng — chỉ duy nhất `verifier` chạy 1 lệnh build/test gộp sau khi các Author xong.
    - **Chỉ đọc / phân tích tĩnh / thẩm định**: Giữ `workspace: "inherit"`.
    - **Nội dung `brief` bắt buộc có đủ 4 ý** (vì worker mới khởi tạo hoàn toàn trắng ngữ cảnh):
      1. *Ownership & Forbidden Scope*: File/module nào được sửa, file nào cấm động vào.
@@ -66,5 +66,6 @@ Khi bài toán thuộc **Tầng 2**, thực hiện chính xác 5 bước sau:
 ---
 
 ## 3. Thích Nghi Theo Đặc Thù Dự Án (Workspace Adaptation)
-- **Multi-Repo Enterprise (VD: `D:\QLKHDT`)**: Tách worker theo từng sub-repo độc lập (`be-qlkhdt`, `fe-qlkhdt`, `verifier`), khóa cứng API DTO Contract ở `#1` trước khi code song song, và chỉ định rõ Domain Skill (`qlkhdt-be-feature`, `qlkhdt-fe-screen`, `qlkhdt-api-bridge`, `qlkhdt-mr-review`).
+- **Multi-Repo Fullstack (BE + FE độc lập)**: Tách worker theo từng sub-repo (`be-author`, `fe-author`, `verifier`), khóa cứng API DTO/Error Contract ở `#1` (áp dụng `fullstack-api-bridge/SKILL.md`) trước khi code song song, và giao quyền chạy build/test cuối cho duy nhất `verifier`.
+- **Hybrid Swarm + Browser Subagents (QA/UAT quy mô lớn)**: Vì Swarm worker không gọi trực tiếp `invoke_subagent`, Coordinator chạy `2–3` `browser` subagent (`Model: "flash"`) xuất `scratch/obs_<group>.md`; Swarm workers (`workspace: "inherit"`) đối chiếu Spec + codebase phân loại `[FE]`/`[BE]`/`[Data DB]`/`[OOS/Spec]`, kèm 1 **Single-Writer** duy nhất ghi tracker (xem `qa-live-testing/SKILL.md`).
 - **Reverse Engineering / SecBrain (VD: `D:\Modding`)**: Kiểm tra uỷ quyền tại `.agents/state/precedents/` trước khi chạy; phối hợp `re-static` (Ghidra `workspace: "inherit"`) + `mod-author`/`overlay` (`workspace: "share"` theo Track của `AC_Bypass_Strategy`) + `verifier` (soi struct alignment `#pragma pack`, null-pointer & handle stealth).

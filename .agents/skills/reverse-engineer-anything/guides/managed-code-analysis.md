@@ -24,7 +24,7 @@ Native-body bridge mapping and managed runtime execution are outside the
 current tool set.
 
 The canonical tool inventory is the
-build-generated catalog (`mcp-contracts.md` in `guides/`).
+[build-generated catalog](../../reference/mcp-contracts.md#generated-catalog).
 
 ## Inspect an assembly
 
@@ -40,6 +40,42 @@ inspection is needed; see [selected member inspection](#selected-member-inspecti
 Compare separate builds with [member comparison](#member-comparison), preserving
 their paths, digests, and selection scope.
 
+If the PE's `SizeOfHeaders` fails to cover its section table or exceeds the
+file size, the artifact inspection retains PE identity and reports partial
+coverage with the offset of that field. Managed metadata and CIL remain
+unavailable because the section table cannot establish their file mappings.
+
+### Field constant defaults
+
+`inspect_managed_members` reads field-owned values from the ECMA-335 `Constant`
+table without loading the assembly. Each selected field's `constant` contains
+the declaration's row offset, element-type code, blob index and exact `raw_hex`,
+plus its decoded `element_type` and `value`. For example, an `i4` declaration
+with bytes `865d0000` returns `23942`.
+
+Boolean, character, signed/unsigned integers, floating-point, UTF-16 strings
+and class-null declarations are supported. `i8` and `u8` values are decimal
+strings to avoid JSON integer precision loss. Floating-point negative zero,
+NaN and infinities are the strings `-0`, `NaN`, `Infinity` or `-Infinity`;
+`raw_hex` preserves their original bits. UTF-16 code units, including embedded
+NULs and unpaired surrogates, are preserved.
+
+`constant: null` means neither a Constant declaration nor `HasDefault` was
+observed. Missing or duplicate declarations,
+inconsistent flags, malformed values and unsupported element types return
+`state: "unavailable"`, a limitation and partial coverage while retaining other
+member facts. This decoding shares the existing metadata representation budget
+and only decodes blobs for the selected fields.
+
+Retained `managed-members` field pages can select `fields: ["constant"]` while
+keeping original field identity and source offsets. These values are metadata
+declarations, including enum members' encoded underlying constants, not observed
+runtime state or inferred enum-name mappings. Parameter/property defaults are
+not exposed by this field-focused reader. Member comparison still covers field
+names, flags and signatures; it does not compare constant defaults.
+
+The encoding follows [ECMA-335, Partition II, sections 22.9 and 23.1.16](https://ecma-international.org/publications-and-standards/standards/ecma-335/).
+
 ### Metadata overview and retained rows
 
 The existing CLI and omitted/complete MCP detail return complete metadata
@@ -54,7 +90,47 @@ coverage/issues and limitations. No assembly is loaded or executed.
 ECMA-335 permits empty metadata streams to be omitted. An absent `#Blob`
 stream therefore does not prevent module or assembly identity from being read
 when all blob indexes are zero; a nonzero reference to that missing heap is
-reported as a missing-stream issue.
+reported as a missing-stream issue. Repeated `#Blob` declarations for the same
+file range keep the blob facts and disclose the duplicate. Distinct ranges
+leave nonzero blob indices unresolved. The result keeps module identity, row
+counts, and other independent observations. A row whose current result requires
+a decoded blob is omitted with partial coverage. A separate blob-backed fact
+such as a method's local-variable signature remains unknown when other facts
+about that method are available. An out-of-root stream declaration is malformed.
+
+Repeated `#Strings` declarations for the same range keep the existing name
+facts and disclose the duplicate. Distinct ranges leave nonzero string
+indices unresolved. When there is exactly one Module row, its token, file
+offset, generation, raw name index, and independently readable GUIDs remain
+in `metadata.unresolved_module_name` if a malformed or ambiguous name lookup
+prevents reading its name. The usual `module` object is null in this case.
+Index zero still reads as an empty string when the Module row is unique.
+If there are competing string heaps and multiple Module rows, Module
+identity remains unknown even when a name index is zero. A known MVID can bound
+build-local token identity even when the Module name is unresolved. Unreadable
+names do not supply nominal member or type lookup keys. A nil or empty
+TypeDef, MethodDef, or Field name leaves member inventory and cross-build
+comparison coverage partial when the unreadable name could affect a match. A nil
+TypeDef namespace is valid and leaves the type name unqualified.
+
+Member inspection records readable row coordinates for unresolved names in
+`unresolved_definitions`. It reports the TypeDef or MethodDef token, file offset,
+and each failed Name or Namespace column with its original heap index. Method
+rows also retain the raw RVA and any known declaring TypeDef token. TypeDef
+coordinates cover the assembly-wide name scan. MethodDef coordinates cover the
+source method interval and any exact declaring-type selection. Use
+`inspect_analysis_view` with `kind: "managed-members"` and
+`collection: "unresolved_definitions"` to page retained coordinates. A missing
+collection in earlier Evidence means the inspection did not record it. When
+capacity recovery keeps only the type inventory, `method_names_examined` is false.
+
+If the metadata root declares both compressed (`#~`) and uncompressed (`#-`)
+tables, REA reports both declarations and leaves the row layout unresolved.
+The metadata version and PE/CLI evidence remain available. Member inventories,
+module identity, and native imports that depend on the table layout are
+unavailable. This applies even when the two declarations point to the same
+bytes, because the table kinds differ. A declaration outside the metadata
+root is still malformed.
 
 Use `normalized_result.parent_evidence_id` to page original rows:
 
@@ -88,9 +164,12 @@ rejects selected summary before analysis; complete delivery remains available.
 
 ### Member summary and retained member rows
 
-Complete `inspect_managed_members` delivery always includes the assembly-wide
-`member_refs` and `exported_types`, which `type_names` does not narrow, so even
-one selected or unmatched type can return megabytes. In MCP, select
+`type_names` narrows every collection: `member_refs` to the MemberRef rows the
+selected method bodies use, and `exported_types` to rows whose full name was
+selected. Complete delivery of a whole assembly can still be megabytes, so an
+omitted `detail` returns complete Evidence only within the
+[agent result budget](../../reference/limits-and-recovery.md#agent-result-budget)
+and otherwise the retained summary. In MCP, select
 `{"path":"/absolute/path/Assembly.dll","type_names":["Namespace.Type"],"detail":"summary"}`
 to keep the complete source in the session and receive identity, metadata
 status, the selection with its unmatched names, coverage/issues, the separate
@@ -116,33 +195,77 @@ Collections are `types`, `exported_types`, `fields`, `methods`, `member_refs`,
 `call_edges`, `field_accesses` and `user_strings` (the literals). Each page names
 its collection, retains original rows, order, tokens, signatures and body facts,
 and carries the source selection and coverage; `user_strings` pages carry the
-literal pool's own coverage. Older Evidence that never examined exported types
-or user strings reports a null count and refuses those pages rather than
-returning an empty one.
+literal pool's own coverage. Evidence whose member decoding exceeded capacity
+never examined exported types or user strings; it reports a null count and
+refuses those pages rather than returning an empty one.
+
+To find specific retained members without returning their IL anchors, select
+exact names and defining types, then project columns:
+
+```json
+{
+  "source": {
+    "kind": "retained-evidence",
+    "evidence_id": "<parent_evidence_id>"
+  },
+  "view": {
+    "kind": "managed-members",
+    "collection": "methods",
+    "names": ["ParseNumber", "ParseReadNumber"],
+    "declaring_types": ["Newtonsoft.Json.JsonTextReader"],
+    "fields": ["name", "declaring_type", "signature"],
+    "offset": 0,
+    "limit": 64
+  }
+}
+```
+
+Filters are exact and case-sensitive; lists are alternatives and filters
+intersect. An empty list matches nothing. Names select `name` in types,
+exported types, fields, methods and member references; in call edges they select
+`target_name`, and in field accesses `field_name`. Declaring-type filters select
+`declaring_type` in fields/methods, `parent_name` in member references,
+`target_declaring_type` in call edges and `field_declaring_type` in field accesses.
+Types, exported types and user strings do not accept a declaring-type filter;
+user strings do not accept a name filter. No display strings are reparsed.
+
+`fields` accepts only columns of that collection. Omitting it preserves full
+rows, including method bodies. Selecting `body` explicitly returns the full
+recorded body and anchors; selecting no columns (`[]`) returns identity fields.
+Projected or filtered rows add their original `source_index`; tokens and source
+byte offsets remain, with defining/parent tokens or IL-site endpoints where
+applicable. The page retains module/MVID, artifact digest, parent Evidence,
+producer selection and source coverage. Full facts remain in the parent.
+
+Paging offsets and totals count known matches in original order. `source_count`
+counts the producer-returned collection; `unresolved_filter_rows` counts rows
+that could match but lack a requested name/type. Those candidates remain unknown
+and are excluded from the matched total. Exhausting the known matches does not
+prove absence among unresolved or unexamined source rows.
 
 #### CLI summary and saved member rows
 
-The CLI accepts the same `complete` and `summary` detail choices. Omitted or
-`--detail complete` returns complete Evidence. To receive a summary, choose a
+The CLI accepts the same `complete` and `summary` detail choices.
+`--detail complete` returns complete Evidence. Omitted, it returns complete
+Evidence within the agent result budget and the summary otherwise; with
+`--evidence_output` that summary comes with the saved bundle. To always receive
+a summary, choose a
 new Evidence bundle destination so its original complete parent remains
 available after the command exits:
 
 ```bash
 rea inspect-managed-members /absolute/path/Assembly.dll --type Namespace.Type \
-  --detail summary --evidence-bundle /absolute/path/evidence/members.json --json
+  --detail summary --evidence_output /absolute/path/evidence/members.json --json
 ```
 
-`--evidence-bundle` writes the complete original Evidence in REA's canonical
-bundle format. Its parent directory must exist, and it never replaces an
-existing path. Relative paths resolve against the command's working directory.
-The option also works with complete delivery when a saved bundle is useful.
-Summary without a destination is rejected before analysis. A publication failure
-returns a typed error with the completed Evidence under
-`details.partial_observation`; it does not report successful summary delivery.
-Cancellation before publication prevents the new output. Once atomic
-publication has started, it can complete despite cancellation; a cancelled
-delivery then retains the committed path and byte count under
-`details.diagnostics.evidence_bundle`.
+`--evidence_output` writes the complete original Evidence in REA's canonical
+bundle format and prints `{"summary": …, "evidence_bundle": {"path", "bytes"}}`.
+Its parent directory must exist, and it never replaces an existing path.
+Relative paths resolve against the command's working directory. The option
+also works with complete delivery when a saved bundle is useful. Summary
+without a destination is rejected before analysis. For partial Evidence
+and committed-file receipts after failure or cancellation, see
+[Evidence publication and source recovery](../../reference/mcp-contracts.md#evidence-publication-and-source-recovery).
 
 Copy `normalized_result.parent_evidence_id` from the summary into the
 `source.evidence_id` field of the `managed-members` request above, then save that
@@ -167,12 +290,16 @@ authenticates the saved bundle; the full source is retained on disk.
 
 The canonical parser admits PE/CLI bytes and their metadata/CIL without loading
 an assembly. It reports observed implementation markers and unavailable facts;
-it does not unpack .NET single-file hosts or infer a NativeAOT identity from an
-ordinary native PE. It does not decode IL2CPP; use
-IL2CPP metadata (`il2cpp-metadata.md` in `guides/`) for the image, type and method names in a
+it does not itself unpack .NET single-file hosts or infer a NativeAOT identity
+from an ordinary native PE. It does not decode IL2CPP; use
+[IL2CPP metadata](../../il2cpp-metadata.md) for the image, type and method names in a
 Unity `global-metadata.dat`. Inputs without admitted CLI metadata do not
 become managed assemblies through naming or routing guesses.
 Inspect separately obtained components explicitly and preserve their identities.
+
+For ordinary .NET single-file hosts, use the existing artifact tools to
+[inventory and extract bundle members](../../dotnet-bundles.md), then inspect the
+extracted assembly explicitly with the managed tools.
 
 A valid implementation marker establishes a candidate native boundary, not
 recovered native semantics or runtime behavior.
@@ -188,18 +315,53 @@ is retained in the classification evidence list.
 
 ### Resource admission
 
-The static provider admits regular input files up to 128 MiB before retaining
-their bytes. Reads remain bounded if a file grows after admission. Metadata,
-CIL decoding, and projected inspection records have a separate conservative
-64 MiB representation budget; shared heap strings are cached, but repeated
-output occurrences still consume that budget. These are inspection resource
-policies, not PE format limits or a hard bound on total V8 heap use.
+The static provider defaults to a 128 MiB eagerly retained PE snapshot and a
+separate conservative 64 MiB budget for metadata, CIL decoding and projected
+inspection records. All three static inspection tools accept
+`max_snapshot_bytes` and `max_metadata_representation_bytes` as positive safe
+integers in bytes. CLI inspection and path comparison expose
+`--max-snapshot-bytes` and `--max-metadata-representation-bytes`. An omitted
+value keeps its default; explicit values apply to that call without a restart.
+
+Snapshot refusal names its selected byte budget and tells the caller to raise
+it for the same complete file. Representation exhaustion retains partial or
+unavailable coverage and names the selected budget in its `resource-limit`
+issue; raise that budget on the next inspection, or select fewer `type_names`
+for members. For example:
+
+```bash
+rea inspect-managed-members /absolute/path/Assembly.dll --max-snapshot-bytes 268435456 --max-metadata-representation-bytes 134217728
+```
+
+Reads remain bounded if a file grows after admission. A cached snapshot is
+rechecked against the current call's snapshot allowance and on-disk digest.
+Shared heap strings are cached, but repeated output occurrences still consume
+the representation budget. These are per-call resource policies, not PE format
+limits or a bound on total V8 heap use. Raising one does not raise the other,
+transport limits or available host memory.
 
 Path-based member comparison uses the same per-input snapshot policy and
 inspects its two selected paths sequentially, retaining each inspection rather
 than both full byte snapshots. The limit therefore remains a per-file resource
 admission rule, not an aggregate comparison limit. Comparison Evidence keeps
 the caller-selected paths as its parameters and artifact locations.
+When either side's member inspection exceeds its representation budget, the
+comparison limitations name that side and its `resource-limit` diagnostic; its
+empty member collections do not establish added or removed members. Each side's
+`resource_limits` preserves the reported diagnostic's code, scope, detail and
+nullable offset. An empty array means no resource limit was reported. Always read
+the comparison coverage alongside member counts. To compare
+a smaller selection, pass the same repeatable `--type` full names that
+`inspect-managed-members --type` accepts to `compare-managed-members`, which
+applies them to both sides and records them as `type_names`; over MCP, compare
+two `inspect_managed_members` Evidence records selected with the same
+`type_names`. A single selected type can still exceed the budget.
+The CLI command composes that same workflow: it inspects each path as
+`inspect-managed-members` does, then compares the two records. The two-record
+MCP workflow keeps full source Evidence available for `inspect_analysis_view`
+field selection and paging; path-based CLI comparison records the selected
+paths, inspection options and per-side diagnostics, and keeps the baseline's
+member Evidence when the candidate fails.
 
 Input overflow returns a resource constraint. Decode or projection overflow
 reports `resource-limit` with unavailable or partial coverage; omitted facts do
@@ -235,7 +397,7 @@ original `resource-limit` coordinate. It does not return partially admitted
 member collections: empty fields, methods, references and edges are unexamined,
 not proof of absence; exported types, user strings and signature-resolution
 attestation remain null. Summary and retained pages keep this partial coverage.
-The capacity limit is unchanged. If metadata or the type inventory itself cannot
+The selected capacity applies to the metadata and member projection together. If metadata or the type inventory itself cannot
 be admitted, the result remains unavailable.
 
 Use the returned `types[].full_name` values to select declaring types before
@@ -254,8 +416,8 @@ namespace-qualified spelling. Nested declarations also accept their bare
 types with that name. Selection uses the parsed TypeDef facts and comparison
 uses the returned declaring types, rather than reconstructing scope from the
 caller's spelling. Each type's `enclosing_type_token` records its enclosing
-TypeDef. `nesting_read` distinguishes complete source rows (true), incomplete
-current rows (false), and historical Evidence (null). A null enclosing token
+TypeDef. `nesting_read` distinguishes complete source rows (true) from
+incomplete rows (false). A null enclosing token
 alone does not establish that a type is top-level.
 Each selected type also retains `name_sha256`, a framed digest of its namespace,
 name and enclosing names. It uses the same bounded, cached owner as signature
@@ -266,40 +428,41 @@ The result preserves the requested names in `selection.type_names` and reports
 unmatched names separately. If metadata names are unreadable, limitations retain
 that uncertainty. With no selection, `selection` is null and whole-assembly
 inspection keeps its existing resource policy. Selection restricts types,
-fields, methods, call edges, field accesses and user strings; member references
-remain an assembly-wide inventory, so output size is not guaranteed to be small.
+fields, methods, member references, exported types, call edges, field accesses
+and user strings. Output size is still not guaranteed to be small.
 
 Coverage describes the selected members. Comparisons leave members outside the
 opposite observation's selection unknown, and application graphs report their
 selected scope as partial. Neither makes an absence claim about the whole
-assembly. Older member Evidence without `selection` remains readable. The
-comparison resolves a member's declaring TypeDef token in its own source, then
+assembly. The comparison resolves a member's declaring TypeDef token in its own source, then
 checks that nominal `name_sha256` against the opposite selected type set.
 Pairing, absence and aggregate selected-scope agreement share these retained
 facts, including enclosing names, rather than requested spellings or display
 labels. Equivalent requests can cover the same types, while the same display
 name can select different nested owners. Such disjoint selected owners cannot
 establish a member pair or added/removed status even when both inventories are
-complete. Missing nominal identities cannot establish selected membership,
-including historical selected Evidence that retains only display names;
-the explicitly limited historical whole-inventory comparison remains available.
+complete. Missing nominal identities cannot establish selected membership.
 Incomplete selected inventories or missing identities leave aggregate agreement
-unknown and coverage partial; known observed member pairs remain available.
+unknown, and the comparison's `coverage.status` is then `unknown`; known
+observed member pairs remain available. A side whose member inspection is
+`unavailable` also makes the comparison `unknown`, even beside a known gap on
+the other side. `partial` is reserved for known gaps such as a different
+selected scope or an unequal method-row page.
 Complete empty selected inventories agree even if their unmatched request names
 differ. Whole-assembly and selected
 inventories remain distinct scopes, and each source retains its exact request.
 The `method_rows` interval records the examined zero-based MethodDef offset, row
 count and full table total before type selection. A complete observation can
 cover only that interval. Comparison keeps omissions from a method page unknown:
-build-local row positions cannot prove member absence across builds. Historical
-Evidence without this interval also cannot establish method absence; observed
-pairs and field inventory comparisons remain available.
+build-local row positions cannot prove member absence across builds.
+`method_rows: null` (the row scope was not examined) also cannot establish
+method absence; observed pairs and field inventory comparisons remain available.
 
 For MCP callers, request `detail: "summary"` and page the `types` collection
 using the returned parent Evidence ID. Select one or more returned full names
 in a subsequent `inspect_managed_members` request. Selection is a recovery path,
-not a guarantee: a single type or the assembly-wide member references can still
-exhaust the representation budget. A successful command exit means the Evidence
+not a guarantee: a single large type can still exhaust the representation
+budget. A successful command exit means the Evidence
 was returned; inspect `coverage.state` and `coverage.issues` before treating any
 collection as complete.
 
@@ -315,8 +478,11 @@ length prefix against the width II.23.2 assigns. A difference is reported with
 its byte offset as a user-string issue while preserving the readable literal.
 Toolchain conventions can differ; this conformance observation does not
 establish runtime rejection. A missing `#US` stream is one stream-level issue;
-a malformed item is reported against its token. User strings carry their own
-coverage: any of these makes `user_strings.state` partial and lists the issue
+a malformed item is reported against its token. Repeated `#US` declarations
+with the same file range keep the literals and disclose the duplicate. Distinct
+ranges leave the literals unresolved and preserve the `ldstr` token anchors.
+A declaration outside the metadata root still makes the metadata malformed.
+User strings carry their own coverage: any of these makes `user_strings.state` partial and lists the issue
 in `user_strings.issues`, while the member `coverage` and `metadata.status` are
 unaffected, and readable literals remain. The state is also partial when an
 inspected method's CIL was not fully decoded (a malformed exception section
@@ -326,8 +492,8 @@ under a `type_names` selection), because `ldstr` instructions there were not
 observed. Normalized CIL digests do not include decoded values.
 `compare_managed_members` does not decode or compare literals: an unchanged
 method does not establish unchanged strings, and the comparison says so in its
-limitations. Older member Evidence without `user_strings` reads as `null`: not
-examined.
+limitations. `user_strings: null` means the literals were not examined
+(member decoding exceeded capacity or CLI metadata was unavailable).
 
 ### Edge target declaring types
 
@@ -349,7 +515,6 @@ with as many type arguments as it declares. Malformed or unsupported rows and
 blobs, and arity mismatches, make coverage partial. A readable MethodSpec
 method column that names a method, or a TypeRef whose resolution scope is
 invalid, keeps its name.
-Older member Evidence without these fields reads them as `null`: unknown.
 
 ## Analysis objective
 
@@ -364,10 +529,20 @@ When the selected source changes during acquisition or no longer matches its
 admitted digest, inspection and comparison report retryable `artifact_changed`;
 any completed hash retains the observed digest and byte count. Retry against a
 stable source. This differs from corrupted retained Evidence, which remains an
-Evidence-integrity failure. Malformed selected PE input has the same input-format
-classification in inspection and comparison. Its issue identifies the selected
-filename and argument: `path` for inspection, or `leftPath` / `rightPath` for CLI
-comparison. A failed right-side comparison retains the completed left observation.
+Evidence-integrity failure. Malformed selected PE/CLI bytes are a target refusal,
+not an input error, in inspection and comparison: `unsupported_target` with
+`details.format` `pe-cli`, `details.failure_kind` `malformed`, and
+`details.path` naming the file whose bytes are at fault, so a comparison names
+the malformed side by its own path. `details.field` and `details.offset` give
+the reader's structure and byte offset when known. The arguments are not at
+fault, so no input recovery is offered. A metadata layout or signature form
+outside decoder coverage is `unsupported_target` with `details.failure_kind`
+`unsupported`.
+Inventory status follows the same split: when a reader stops on such a form
+(`unsupported-metadata` or `unsupported-signature`), `metadata.status` is
+`partial` and an artifact's `classification.status` stays `managed`; only a
+broken rule makes them `malformed`. A failed right-side comparison retains the
+completed left observation.
 
 ## Member comparison
 
@@ -379,10 +554,17 @@ instruction sites rather than array positions and compares these identities;
 display labels alone cannot establish equal targets. Same-named nested types
 under different enclosing types and different overload signatures stay distinct.
 This is nominal metadata identity, not assembly resolution or runtime binding.
-Historical edges without a site or identity, unresolved/cyclic type scopes,
+Edges without a resolved identity, unresolved/cyclic type scopes,
 TypeSpec owners and unresolved MethodSpec instantiations retain unknown target
-equivalence. Valid MethodSpecs combine the base member identity with the
-resolved instantiation signature, preserving generic argument distinctions.
+equivalence. The exception is a target the left and right sides reach under the
+same caller and target tokens of the same authenticated artifact, with both
+producers reporting `target_row_resolved: true`: those parsed facts establish
+the same metadata row without a nominal identity. Malformed or wrong-kind
+references, undecoded signatures and unresolved TypeSpec operands stay
+unknown. This fact describes metadata
+resolution, not runtime binding. Valid
+MethodSpecs combine the base member identity with the resolved instantiation
+signature, preserving generic argument distinctions.
 
 Names and semantic labels do not establish durable member identity. Comparison
 preserves observed differences, structural inferences, and unknowns separately.
@@ -392,9 +574,7 @@ A current declared type uses its observed `name_sha256`, so same-named nested
 types in different enclosing types stay distinct even in selected inventories.
 Malformed, missing, contradictory, cyclic or over-deep enclosing identity remains unknown;
 the comparison preserves display names without using them to repair that gap.
-Historical observations retain an explicitly limited bare-name mode when either
-side predates the identity facts. A known current identity gap still remains
-unknown beside a historical observation. Matching then pairs
+Matching then pairs
 methods by exact CIL/signature identity, then by signature, then by
 structural body shape; fields by signature. Exact CIL/signature identity
 requires equal raw CIL digests and decoded fingerprints. Equal decoded
@@ -432,17 +612,26 @@ raw digest stands in. Missing or unreadable TypeDef and TypeRef operands are
 reported as coverage issues. Invalid NestedClass rows retain their failure
 reasons and withhold TypeDef signature identities; type names and nesting are
 parsed once by their shared owner. Each current inspection records
-`signature_resolution: "type-names-v1"`, even when none of its operands can be
-resolved. Historical Evidence defaults this attestation to `null`. When either
-observation predates resolution, both sides compare raw digests, which pair only where type rows agree,
-and the comparison reports that limitation. The signature is exact whether or
+`signature_resolution: "type-names-v2"`, even when none of its operands can be
+resolved. Version 2 also appends readable names to signature operands, for
+example `class:7772 (AnalysisJob)`. Coded indexes remain build-local references;
+names are display text and do not change raw or resolved signature digests.
+Nested names use `Outer/Inner`. Generic instantiations keep their decoded
+arguments, for example ``class:9 (System.Collections.Generic.List`1)<string>``;
+custom modifiers are named too. Valid but unresolved TypeSpecs, invalid scopes,
+unreadable type names, cycles and nesting beyond the cap keep their raw operand
+spelling. Invalid or missing metadata coordinates retain the existing malformed
+signature result and source issue; rendering does not bypass validation.
+The attestation is `null` only when member decoding exceeded capacity, and then
+no members were examined: an inspection with `null` resolution and any field,
+method, member reference, call edge or field access is malformed. The signature
+is exact whether or
 not REA decoded it, so undecoded signatures pair by that tuple too, but they
 never enter structural rounds. An unmatched member is therefore reported as
 `unknown`, not added or removed, when its own signature was not decoded or when
 the other side has an unpaired member, one-sided or ambiguous, with the same
-declared type and name whose signature was not decoded. When both observations
-attest type-name resolution, a decoded signature that still compares by its raw
-digest is treated the same way: an unmatched member with one, or beside an
+declared type and name whose signature was not decoded. A decoded signature
+that still compares by its raw digest is treated the same way: an unmatched member with one, or beside an
 unpaired same-named member with one, is `unknown`, because its raw bytes name
 types by build-local row. A matched unresolved signature also remains unknown
 unless another observed dimension establishes a change; identical row bytes
@@ -503,13 +692,13 @@ describes exported shared-library entry points.
 REA offers a built-in read-only snapshot parser for x64 PE/RTR 9.1 metadata and
 an optional Linux headless Ghidra adapter for annotations and broader recovery.
 The adapter requires a locally built `REA_GHIDRA_NATIVEAOT_JAR`; REA does not
-install it or its toolchain. The NativeAOT guide (`ghidra-nativeaot.md` in `guides/`) defines
+install it or its toolchain. The [NativeAOT guide](../../providers/ghidra-nativeaot.md) defines
 these routes, their layout/host restrictions, derived-memory provenance, and
 verification coverage.
 
 REA's experimental Windows Ghidra boundary admits native x86, x86-64, ARMNT (Thumb-2) and ARM64 PE
 applications and DLLs for static analysis. For x64 PE NativeAOT, the read-only
-parser also runs there; the NativeAOT guide (`ghidra-nativeaot.md` in `guides/`) lists what a
+parser also runs there; the [NativeAOT guide](../../providers/ghidra-nativeaot.md) lists what a
 Windows host covers.
 
 For NativeAOT analysis, preserve the selected native artifact's path and digest
@@ -518,6 +707,7 @@ to native function addresses requires verified
 provider evidence; names or vtable similarity alone do not prove that a native
 function implements a specific managed method.
 
+<div id="managednative-boundary-rules"></div>
 <div id="managed-native-boundaries"></div>
 
 ## Managed/native boundary rules
@@ -531,6 +721,9 @@ only when both identities are available and their format-specific comparison
 establishes a difference. ELF module names retain case, PE module names compare
 case-insensitively, and a case-only match for Mach-O or an unknown format stays
 unresolved because the available Evidence does not establish case behavior.
+The authenticated subject format establishes the native platform: thin and
+universal Mach-O use the same lookup rules; missing or unrecognized formats
+remain unknown. Retained source Evidence keeps its original subject format.
 For PE imports, `.dll`, `.exe`, a trailing period, and absolute paths suppress
 appending `.dll`; other names may also be tried with `.dll`. Unix loaders use
 the platform suffix (`.so` or `.dylib`) and `lib` prefix variations. A suffix
@@ -547,11 +740,15 @@ signature has the other member kind is malformed and cannot establish an
 unchanged signature. Comparison retains exact byte-based pairs for malformed
 signatures, including empty, truncated, or invalid headers, but reports them as
 unknown with a `signature-malformed` limitation when no change is observed.
-This applies to historical Evidence without signature-resolution attestation as
-well. Runtime-provided methods are counted separately in
+Each method and field comparison item states its limitations as
+`{code, side?, message}` objects: `code` names the reason, `side` names the
+other inventory when the reason concerns it (for example
+`unknown-within-incomplete-metadata` with `side: "right"`), and `message`
+explains it. Read the code rather than the message text.
+Runtime-provided methods have the Runtime code type or the InternalCall
+implementation flag, as core library FCalls do. They are counted separately in
 `native_implementations.runtime_provided`; they have no file-backed native body
-for this workflow to map and do not increase `native_body_unresolved`. Historical
-verification Evidence without this separate count leaves it unknown (`null`).
+for this workflow to map and do not increase `native_body_unresolved`.
 
 An empty declared import name remains unchanged in verification Evidence and
 produces no native-name candidates. With a supplied PE native context and
@@ -566,13 +763,15 @@ Windows name decorations are static inferred candidates;
 exact spelling still suppresses decoration and no runtime binding is proven.
 The mapping follows [Microsoft's charset guidance](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/charset).
 Partial input coverage records a residual question even when no unresolved
-individual boundary was produced. Selected literal inventories likewise remain
+individual boundary was produced. An unavailable boundary inspection read no
+P/Invoke declarations, so the verification's `coverage.status` is `unknown`,
+even beside non-exhaustive native exports. Selected literal inventories likewise remain
 partial when unknown MethodDef ownership can hide a selected body.
 
 Metadata tokens are not native addresses. Native body mapping for C++/CLI,
 ReadyToRun, NativeAOT, and IL2CPP requires separately verified format and provider
 support. The managed static tools do not recover those mappings. The optional
-Ghidra NativeAOT extension (`ghidra-nativeaot.md` in `guides/`) has its own supported boundary.
+[Ghidra NativeAOT extension](../../providers/ghidra-nativeaot.md) has its own supported boundary.
 
 Declared import inventory supports a bounded positive claim. Its absence does
 not exclude dynamic resolution, generated code, protected code, native helpers,
@@ -604,6 +803,11 @@ type selection. Limitations name each counted class, and graph coverage is
 incomplete. A missing `calls` edge is therefore not evidence that a method is
 never called.
 
+A supplied inspection whose parser coverage is `unavailable` examined nothing,
+so the graph cannot tell what it omits: the result's `coverage.status` and the
+graph coverage are then `unknown`, even beside a known gap in another source.
+`partial` is reserved for known gaps.
+
 ## Evidence record shape
 
 Member comparison, application graph projection, and managed/native verification
@@ -634,6 +838,10 @@ refer to the pointer table when present rather than necessarily contiguous
 definition rows. Invalid or nonmonotonic list coordinates and malformed or
 ambiguous pointers leave affected owners unknown with partial coverage while
 preserving readable member and attribute facts.
+For each list column, ordering checks compare consecutive valid coordinates
+even across invalid rows. A provable decrease leaves the affected ownership
+unknown. Retained declaring-type filters count these candidates in
+`unresolved_filter_rows`; omit that filter to retrieve their known-name rows.
 The retained inverse indexes are admitted against the existing representation
 budget before allocation.
 
@@ -646,9 +854,9 @@ as .NET `System.Runtime.dll` provide their types this way: `forwarder: true`
 marks a type forwarder, and `implementation_token` names the AssemblyRef, File,
 or enclosing ExportedType row that implements it. REA does not load the
 implementing assembly to resolve the forwarded definition, and
-`compare_managed_members` does not compare exported types. Member Evidence
-recorded before this field existed reads back with `exported_types: null`,
-which means the table was not examined.
+`compare_managed_members` does not compare exported types. `exported_types:
+null` means the table was not examined. Member Evidence without this field is
+malformed; recreate the observation with the current release.
 
 CLI `#GUID` heap values retain their exact 16-byte GUID text. REA does not impose
 RFC 4122 UUID version or variant bits on MVID, EncId, or EncBaseId because
@@ -660,13 +868,15 @@ name and raw signature digest available while marking that signature malformed
 and coverage partial.
 A fat method header's nonzero LocalVarSigTok must name an existing StandAloneSig
 row whose blob is a structurally valid LocalVarSig. REA validates its local
-types and exact blob coverage but does not project their identities. An invalid
+types and exact blob coverage, retaining `local_var_signature` with the raw blob
+digest and whether named types, modifiers, or generic variables require metadata
+or declaring context; it is null when the method has no locals signature. An invalid
 token or malformed signature leaves decoded CIL anchors intact but marks the
 body malformed and coverage partial. Unsupported local type encodings retain
 the readable body with partial coverage. Zero continues to mean no locals
-signature. Comparison detects whether a locals declaration is present, but raw
-table tokens are not cross-build identities and local type contents are not
-compared.
+signature. Raw table tokens are not cross-build identities. Comparison uses
+validated context-free signature digests; signatures requiring metadata or
+declaring context remain unknown across artifacts.
 
 ## Decoded-CIL fingerprint
 
@@ -738,7 +948,7 @@ Target platform is not host support. The canonical parser must inspect
 Windows-produced PE/CLI bytes on REA's supported Linux and macOS hosts with the
 same result. Pinned Windows oracle jobs may provide additional conformance, but
 do not establish that the REA managed analysis workflow has been verified on a
-Windows host. The experimental Windows Ghidra boundary (`windows-ghidra-p0.md` in `guides/`)
+Windows host. The [experimental Windows Ghidra boundary](../../providers/windows-ghidra-p0.md)
 has its own host and provider verification scope. Native
 ReadyToRun, C++/CLI, NativeAOT, or IL2CPP coverage is additionally constrained
 by the selected Hopper/Ghidra host and format matrix.
@@ -749,7 +959,7 @@ The current lane uses source-owned byte-built fixtures and malformed-input
 regressions, with optional operator-supplied applications and ILSpy verification.
 
 Run the deterministic lane with `npm run verify:managed`. See
-testing (`testing.md` in `guides/`) for prerequisites and
+[testing](../../testing-lanes.md#real-toolchain-verification-lanes) for prerequisites and
 coverage. Generated outputs belong outside tracked fixture directories and must
 not remain after verification or packaging.
 
@@ -868,9 +1078,13 @@ MethodDef flags or implementation flags value differs, including accessibility
 or synchronization changes. Observed method-body `init_locals` and `max_stack`
 differences also contribute to `metadata`, even when CIL decoding is incomplete.
 For complete bodies, presence or absence of a locals signature also contributes;
-the locals table token is build-local and is not compared. Local type contents
-are not currently compared, so this facet does not establish equivalent locals
-declarations.
+the locals table token is build-local and is not compared. Different validated
+context-free LocalVarSig digests report a metadata encoding difference without
+asserting a semantic type change. Equal digests establish unchanged bytes only
+when neither signature requires metadata or declaring context. Absent and
+context-dependent signatures keep local identity unknown, preserving any independently observed changes. The same method token
+in an artifact with the same authenticated SHA-256 identifies the same local
+signature bytes.
 An unavailable header value keeps body coverage unknown rather than establishing
 equality or a difference. These comparisons are separate from the CIL/signature
 matching tiers: identical instructions do not establish unchanged method metadata.

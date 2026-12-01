@@ -22,11 +22,11 @@ The graph complements existing REA models instead of replacing them:
 | Native analysis              | Provider-qualified binary functions, symbols, and references                           | Supplies native add-on/export observations                 |
 | JavaScript Application Graph | Cross-layer entity identity, evidence-bearing relationships, and canonical commitments | Preserves the combined application model                   |
 
-The shipped JavaScript artifact reconstruction (`javascript-artifact-reconstruction.md` in `guides/`)
+The shipped [JavaScript artifact reconstruction](javascript-artifact-reconstruction.md)
 service projects bounded directory/ASAR, package, bundle, source-map,
 BrowserWindow, preload, contextBridge, IPC, utility-process, and JavaScript-side
 native binding facts into this graph. The separate
-static/runtime reconciliation (`javascript-runtime-reconciliation.md` in `guides/`) service
+[static/runtime reconciliation](javascript-runtime-reconciliation.md) service
 adds capture-scoped targets, frames, scripts, workers, and inferred
 `observed_as` edges from already-produced Evidence. Native binary export
 verification remains a separate later layer. The domain graph itself never
@@ -97,9 +97,8 @@ one physical source map. The full URL is kept out of node identity, display
 label, and edge properties, so large inline data URLs are stored once per
 source-map reference.
 
-Consumers previously reading `edge.properties.declared_url` should follow
-`target_node_id` and select the observation by `declared_url_sha256` instead.
-Node labels serve display; the observation preserves the original URL.
+To read the URL, follow `target_node_id` and select the observation by
+`declared_url_sha256`. Node labels serve display; the observation preserves the original URL.
 
 For example, a source-owned synthetic fixture proves this path without using a
 third-party application:
@@ -170,6 +169,13 @@ source unavailability, including invalid UTF-8, can make coverage partial withou
 resource truncation. JavaScript summary `limitation_count` counts the full,
 deduplicated union of parent, application and semantic caveats, including messages
 whose delivery is omitted by the view's byte budget.
+
+Symbolic property reads and member enumeration share the expression resolver's
+existing resource budget, including recursive return spreads with fresh arguments.
+A bounded source retains independent window, preload and endpoint facts while
+reporting `parse_status: partial` and limited examination in `analysis_coverage`.
+Unresolved recursive values remain unknown; selected views retain source coverage
+separately from the completeness of the returned page.
 
 Unavailable values are represented explicitly rather than as missing fields,
 so absence of evidence cannot silently become evidence of absence.

@@ -38,35 +38,34 @@ JavaScript analysis needs no native analysis engine.
 For a first result from an extracted JavaScript application or ASAR:
 
 ```bash
-npx -y rea-agents@latest analyze-javascript-application <target-app-path> --json
+npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --json
 ```
 
-See [installation and setup](./installation.md) for requirements and configuration.
+See [installation and setup](getting-started/installation.md) for requirements and configuration.
 
-For runtime instrumentation, see the [Frida guide](./frida-instrumentation.md).
+For runtime instrumentation, see the [Frida guide](guides/runtime/frida-instrumentation.md).
 
 ## Choose a guide
 
-| Task                                                | Guides                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identify a desktop installation                     | Runtime candidates, evidence and follow-up files (`desktop-applications.md` in `guides/`)                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Inspect native functions, references, or types      | Native binaries (`native-investigation.md` in `guides/`), Go metadata (`go-binaries.md` in `guides/`), Rust dependencies (`rust-binaries.md` in `guides/`), CPython pyc files (`python-pyc.md` in `guides/`), PE certificates (`pe-certificates.md` in `guides/`), PE imports (`pe-imports.md` in `guides/`), PE TLS/load config (`pe-load-config.md` in `guides/`), ELF notes (`elf-notes.md` in `guides/`), Linux kernel modules (`kernel-modules.md` in `guides/`), Apple IPS (`apple-ips.md` in `guides/`), Erlang BEAM (`erlang-beam.md` in `guides/`), offline ELF layout (`binary-diagnostics.md` in `guides/`), recorded crashes (`recorded-crashes.md` in `guides/`) |
-| Inspect native functions, references, or types      | Native binaries (`native-investigation.md` in `guides/`), Go metadata (`go-binaries.md` in `guides/`), Rust dependencies (`rust-binaries.md` in `guides/`), CPython pyc files (`python-pyc.md` in `guides/`), PE certificates (`pe-certificates.md` in `guides/`), PE imports (`pe-imports.md` in `guides/`), PE TLS/load config (`pe-load-config.md` in `guides/`), ELF notes (`elf-notes.md` in `guides/`), Apple IPS (`apple-ips.md` in `guides/`), Erlang BEAM (`erlang-beam.md` in `guides/`), offline ELF layout (`binary-diagnostics.md` in `guides/`), recorded crashes (`recorded-crashes.md` in `guides/`)                                            |
-| Select a native provider or import format           | Ghidra semantics (`ghidra-provider.md` in `guides/`), Windows (`windows-ghidra-p0.md` in `guides/`), DOS (`ghidra-dos.md` in `guides/`), raw bytes (`raw-binary.md` in `guides/`), GameCube DOL (`ghidra-dol.md` in `guides/`), MIPS (`ghidra-mips.md` in `guides/`), PSP (`ghidra-psp.md` in `guides/`), NativeAOT (`ghidra-nativeaot.md` in `guides/`), IDA (`ida-provider.md` in `guides/`), Kuna (`kuna-provider.md` in `guides/`), JEB (`jeb-analysis.md` in `guides/`)                                                                                                                                                                      |
-| Analyze JavaScript or Electron artifacts            | Static analysis (`javascript-artifact-reconstruction.md` in `guides/`), tracing and comparisons (`javascript-application-workflows.md` in `guides/`), application graph (`javascript-application-graph.md` in `guides/`), source recovery (`javascript-recovery.md` in `guides/`)                                                                                                                                                                                                                                                               |
-| Compare static JavaScript with runtime observations | Runtime attribution (`javascript-runtime-observation.md` in `guides/`), reconciliation (`javascript-runtime-reconciliation.md` in `guides/`), Electron observation (`electron-observation.md` in `guides/`), Electron fuses (`electron-fuses.md` in `guides/`)                                                                                                                                                                                                                                                                                  |
-| Inspect assemblies, packages, or firmware           | Godot PCK (`godot-pck.md` in `guides/`), .NET (`managed-code-analysis.md` in `guides/`), Python packages (`python-packaged-applications.md` in `guides/`), Android (`android-analysis.md` in `guides/`), APK signatures (`apk-signature.md` in `guides/`), Apktool resources (`apktool-resource-analysis.md` in `guides/`), ADB acquisition (`adb-device-analysis.md` in `guides/`), Apple (`apple-application-analysis.md` in `guides/`), Harmony (`harmony-analysis.md` in `guides/`), firmware (`firmware-analysis.md` in `guides/`), WASM (`wasm-artifacts.md` in `guides/`), EVM (`evm-bytecode.md` in `guides/`)                                          |
-| Observe or compare a browser scenario               | CDP observation (`browser-observation.md` in `guides/`), scenarios (`browser-scenario-contract.md` in `guides/`), runtime evidence (`web-runtime.md` in `guides/`), historical captures (`web-network-captures.md` in `guides/`)                                                                                                                                                                                                                                                                                                                |
-| Serve recorded behavior as an agent environment     | Agent environments (`agent-environments.md` in `guides/`)                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Trace captured website source                       | Source locations (`web-source-location.md` in `guides/`), module traces (`website-module-trace.md` in `guides/`), script export (`website-script-export.md` in `guides/`)                                                                                                                                                                                                                                                                                                                                                         |
-| Capture and compare a command                       | Process capture (`process-capture.md` in `guides/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Use CLI/MCP and retain evidence                     | CLI (`cli.md` in `guides/`), MCP contracts (`mcp-contracts.md` in `guides/`), agent prompts (`mcp-prompts.md` in `guides/`), obligation ledgers (`reconstruction-obligation-ledgers.md` in `guides/`)                                                                                                                                                                                                                                                                                                                                           |
+- [Inspect an installation directory](desktop-applications.md) to identify its
+  runtime and choose the next files to examine.
+- [Investigate a native binary](guides/native/native-investigation.md) or
+  [choose a provider](README.md#provider-setup-and-formats) for your host and target.
+- [Analyze JavaScript or Electron artifacts](guides/javascript/javascript-artifact-reconstruction.md)
+  or [relate static findings to runtime observations](guides/javascript/javascript-runtime-reconciliation.md).
+- [Inspect a macOS flat installer package](macos-pkg.md) for XAR contents, installer metadata, and payload members.
+- [Observe a website with CDP](guides/web/browser-observation.md) or
+  [inspect an existing network capture](guides/web/web-network-captures.md).
+- [Build an agent environment from a recording](agent-environments-quickstart.md)
+  or [capture a Linux desktop application](desktop-application-capture.md).
+- [Use the CLI and retain Evidence](getting-started/cli.md) or
+  [look up MCP result and session contracts](reference/mcp-contracts.md).
+- [Inspect an Android vbmeta image](guides/firmware/android-vbmeta.md) for the
+  partitions Verified Boot names, and the key and digest recorded for each.
+- [Report a PE overlay](guides/native/pe-overlay.md) to see where a Windows image ends on
+  disk and what follows it.
 
-For development, use testing (`testing.md` in `guides/`), client verification (`client-verification.md` in `guides/`),
-tool design (`tool-design.md` in `guides/`), admission limits and recovery (`limits-and-recovery.md` in `guides/`),
-and releasing (`releasing.md` in `guides/`).
-Reconstruction readiness (`reconstruction-readiness.md` in `guides/`) describes a development
-conformance verifier. [The 6.2 migration](migration-6.2.md) records that release's
-compatibility changes; the roadmap (`roadmap.md` in `guides/`) tracks future work.
+Browse the [documentation directory](README.md) for formats, provider
+prerequisites, and contributor references.
 
 ![REA inspecting a native binary in Hopper](./assets/rea-hopper-analysis.png)

@@ -36,7 +36,7 @@ description: >-
 | Native `.exe` (C++/Rust, không có dấu hiệu trên) | **Custom / Native C++** | `Ghidra MCP` + `x64dbg` + `ReClass.NET` | `Tool\StaticAnalysis\Ghidra\` |
 
 - **Công cụ bổ trợ đa Engine**: `Ghidra` (`Tool\StaticAnalysis\Ghidra\`), `ghidra-mcp` (`connect_instance`), `x64dbg` (`Tool\Memory_Analysis\x64dbg\`), `ReClass.NET`, `SystemInformer`, `frida-env` (`Tool\_Universal\frida-env\`).
-- **Thứ tự ưu tiên bắt buộc**: `Engine Detection → Community Intel Recon (§1.5) → Source Recovery / SDK Dumper → Resolve-Once Init / Runtime AOB Scan → Ghidra RE`.
+- **Thứ tự ưu tiên bắt buộc**: `Engine Detection → Community Intel Recon (§1.5) → Source Recovery / SDK Dumper → Resolve-Once Init / Runtime AOB Scan → Ghidra Headless / MCP RE → Live HWBP / Frida` (chi tiết thang leo thang & từng engine tại [`Reverse_Engineering_Offsets/references/`](../Reverse_Engineering_Offsets/references/ghidra-headless-escalation.md)).
 - Nếu mục tiêu lớn cần rà nhiều tầng cùng lúc (Ghidra tĩnh + Network/Crypto + SDK), cân nhắc bật `/orchestrate` (Native Swarm).
 
 ---

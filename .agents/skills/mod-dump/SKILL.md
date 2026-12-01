@@ -18,7 +18,7 @@ description: >-
 
 ---
 
-## 1. Quy Trình Dump Theo Từng Engine (`D:\Modding\Tool\`)
+## 1. Quy Trình Dump Theo Từng Engine (`$env:MODDING_TOOLS` / `PATH` Auto-Detect)
 
 - **Unreal Engine 4/5 (`Dumper-7`)**:
   - Công cụ: `Tool\UnrealEngine\Dumper-7\Dumper-7.dll` + Injector `Tool\Memory_Analysis\SystemInformer\SystemInformer.exe`.
@@ -32,6 +32,10 @@ description: >-
   - Chạy `Tool\Godot\GDRE_tools\gdre_tools.exe --recover-all GameName.pck --output-dir ./extracted` để lấy `.gd`, `.tscn`, `.tres`. Đặt file `.gd` đã chỉnh sửa cạnh `.exe` để nạp ưu tiên mà không cần biên dịch lại.
 - **Java (`jadx`)**:
   - Giải dịch `jadx -d output_dir GameName.jar`; xem [`Java_Swing_Javassist_Modding/SKILL.md`](../Java_Swing_Javassist_Modding/SKILL.md) để vá bytecode bằng Javassist.
+
+---
+
+> **Khi Dumper Thất Bại / Metadata hoặc `.pck`/`.pak` Bị Mã Hóa / Stripped Binary**: Kích hoạt ngay **Thang Leo Thang 4 Nấc & Ghidra Headless (`analyzeHeadless`)** tại [`Reverse_Engineering_Offsets/references/ghidra-headless-escalation.md`](../Reverse_Engineering_Offsets/references/ghidra-headless-escalation.md) và cẩm nang lỗi theo Engine tại [`Reverse_Engineering_Offsets/references/engine-modding-playbooks.md`](../Reverse_Engineering_Offsets/references/engine-modding-playbooks.md).
 
 ---
 

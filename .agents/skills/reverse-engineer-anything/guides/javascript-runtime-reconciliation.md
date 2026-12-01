@@ -15,7 +15,7 @@ is insufficient. Provider identity, predicate type, subject digest, target
 parameters, and normalized-result schemas are checked before reconciliation.
 
 `capture_electron_scenario` supplies target-only partial observations. It does
-not establish loaded-script coverage; see Electron observation (`electron-observation.md` in `guides/`).
+not establish loaded-script coverage; see [Electron observation](electron-observation.md).
 
 ## Workflow
 
@@ -78,9 +78,9 @@ For a repeatable local check from operator-provided paths, build first and run:
 
 ```bash
 npm run verify:javascript-runtime -- \
-  --application <target-app-path> \
-  --cache <target-path>/cache \
-  --runtime-evidence <target-path>/electron-evidence.json \
+  --application /absolute/path/to/app \
+  --cache /absolute/path/to/cache \
+  --runtime-evidence /absolute/path/to/electron-evidence.json \
   --mapping '{"layer":1,"kind":"file-root","root":"/runtime/cache","artifact_prefix":""}'
 ```
 
@@ -93,13 +93,19 @@ coverage. It does not print captured source text.
 Runtime targets, frames, scripts, and workers become capture-scoped graph
 nodes. REA evaluates compatible static candidates conservatively:
 
+V8 Inspector targets whose protocol type is `node` use JavaScript asset/module
+candidates for their verified entry location. A target-only correspondence does
+not mark that script loaded; load-state evidence requires a script observation.
+
 1. A captured-source SHA-256 plus one matching mapped location yields
    a content-and-location match.
 2. When no static candidate exists at a mapped location, one unique exact
    content digest can match. Whole-asset digests and reconstructed module-factory source
    digests remain distinguishable in the reported basis.
 3. Without captured bytes, one unique mapped artifact path can produce a
-   medium-confidence location match.
+   medium-confidence location match. A proven factory module contained within
+   the located asset is not a competing whole-file location; separate assets
+   and independently plausible modules remain candidates.
 4. Multiple candidates remain `ambiguous`; no `observed_as` edge is emitted.
    With captured source and mapped candidates, only mapped content matches
    qualify; unrelated content matches elsewhere are excluded.

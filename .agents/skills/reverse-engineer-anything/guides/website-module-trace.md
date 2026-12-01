@@ -2,7 +2,7 @@
 
 `trace_web_module_imports` / `rea trace-web-module-imports` traces one script's
 outgoing native ES imports and re-exports from an
-exported capture (`website-script-export.md` in `guides/`). It verifies the selected source's
+[exported capture](website-script-export.md). It verifies the selected source's
 SHA-256 and byte count, preserves browser URL identities, and returns every
 matching capture candidate inline. It does not refetch website assets.
 
@@ -13,7 +13,7 @@ REA does not install or upgrade a browser. Real verification covers Linux x64;
 other hosts have not received this feature's real workflow verification.
 
 ```bash
-REA_BROWSER_EXECUTABLE=<target-path>/chrome \
+REA_BROWSER_EXECUTABLE=/absolute/path/to/chrome \
   rea trace-web-module-imports /analysis/export/manifest.json 0 \
   --importer-url 'https://example.test/app/main.js?build=2#entry' \
   --import-map-path /analysis/import-map.json \
@@ -86,10 +86,12 @@ and import map have 32 MiB, 16 MiB and 4 MiB input limits. Native resolution has
 one 20-second deadline; cleanup may extend that deadline. One renderer is
 requested, and there is no aggregate host memory-limit claim. Cancellation
 closes only the owned browser; cleanup failure cannot return a successful trace.
-`REA_BROWSER_NO_SANDBOX=true` passes Chromium's corresponding launch option when
-the host requires it; it does not enable an REA security boundary.
+Chromium keeps its sandbox, except under Termux on Android, which always
+launches it without one. On hosts that cannot provide one, such as root in a
+container, `REA_BROWSER_NO_SANDBOX=true` launches it without the sandbox; the
+variable does not enable an REA security boundary.
 
-See testing (`testing.md` in `guides/`) for the native loading oracle and CLI/MCP real lane.
+See [testing](../../development/testing.md) for the native loading oracle and CLI/MCP real lane.
 
 The selected local source filename supplies the parser grammar. JavaScript files
 retain native dynamic imports even in relational expressions; TypeScript files

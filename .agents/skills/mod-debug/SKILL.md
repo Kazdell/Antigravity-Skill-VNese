@@ -33,7 +33,7 @@ Thực hiện đúng thứ tự, dừng ngay tại bước đầu tiên thành c
 1. **Bước 1 — Tra `OFFSETS_DICTIONARY.md`**: Nếu có sẵn AOB Signature -> sang Bước 2/3; nếu chưa có -> sang Bước 4.
 2. **Bước 2 — Chạy Lại Dumper (`/mod-dump`)**: Dump bản game mới (`Il2CppDumper` / `Dumper-7`). Nếu offset không đổi thì lỗi nằm ở chuỗi con trỏ (pointer chain).
 3. **Bước 3 — Quét Lại Bằng AOB Scanner**: Dùng AOB Signature đã lưu quét trên binary mới (xem [`Reverse_Engineering_Offsets/SKILL.md`](../Reverse_Engineering_Offsets/SKILL.md)). Nếu khớp -> trích xuất offset mới & cập nhật phiên bản trong từ điển.
-4. **Bước 4 — Ghidra RE (Khi hàm bị viết lại)**: Kết nối Ghidra MCP (`connect_instance`), tìm vùng lân cận bằng chuỗi tham chiếu/hằng số cũ, lấy offset mới và tạo AOB Signature mới.
+4. **Bước 4 — Ghidra Headless / Ghidra MCP RE (Khi hàm bị viết lại hoặc strip)**: Dùng `analyzeHeadless -process <bin> -noanalysis -postScript ...` (hoặc Ghidra MCP `connect_instance`) theo playbook [`ghidra-headless-escalation.md`](../Reverse_Engineering_Offsets/references/ghidra-headless-escalation.md) để quét lại xref chuỗi/hằng số/RTTI/vtable, lấy RVA mới và sinh AOB Signature mới. Nếu lỗi đặc thù engine (UE5 double FVector, Godot AES `.pck`, Unity encrypted metadata), đối chiếu [`engine-modding-playbooks.md`](../Reverse_Engineering_Offsets/references/engine-modding-playbooks.md).
 
 ---
 

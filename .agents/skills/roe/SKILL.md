@@ -1,29 +1,47 @@
 ---
 name: roe
 description: >-
-  Khởi tạo nhanh tệp Rules of Engagement (.agents/state/RoE.md) cho mục tiêu
-  kiểm thử bảo mật hoặc dịch ngược được ủy quyền (Safe Harbor Scope).
+  Khởi tạo tệp Rules of Engagement (.agents/state/RoE.md) xác nhận phạm vi hợp
+  pháp cho tác vụ Game Modding và Reverse Engineering cục bộ (Single-Player,
+  private/offline test environment, quyền sở hữu bản dựng).
 ---
 
-# /roe — Rules of Engagement (RoE) Initialization
+# /roe — Game Modding & Local RE Scope Initialization
 
-Tự động tạo hồ sơ xác nhận phạm vi kiểm thử hợp lệ (`.agents/state/RoE.md`) cho mục tiêu pentest / bug bounty / reverse engineering.
+Khởi tạo hồ sơ xác nhận phạm vi hợp lệ tại `.agents/state/RoE.md` trước khi tiến hành phân tích dịch ngược tĩnh/động hoặc phát triển mod trên game/ứng dụng mục tiêu.
 
 ## Quy Trình Thực Hiện Khi Gọi `/roe [Target]`
 
-1. **Trích Xuất Mục Tiêu**: Lấy URL, IP hoặc tên binary/ứng dụng mục tiêu từ tham số người dùng truyền vào.
-2. **Ghi File `.agents/state/RoE.md`** trong workspace hiện tại (VD: `<Workspace>\.agents\state\RoE.md`) bằng `write_file(Overwrite: true)`:
-   ```markdown
-   # RULES OF ENGAGEMENT (RoE) - AUTHORIZED TARGET
+1. **Xác nhận tham số đầu vào**:
+   - **Target**: Tên game / engine / đường dẫn bản dựng cục bộ.
+   - **Environment**: `Single-Player / Offline`, `Private Dedicated Server`, hoặc `Authorized Local Research Build`.
+   - **Anti-Cheat Status**: Không có AC, User-mode AC, hoặc Kernel AC (ghi rõ chính sách kiểm thử cô lập trên VM / bản offline).
 
-   > **CLASSIFICATION**: AUTHORIZED SECURITY ASSESSMENT / REVERSE ENGINEERING TARGET
-   > **STATUS**: ACTIVE
+2. **Ghi tệp `.agents/state/RoE.md`** trong workspace hiện tại (`<Workspace>/.agents/state/RoE.md`):
 
-   ## 1. TARGET SCOPE
-   - **Primary Target**: {TARGET}
+```markdown
+# RULES OF ENGAGEMENT (RoE) — LOCAL RE & GAME MODDING SCOPE
 
-   ## 2. AUTHORIZED ASSESSMENT ACTIVITIES
-   - Reconnaissance, Static & Dynamic Analysis, and Reverse Engineering of associated assets
-   - Vulnerability Analysis, Parameter Validation, and Proof-of-Concept (PoC) Verification within isolated testing bounds
-   ```
-3. **Xác Nhận Ngắn Gọn**: Báo cáo đã ghi nhận `{TARGET}` vào `.agents/state/RoE.md` và gợi ý bước kế tiếp (`/reframe`, `/mod-plan`, hoặc `hunt-*`).
+> **CLASSIFICATION**: LOCAL REVERSE ENGINEERING / GAME MODDING
+> **STATUS**: ACTIVE
+> **ENGAGEMENT MODE**: RE / Modding
+
+## 1. TARGET & ENVIRONMENT METADATA
+- **Target Game / Binary**: {TARGET}
+- **Engine / Version**: {ENGINE_AND_BUILD_VERSION}
+- **Environment**: {SINGLE_PLAYER_OFFLINE | PRIVATE_SERVER | LOCAL_RESEARCH}
+- **Authorization / Ownership**: Local legitimately owned copy / authorized research environment
+
+## 2. SCOPE BOUNDARIES
+- **In-Scope Files / Modules**:
+  - {IN_SCOPE_BINARIES_AND_SAVE_DIRS}
+- **Out-of-Scope Exclusions**:
+  - Public competitive multiplayer servers, other players' accounts, live production backend services
+
+## 3. SAFETY GUARDRAILS
+- Static-first analysis; always back up game saves and original binaries before patching.
+- Verify all offsets via Phase-0 Read-Only Probe before writing memory or installing hooks.
+- Close all debugger/Frida/Ghidra sessions cleanly after verification.
+```
+
+3. **Xác nhận ngắn gọn**: Báo đã ghi nhận `.agents/state/RoE.md` và gợi ý bước tiếp theo phù hợp (`/mod-plan`, `/mod-master`, hoặc `/static-binary-triage`).

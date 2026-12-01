@@ -1,7 +1,7 @@
 # GameCube DOL analysis through Ghidra
 
 This lane imports 32-bit big-endian PowerPC GameCube/Wii DOL images through
-Ghidra. It does not execute the image. DOL is a headerless format with no magic
+Ghidra. It does not execute the image. DOL has a section and entry-point header but no magic
 number, so REA never detects it: the caller must select it explicitly.
 
 Only the cached MEM1 window `0x80000000..0x81800000` is admitted. Wii MEM2
@@ -15,21 +15,21 @@ support. See [Not supported yet](#not-supported-yet).
 CLI:
 
 ```bash
-rea inspect <target-path>/main.dol --target-format gamecube-dol --provider ghidra --json
-rea function <target-path>/main.dol 0x80003130 --target-format gamecube-dol --provider ghidra --json
+rea inspect /absolute/path/to/main.dol --target-format gamecube-dol --provider ghidra --json
+rea function /absolute/path/to/main.dol 0x80003130 --target-format gamecube-dol --provider ghidra --json
 ```
 
 MCP, with the existing `open_binary` tool:
 
 ```json
 {
-  "path": "<target-path>/main.dol",
+  "path": "/absolute/path/to/main.dol",
   "provider_id": "ghidra",
   "format": "gamecube-dol"
 }
 ```
 
-The architecture comes from the DOL header (`powerpc`). Do not pass
+Selecting the DOL format supplies the architecture (`powerpc`). Do not pass
 `architecture` with `gamecube-dol`; it is rejected. `entry_point` is optional,
 and if given it must equal the header entry.
 
@@ -98,7 +98,7 @@ its single BSS range overlaps data slot 1 and leaves a gap. The fixture is
 never executed. The real GameCube or Wii game images are never used.
 
 ```bash
-GHIDRA_INSTALL_DIR=<target-path>/ghidra npm run verify:ghidra:dol
+GHIDRA_INSTALL_DIR=/absolute/path/to/ghidra npm run verify:ghidra:dol
 ```
 
 The lane needs the same toolchain as the PowerPC ELF lane: `REA_PPC_CLANG`,
@@ -119,7 +119,7 @@ installation's language catalog, the same catalog REA uses to admit
 and still succeeds on the stock checks.
 
 The ELF lane (`npm run verify:ghidra:ppc`) is separate. See
-[PowerPC ELF analysis through Ghidra](/ghidra-ppc).
+[PowerPC ELF analysis through Ghidra](ghidra-ppc.md).
 
 ## Not supported yet
 

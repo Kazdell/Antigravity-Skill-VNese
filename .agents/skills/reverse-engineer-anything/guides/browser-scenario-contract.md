@@ -9,7 +9,10 @@ liveness deadlines. `INPUT_JSON` may be inline JSON or a JSON file path.
 
 The minimal request contains only browser launch/connect selection, `start_url`,
 and at least one `actions` entry. Launch `headless` defaults to `true` and can
-be set to `false` where the host supports a visible browser. Navigations follow
+be set to `false` where the host supports a visible browser. Launched Chromium
+keeps its sandbox; on hosts that cannot provide one, such as root in a
+container, set `REA_BROWSER_NO_SANDBOX=true` for the REA process. Termux on
+Android always launches without it. Navigations follow
 the destinations named by the scenario and the page's ordinary browser requests,
 and [request steps](#request-steps) send only to the start URL's origin;
 there is no separate origin allowlist. Request steps use a temporary dispatch
@@ -51,6 +54,34 @@ covers endpoint discovery only. The following WebSocket handshake and
 `Target.attachToTarget` each use `command_timeout_ms`. `capture.limits` controls retained event and network-content
 budgets; it does not change those liveness deadlines.
 
+## Validate a scenario before running it
+
+`validate-browser-scenario INPUT_JSON` checks one scenario against the same
+`browserScenarioSchema` refinement that `capture_browser_scenario` admits, and
+stops there. `INPUT_JSON` may be inline JSON, a JSON file path, or `-` for
+standard input.
+
+```bash
+rea validate-browser-scenario ./browser-scenario.json --json
+```
+
+A valid scenario reports `{"valid":true,"actions":<count>,"secrets":<count>}`
+and exits 0. An invalid one exits 1 and reports the same field paths capture
+would report, so a correction made here is the correction capture needs:
+duplicate or reserved step IDs, duplicate secret identities and
+environment-variable names, undeclared secret references, request-step
+violations, and unknown fields.
+
+Validation performs no browser discovery, launch, attachment, or navigation and
+constructs no provider. It does not read secret environment variables, so a
+scenario whose declared variables are unset still validates; the missing-value
+failure belongs to capture. A schema-valid scenario does not prove that the
+executable or target is available on the host.
+
+For a locator with `kind: "role"`, set `name` to the element's exact full
+accessible name. Use the name shown in accessibility evidence, which can include
+text beyond the visible label. A partial name does not match.
+
 ## Minimal launch example
 
 Save this as `browser-scenario.json`, replacing the executable path with an
@@ -60,7 +91,7 @@ already-installed Chrome-family browser and the URL with your running fixture:
 {
   "browser": {
     "mode": "launch",
-    "executable_path": "<target-path>/chromium"
+    "executable_path": "/absolute/path/to/chromium"
   },
   "start_url": { "url": "http://127.0.0.1:3000" },
   "actions": [
@@ -76,8 +107,7 @@ rea capture-browser-scenario ./browser-scenario.json --json > browser-capture.js
 The default capture includes the final URL. Select DOM, screenshots, or events
 only when they help answer the question. REA launches and cleans up the browser
 profile for this request; it does not start your fixture server or install a
-browser. A schema-valid scenario does not prove that the executable or target
-is available on the host.
+browser.
 
 ## Interaction example: capture the visible result
 
@@ -98,7 +128,7 @@ to your page; an already-visible container or previous results are insufficient.
 {
   "browser": {
     "mode": "launch",
-    "executable_path": "<target-path>/chromium"
+    "executable_path": "/absolute/path/to/chromium"
   },
   "start_url": { "url": "http://127.0.0.1:3000" },
   "actions": [
@@ -173,6 +203,19 @@ distinction: it closes and deletes provider-owned profiles, but only disconnects
 from an external CDP browser. Real-browser verification checks both outcomes and
 confirms that an attached external browser remains alive.
 
+CDP connections leave Playwright's default-context overrides disabled. The
+selected page receives the declared scenario environment and temporary focus
+emulation, so actions can complete while that page is in the background.
+Its environment owner clears these overrides before disconnecting; other pages
+keep their media settings. Connecting does not create a bootstrap page.
+
+A capture whose actions and selected event/body/privacy finalization have completed
+can still return Evidence with `browser.cleanup: "incomplete"` when resource
+cleanup fails. Its limitations identify the retained resources; provider close
+retries their cleanup. Completed actions alone are insufficient: unsettled
+selected content or privacy finalization keeps the failure and partial observation.
+Existing capture gaps still prevent complete or equality-eligible claims.
+
 That cleanup requires REA to remain running. Abrupt termination, including
 Windows process-tree termination or POSIX `SIGKILL`, can leave the launch
 profile and Playwright artifacts behind. A profile can retain cookies, history,
@@ -207,7 +250,8 @@ HTTP(S) URLs may include ordinary query values and fragments directly. Use
 ordered structured query entries when a value needs to reference a declared
 environment-backed secret. Form, storage, and cookie values are either literal
 strings or declared secret references; request step headers can also read a
-cookie or local storage value from the page. Raw URL userinfo credentials are rejected.
+cookie or local storage value from the page, and request steps and `goto`
+destinations can send [saved values](#saved-values). Raw URL userinfo credentials are rejected.
 Captured credential-header
 values are not retained, and declared secret values are redacted automatically.
 A secret may be declared solely to
@@ -325,7 +369,7 @@ A `request` step sends one HTTP request from the page with the page's own
 recorded in the step's network events like any request the application makes.
 Use it to record an application's API, including writes, when driving the UI
 for each call would be slower or less exact than calling the endpoint the UI
-calls. It is the only action that changes application state without a user
+calls. This action directly sends a caller-declared HTTP request without a user
 gesture, so run scenarios with write requests only against an instance whose
 data you may change. This scenario creates one item:
 
@@ -333,7 +377,7 @@ data you may change. This scenario creates one item:
 {
   "browser": {
     "mode": "launch",
-    "executable_path": "<target-path>/chromium"
+    "executable_path": "/absolute/path/to/chromium"
   },
   "start_url": { "url": "http://127.0.0.1:3000" },
   "actions": [
@@ -380,8 +424,10 @@ data you may change. This scenario creates one item:
 - Request steps follow no redirects: a redirect answer fails the step, and
   nothing is sent to the location it names, though a write the redirect
   answered may already have been applied. `expected_status` cannot name a 3xx
-  status. Give the path the redirect names; with header values selected, the
-  capture records its `Location`.
+  status. Manual redirects can be opaque to the page and may not produce a
+  response event; their status and `Location` can therefore be unavailable even
+  when network events and header values were selected. Such captures report
+  incomplete event coverage.
 - Header values are literals, declared secrets, a cookie the browser holds for
   the request URL (`{"source": "cookie", "name"}`, HttpOnly cookies included,
   whose value the page's scripts can then see while the request runs), or a
@@ -400,6 +446,17 @@ data you may change. This scenario creates one item:
   by default) get smaller: after a 32-character `X-CSRFToken` value, a body over
   about 47 KiB is kept as `unavailable`. Raise `capture.limits` when the
   application's responses are larger.
+- A header can send Basic credentials, `{"source": "basic_credentials", "parts":
+  [username, password]}`: the base64 of `username:password`, after a `prefix`
+  such as `"Basic "` or with none, as some APIs take encoded credentials in
+  their own header. Each part is a literal, a declared secret, a saved value, a
+  cookie or a local storage entry, so a header a frontend builds from a login
+  token can be sent too; the password is never a literal other than empty, since
+  Evidence records literals as written, and a username with a colon fails the
+  step, since Basic authentication ends the username at its first colon. The
+  encoded value is redacted however short, as
+  `[REDACTED:page:<step_id>.<header>]`, and parts read from the page are
+  redacted as page values are.
 - Validation refuses a header name given twice in a step, header names a
   page's `fetch` cannot set, such as `Cookie`, `Origin`, `Host` or `Sec-*`, and
   `User-Agent`, which Chrome drops; it refuses line breaks and other ASCII
@@ -425,6 +482,149 @@ Captures with request steps state in `limitations` that the steps sent their
 declared requests through the page's fetch. A scenario without request steps
 is unchanged.
 
+## Saved values
+
+A step can keep a string or number from a JSON response, by name, and a later
+step can send it, so a scenario can read back, edit and delete an object whose
+id the application assigns:
+
+```json
+{
+  "browser": {
+    "mode": "launch",
+    "executable_path": "/absolute/path/to/chromium"
+  },
+  "start_url": { "url": "http://127.0.0.1:3000/items" },
+  "actions": [
+    {
+      "step_id": "save-item-1",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": { "kind": "role", "role": "button", "name": "Save" },
+      "save_response": {
+        "method": "POST",
+        "path": "/api/items",
+        "save": [{ "name": "item_1", "json_pointer": "/id" }]
+      }
+    },
+    {
+      "step_id": "open-item-1",
+      "action": "goto",
+      "timeout_ms": 10000,
+      "destination": { "url": "http://127.0.0.1:3000/items/{saved:item_1}" },
+      "wait_until": "load"
+    },
+    {
+      "step_id": "copy-item-1",
+      "action": "request",
+      "timeout_ms": 10000,
+      "method": "POST",
+      "path": "/api/items/{saved:item_1}/copies",
+      "json": {
+        "source_id": "{saved:item_1}",
+        "title": "Copy of {saved:item_1}"
+      },
+      "expected_status": [201]
+    }
+  ]
+}
+```
+
+- A `request` step saves with `save: [{name, json_pointer, secret}]`, from its
+  own response. A `click` or `press` step saves with `save_response: {method,
+  path, save}`, from a newly observed matching response while the step waits.
+  The recorder watches before the action and excludes requests already running,
+  such as an earlier autosave. Method/path matching does not prove that the UI
+  caused the request: use a path that distinguishes the intended operation from
+  background polling. Multiple observed matches before binding fail as ambiguous;
+  requests starting after this observation window cannot be ruled out. It matches the method and a path on the
+  start origin as the browser spells it, so a path may name `My List` or
+  `My%20List` (`{*}` matches one segment, and the query is ignored), and fails
+  the step unless a 2xx JSON response arrives before its `timeout_ms`; one still
+  being read when the step times out or is cancelled saves nothing. Saved values
+  are committed only while the step remains active, after response reading and
+  any request-route cleanup succeed. Cancellation after that commit retains
+  them; a physical request or cleanup failure keeps its original reason. A pointer
+  that names no string or number fails the step, so later steps never send a
+  missing value, as does a response over 4,000,000 characters: a request step
+  stops reading and aborts its fetch there. A UI step reads a body only when
+  its decoded size is bounded at 12,000,000 bytes or less: its received size,
+  or the declared Content-Length of one served from cache, times 1032 for each
+  gzip or deflate coding, the most DEFLATE expands. Other codings and unknown
+  or zero sizes are refused before materializing the body; decoded text over
+  the character limit also fails. The UI action may already have applied.
+- `{saved:name}` sends a saved value in a request step's `path`, including its
+  query, and in a `goto` destination's `url`, percent-encoded; a destination's
+  structured `query` values are sent as declared. A saved value that makes a
+  path segment `.` or `..`, alone or with the text beside it (including `%2e`),
+  fails the step, since the URL would drop it. In a request step's `json` body,
+  a string that is only `{saved:name}` becomes the saved value with the JSON
+  type it was saved with, so a saved number id is sent as a number, and
+  `{saved:name}` inside a longer string is filled as text. A header value or
+  Basic credentials part sends one as `{"source": "saved", "name"}`. Other
+  braces, such as `{id}`, are sent as written, and so is a percent-encoded
+  `%7Bsaved:name%7D` anywhere but a `goto` URL, whose parsed form spells the
+  braces that way.
+- Validation refuses a saved value that no earlier step saves. A later save of
+  the same name replaces the value. An integer past 2^53, which JSON parsing
+  would round to another number, and a number that is not finite, such as
+  `1e400`, negative zero, or a value that underflows to zero, such as `1e-400`, fail the step
+  that saves it.
+- A scenario keeps at most 4,000,000 characters of saved values at once,
+  counting distinct retained redaction spellings, including trimmed variants,
+  of values saved as secret. Replacing a binding releases its live value
+  charge, while secret spellings remain protected for the scenario lifetime.
+  A save past the budget fails before changing the binding.
+- A value saved with `secret: true` is redacted however short, as a declared
+  secret is, as `[REDACTED:page:<step_id>.<name>]`. The selected source
+  response is protected before retaining its body or header values, including
+  when only headers were requested. If that body cannot be read safely, its
+  body and header values remain unavailable. Before publishing the capture,
+  the selected source transaction's earlier URL, request headers and request
+  body are also protected using the admitted values. Unresolved source values
+  withhold that transaction's affected metadata/content with an explicit
+  limitation. Before publication, retained events are rechecked
+  with the final marked-response values, including immediate follow-up requests
+  and their response bodies, console/page errors, WebSocket text and event URL/name fields. Learned redaction facts are independent of source-identity readiness. Unknown source values withhold only the selected
+  source transaction. Other saved values, such as ids, stay visible, since
+  environments model them. The environment build warns about saved values
+  named like credentials that are not marked secret
+  (`credential-named-saved-values`).
+- Page-derived cookie/local-storage values and constructed Basic credentials
+  remain redacted only from observations made after they were read/built.
+  They do not retroactively rewrite earlier facts. The final event projection
+  borrows only declared and response-marked patterns; promotion of an already
+  held page value to an explicit response secret preserves its first marker.
+  Projection state is session-local, references admitted pattern/byte owners,
+  and is invalidated on admission or response classification changes.
+- Screenshots are withheld as `missing` from the start when the scenario plans
+  any response save marked `secret: true`, page-derived or Basic authentication
+  header values, or whenever nonempty sensitive values
+  are already known. Raw pixels cannot be safely text-redacted, so the provider
+  does not request pixels in those cases. This also protects earlier steps and
+  partial failures without retaining an image to scrub later. Other requested
+  artifacts remain available; affected screenshot/aggregate completeness is
+  partial and is not eligible for equality.
+- Saved URLs, structured queries, and expanded request JSON are admitted before
+  building their expanded strings or serializing. Their allowance is the smaller
+  of Node's string limit and one sixteenth of current V8 available heap bytes,
+  allowing for the expanded tree, serialization, Playwright transport and
+  browser-side copies. Size
+  accounting includes JSON escaping and repeated references; each distinct
+  saved value's size is measured once per request. An oversized request fails
+  before browser dispatch; the complete request envelope, including repeated
+  header values, is checked as well. URI-component and form-query sizes are
+  counted with their respective escaping rules before encoding; repeated equal
+  components reuse their measured size.
+  Reduce the payload/repetitions, or raise the parent
+  Node heap and restart; this is a conservative allocation estimate, not a
+  measurement or guarantee of browser/process-family memory.
+- Evidence records the current parsed request action, including `save: []`
+  when no values are saved. Its parameters and `scenario_sha256` use that
+  representation; new observations can have different identities from older
+  captures that omitted the empty list. Retained Evidence keeps its original
+  parameters and identity.
+
 ## Network evidence
 
 `capture.events: ["network"]` retains request, response, completion, failure,
@@ -434,7 +634,7 @@ and unfinished-request metadata. Select content independently:
 {
   "browser": {
     "mode": "launch",
-    "executable_path": "<target-path>/chromium"
+    "executable_path": "/absolute/path/to/chromium"
   },
   "start_url": { "url": "http://127.0.0.1:3000" },
   "actions": [
@@ -472,8 +672,9 @@ the browser's wall-clock start, and `elapsed_ms`, its time from that start to
 the end of the response, when the browser reports them. The environment views
 time scenario records from these, as HAR entries are timed: the browser's start
 where it reported one, else `observed_at`, which trails it by up to tens of
-milliseconds while REA reads other responses, and a duration of 0 where the
-browser reported none. Captures made before these fields existed lack them and
+milliseconds while REA reads other responses. A duration is retained only from a
+unique terminal event that reports it; missing or ambiguous durations stay
+omitted, while an explicitly reported zero remains zero. Captures made before these fields existed lack them and
 are read in record order. REA versions before them refuse captures that carry
 them. Scenario comparisons ignore all three (`ignore_network_request_timing`).
 Requests sharing a URL remain distinct. Redirects link to the preceding
@@ -481,10 +682,9 @@ transaction only when it was observed; a null predecessor does not establish
 that no earlier hop existed. Request events require both transaction fields;
 an absent ID is malformed capture data. `redirected_from_transaction_state`
 records `root` when Playwright observed no predecessor and `unknown` when a
-predecessor exists but was outside the capture. A linked predecessor is carried
-by `redirected_from_transaction_id` with no state field. Older captures without
-the state field retain the conservative meaning that a null predecessor is
-unknown.
+predecessor exists but was outside the capture. It is required when
+`redirected_from_transaction_id` is null and refused when the predecessor is
+linked; a request event that breaks either rule is malformed capture data.
 
 `scenario.network_content` records the resolved content selection. Comparing
 captures with different selections reports network evidence as unknown with a
@@ -502,12 +702,21 @@ request URL when CDP has no response body. Event and transaction references
 identify the associated Playwright response object, but do not verify that the
 retained bytes came from the original network transaction. Successful selected
 response bodies include this limitation in the capture. These bytes are not
-the compressed wire representation.
+the compressed wire representation. Playwright body media types come from
+the duplicate-preserving header read and carry `media_type_source` set to
+`content-type-header`. Identical repeated declarations retain one value.
+Conflicting, unavailable or redacted declarations leave the type null.
+Selecting a body allows that lookup even when full header values are omitted
+from Evidence. Views use any retained type declarations to interpret captures
+that predate `media_type_source`. Earlier REA versions can reject captures
+that include the new field.
 Headers preserve producer order and duplicates. Authorization,
 Proxy-Authorization, Cookie, and Set-Cookie values are null with
 `redacted: true`; ordinary values remain intact. Declared UTF-8 secret values
-and their standard URI/form or JSON-escaped representations are replaced without
-decoding unrelated binary bytes. Other encodings are not interpreted. Digests describe the
+and their standard URI/form or JSON-escaped representations are replaced.
+Known binary bodies are redacted as bytes. For an unknown media type, a JSON
+redaction pass can remove decoded secret spellings without assigning a type.
+Other encodings are not interpreted. Digests describe the
 retained representation after redaction.
 The selected body-byte limit also bounds that retained representation after
 secret expansion, before base64 serialization. Credential header values are
@@ -559,7 +768,10 @@ and their completeness records are not rewritten.
 ## Scenario comparison
 
 `compare_web_captures` and `compare-web-captures` also accept two complete
-browser scenario captures. Steps align only by exact, unique `step_id`.
+browser scenario captures. Over MCP, each may instead be a retained Evidence
+reference to the capture or its summary; see
+[comparison input shapes](../../reference/mcp-contracts.md#comparison-input-shapes).
+Steps align only by exact, unique `step_id`.
 Duplicate IDs, missing counterparts, changed action kinds, and incompatible
 browser/origin capture context are returned as alignment failures. They prevent
 an unchanged claim; observed differences may still prove a changed result.
@@ -621,3 +833,58 @@ rules and preserve the same missing fact.
 Network normalization also commits the removal of capture-local transaction IDs,
 attribution to the requesting step, and unordered transaction comparison. These
 built-in rule identities participate in the normalization digest.
+
+## Summary delivery and retained views
+
+`capture_browser_scenario` accepts `detail: "summary"` to retain the complete
+capture in the MCP session and return its summary. The default remains
+`complete`. Delivery detail does not change scenario parameters or identity.
+
+The summary reports each step's status, error, URL and captured/missing/truncated
+section names. It omits `not_requested` sections and repeated `before_url` values.
+The accessibility tree comes from the first unsuccessful step, or the final
+step on success; when that step captured no tree, its nearest earlier captured
+tree is identified explicitly. Event and network counts cover retained records,
+with capture omissions reported separately.
+
+For the one-shot CLI, save the complete Evidence before selecting a summary:
+
+```bash
+rea capture-browser-scenario scenario.json --detail summary --evidence_output /absolute/path/scenario-evidence.json --json
+```
+
+Use the returned `normalized_result.parent_evidence_id` with
+`inspect_analysis_view` source `{kind: "retained-evidence", evidence_id: "..."}`.
+For a CLI bundle, use an `evidence-file` source with its absolute path and the
+parent Evidence ID. Views read the recorded capture; they never replay actions.
+
+- `{kind: "summary"}` returns the same overview.
+- `{kind: "browser-scenario", collection: "steps", step_indices: [2], artifacts: ["accessibility"], offset: 0, limit: 1}` returns selected recorded steps and artifacts.
+- `{kind: "browser-scenario", collection: "events", event_kinds: ["response"], transaction_ids: ["request-2"], offset: 0, limit: 20}` pages selected events with original item indices.
+
+Omitted filters select all; empty arrays select none. Pagination counts matching
+retained rows. Exhausting a page does not establish capture completeness or
+current application state.
+
+Transaction pages use `{kind: "browser-scenario", collection: "transactions", limit: 20}`.
+Their stable identity is the parent Evidence ID plus `transaction_id`; each row
+keeps original event indices. Metadata events are returned by default. Select
+`event_kinds: ["network-content"]` for recorded bodies and header values, or
+`event_kinds: []` for identity and indices alone. A `step_indices` filter selects
+a whole transaction when any retained event belongs to a selected step; this
+is receipt attribution, not proof that the action caused the request.
+
+For a large retained tree, request `{kind: "browser-scenario", collection: "text",
+step_index: 10, artifact: "accessibility", offset: 0, limit: 2048}`. `dom` is also
+supported. Offsets and limits count UTF-16 code units. The full artifact digest
+and byte size remain attached to each page. Missing, truncated and unrequested
+text stay explicit; source truncation counts are preserved without treating an
+exhausted page as a complete capture.
+
+Network summary counts include every retained transaction identity, including
+those whose request event was dropped. Missing request events, conflicting
+metadata and observed request failures have separate counts. `transactions` is
+`null` when network observation was unrequested or its legacy selection is
+unknown and there are no retained transactions; an observed empty inventory is
+`0`. Full capture omissions remain available and each page carries source
+completeness, dropped-event counts and omitted-transaction accounting.

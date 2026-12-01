@@ -15,7 +15,7 @@ description: >-
 ## 1. Quy Trình Thực Hiện (3 Bước)
 
 1. **Thu Thập Trạng Thái Thực Tế (Batch 1 Lượt)**:
-   - Kiểm tra `git status --short` và nhánh hiện tại của repo (hoặc từng sub-repo đã chạm vào nếu là workspace đa repo như `D:\QLKHDT`).
+   - Kiểm tra `git status --short` và nhánh hiện tại của repo (hoặc từng sub-repo đã chạm vào nếu là workspace đa repo).
    - Nếu đang ở phiên Dịch ngược / Modding: đóng sạch các kết nối phân tích đang mở và đối chiếu `OFFSETS_DICTIONARY.md` / `evidence_id` đã xác minh.
 2. **Ghi Tài Liệu `handover-YYYY-MM-DD.md`**:
    - Ghi vào thư mục Artifact của phiên hiện tại (hoặc `docs/handover/handover-YYYY-MM-DD.md` nếu dự án có sẵn quy ước lưu nội bộ).

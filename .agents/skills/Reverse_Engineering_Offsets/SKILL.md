@@ -226,3 +226,10 @@ Cheat Engine Auto-Assembler scripts usually hook the **Prologue** of a function,
         return result;
     }
     ```
+---
+
+## 5. Escalation Playbooks & Engine Troubleshooting References (Load On-Demand)
+
+Khi dumper chuẩn gặp lỗi (metadata/pck/pak mã hóa, stripped binary, offset gãy sau patch lớn) hoặc cần quy trình xử lý chuyên sâu theo từng Engine:
+- **Ghidra Headless (`analyzeHeadless`) & Thang Leo Thang 4 Nấc**: Đọc [references/ghidra-headless-escalation.md](./references/ghidra-headless-escalation.md) (batch import, `-noanalysis`, script tìm string/xref/RTTI/vtable/AOB, kết hợp Ghidra MCP).
+- **Cẩm nang Xử lý Sự cố theo Engine (Unity IL2CPP/Mono, Godot 3/4, UE4/5, Native C++, Java)**: Đọc [references/engine-modding-playbooks.md](./references/engine-modding-playbooks.md) (giải mã metadata/`.pck`/`.pak`, auto-detect đường dẫn công cụ thay vì hardcode ổ đĩa).

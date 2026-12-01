@@ -20,8 +20,9 @@ trigger: always_on
    - **Dynamic Path Resolution**: Tự động xác định thư mục gốc của phân hệ/module (`Cargo.toml`, `CMakeLists.txt`, `*.sln`, `*.csproj`, `go.mod`, `pyproject.toml`, `build.gradle`, `package.json`) và thư mục nguồn dựa trên workspace đang mở. Khi đã biết tên file/module, gọi `read_file` trực tiếp vào file đó.
    - **Cú pháp tìm kiếm PowerShell hợp lệ** (cấm truyền `-Recurse` vào `Select-String`): Chỉ quét trong thư mục mã nguồn của phân hệ mục tiêu bằng lệnh `Get-ChildItem -Path "<đường-dẫn-thư-mục-nguồn>" -Filter "*.<ext>" -Recurse | Select-String -Pattern "..."`.
    - **Direct Call-Chain Containment (`<= 3` Files)**: Khi debug API/tính năng/crash, chỉ đọc chuỗi gọi trực tiếp (`Handler/Controller` $\rightarrow$ `Service/UseCase` $\rightarrow$ `Repository/Query`, tối đa `3` file). Cấm tự ý đọc lan sang phân hệ khác hoặc chạy lệnh dò OS không liên quan. Nếu thiếu thông tin tham số đầu vào gây lỗi, dừng ngay sau `<= 3` file và hỏi người dùng.
-4. **Verification & Output Style**:
-   - **Backend / Native Build Edited**: Chỉ Lead agent di chuyển vào thư mục gốc của service/module vừa sửa và chạy lệnh kiểm tra biên dịch nhanh (`cargo check`, `cmake --build`, `dotnet build --no-restore`, `go build ./...`, `gradlew compileJava`) **1 lần duy nhất ở cuối** (cấm chạy từ thư mục gốc đa dự án hoặc poll `manage_task`).
+4. **Multi-Repo Topology & Verification Style**:
+   - **Multi-Repo Topology Guard**: Nếu workspace gom nhiều Git sub-repo độc lập (thư mục cha không có `.git` gốc), **CẤM** chạy `git`, build hoặc test ở thư mục gốc; luôn `Set-Location` vào đúng sub-repo mục tiêu.
+   - **Backend / Native Build Edited**: Chỉ Lead agent (hoặc duy nhất `verifier` trong Native Swarm) di chuyển vào thư mục gốc của service/module vừa sửa và chạy lệnh kiểm tra biên dịch/test nhanh (`cargo check`, `cmake --build`, `dotnet build --no-restore`, `go build ./...`, `.\mvnw.cmd test "-Dtest=..."`, `gradlew compileJava`) **1 lần duy nhất ở cuối** (cấm chạy từ thư mục gốc đa dự án, cấm nhân bản Cold-JVM liên tiếp hoặc poll `manage_task`).
    - **Frontend Edited**: Không chạy lệnh build/typecheck (`tsc`, `ng build`, `vite build`) khi đã có live watcher. Không tự ý chạy DB query hay unit test trừ khi được yêu cầu.
    - Giao tiếp **TIẾNG VIỆT** ngắn gọn, code/identifiers/comments bằng **ENGLISH**; dẫn link file/symbol theo đường dẫn thực tế; bảng chi tiết/bộ offset dài ghi vào Artifact hoặc `OFFSETS_DICTIONARY.md` (trả lời chat chỉ tóm tắt 3–5 ý chính + link). Không chạy lệnh Git thay đổi dữ liệu khi chưa xin phép.
 
@@ -42,14 +43,15 @@ trigger: always_on
    - Universal RE: `reverse-engineer-anything`, `static-binary-triage`, `dynamic-runtime-tracing`, `feature-reconstruction`.
 
 ## 4. CHANGE POLICY & UNIFIED 3-TIER TEAMWORK PROTOCOL
-1. **Approval Gates (HITL) & 2-Pass Verification**:
+1. **Approval Gates (HITL), Frozen Zones & 2-Pass Verification**:
    - Lên kế hoạch và hỏi trước khi thêm bảng/migration DB, đổi public API contract, binary patching, kernel driver changes, refactor nhiều file hoặc xóa file.
+   - **Frozen Design System & Shared-File Contention**: Tuyệt đối không tự sửa vùng đóng băng của dự án (`shared/ui/`, `shared/utils/`, `core/`, `src/scss/` — báo `DESIGN_SYSTEM_CHANGE_REQUIRED`); file điểm nóng dùng chung (`*.routes.*`, `api.providers.*`, `db-changelog-master.xml`, `messages_*`) chỉ sửa kiểu additive và kê khai trước trong Plan.
    - Trước khi hoàn tất, kiểm tra 2 vòng (**Accuracy** — không sai 1 byte alignment `#pragma pack` / null / leak, **Evidence Provenance** — `Observed` vs `Inferred` vs `Unknown`, và **Consistency**).
 2. **Unified 3-Tier Dispatch (Direct Scalpel $\rightarrow$ Parallel Scouts $\rightarrow$ Native Swarm)**:
    - **Tầng 0 — Direct Scalpel (`<= 5` Files / 1 Phân hệ)**: Jarvis trực tiếp `read_file` và `edit_file` song song; **CẤM** gọi Subagent hay Swarm.
    - **Tầng 1 — Parallel Scouts (`invoke_subagent` | Read-Only 2–3 Nhánh)**: Chỉ dùng khi cần khảo sát độc lập 1 chiều để giữ sạch context chính, không sửa file chéo và không cần thảo luận ngang hàng.
    - **Tầng 2 — Native Swarm (`> 5` Files / Đa phân hệ / Dịch ngược đa tầng / Cần Author $\leftrightarrow$ Verifier)**: Bắt buộc nạp skill built-in `swarm` (`native_swarm` / `/orchestrate` / `/teamwork`):
      - **Contract-First Brief**: Ngay khi `swarm{action:"add"}`, quy định rõ quyền sở hữu file (`You own ... Do NOT touch ...`), `Boundary Contract` (API/IPC/struct/`OFFSETS_DICTIONARY.md`/`evidence_id`) và tiêu chí hoàn thành.
-     - **Workspace Isolation**: Cấp `workspace: "share"` cho các Author cùng sửa code/build song song để không đè file hoặc khóa thư mục build; giữ `workspace: "inherit"` cho Reader/RE và `verifier`.
+     - **Workspace Isolation & Single-Verifier Build**: Cấp `workspace: "share"` cho các Author cùng sửa code song song trong cùng repo để không đè file; giữ `workspace: "inherit"` cho Reader/RE và `verifier`. Các `author`/`scout` **CẤM** tự chạy build/test nặng giữa chừng — việc chạy build/test cuối chỉ do duy nhất `verifier` đảm nhiệm sau khi các Author hoàn tất.
      - **Board `#seq`, `#channels` & Peer Verification**: Giao tiếp trực tiếp qua mã bài `#seq` (không copy-paste qua Coordinator); chia `#channel` khi `> 6` workers; cứ `2–4` Authors gắn `1 verifier` kiểm tra diff/test/rác decompiler và ping thẳng `@author`.
      - **Automated Stall Watchdog**: Luôn thêm worker `monitor` (`swarm_monitor`) tự động canh kẹt ngầm (thay thế hoàn toàn việc đặt timer `schedule` ETA thủ công) và `narrator` (khi khả dụng). Coordinator không tự ôm việc code/build dài để luôn rảnh tay phản hồi User.

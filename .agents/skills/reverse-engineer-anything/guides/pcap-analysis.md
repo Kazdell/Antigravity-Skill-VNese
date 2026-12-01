@@ -19,7 +19,7 @@ rea inspect-pcap-capture /captures/session.pcapng --json
 Without explicit tool commands, this family resolves them through PATH and
 records that selection source. On Linux and macOS it runs the tool found in the
 first absolute PATH entry holding an executable file, the same selection the
-packet capture tools (`packet-captures.md` in `guides/`) make; relative PATH entries are
+[packet capture tools](packet-captures.md) make; relative PATH entries are
 skipped. Windows keeps PATH/PATHEXT resolution in the process launcher. Client
 inspection reads no capture file; on hosts where PATH/PATHEXT does not expose
 an absolute candidate, its executable digest and resolved path are reported as
@@ -55,7 +55,10 @@ Then use its `normalized_result.parent_evidence_id` with
 ```
 
 Other row facets are `protocols`, `http-uris` and `unattributed-addresses`.
-Defaults are offset 0 and limit 64. DNS question pages give address counts;
+Defaults are offset 0 and limit 64. A row page can return fewer rows than
+`limit` to fit the 1 MiB analysis-view page budget; continue from
+`coverage.next_offset`. If one row cannot fit, that page is refused and the
+complete parent Evidence remains available. DNS question pages give address counts;
 select one exact retained question to page its addresses. Diagnostic windows
 count UTF-16 code units; other windows count rows. Missing/ambiguous selectors
 fail. Unknown legacy diagnostics remain unknown, not an observed empty stream.
@@ -81,9 +84,13 @@ Its separate inferred truncation lengths do not replace that limit; an unset
 file-header limit remains `null`.
 
 Addresses count once per packet, including loopback and nested IP occurrences.
-DNS addresses are associated only with one question in the same response packet;
-additional records may be included, so this does not prove final resolution.
-Ambiguous addresses remain in a separate inventory. Protocol distribution counts
+DNS address attribution requires one question in one response and complete,
+consistent RR owner/type and section counts. Only answer-section A/AAAA records
+matching that question (or its unambiguous answer-section CNAME chain) are
+associated, with the requested address type respected. Authority, additional,
+unrelated, malformed, and ambiguous addresses remain in the unattributed
+inventory and make coverage partial. These packet-local relationships do not
+prove final resolution or destination authenticity. Protocol distribution counts
 exact nonempty `frame.protocols` stack strings. Frames for which TShark reports
 an empty stack, including zero-length packets, still contribute to the packet
 count without adding a protocol row. An all-empty stack inventory can have
@@ -102,6 +109,17 @@ URI leaves coverage partial. The HTTP URI profile covers HTTP/1 and HTTP/2;
 HTTP/3 URI semantics are unexamined. All admitted URI fields share the same
 credential exclusion and source-value retention rules.
 Counts preserve distinct observed source URIs before omission or coalescing.
+
+Failed capture-summary TShark commands apply the same HTTP URI policy to
+retained JSON diagnostics, including cancellation, output-limit and cleanup
+failures. JSON spelling outside the excluded credential spans is preserved.
+An unfinished or malformed JSON token and its following suffix are withheld,
+with `captured_output.truncated: true`; complete preceding fields remain
+available. Diagnostic byte counts and output allowances describe original
+producer input, before credential exclusion. Caller-selected packet-field tools
+continue to return their selected recorded values.
+Origin-form request targets and HTTP/2 `:path` values retain path semantics,
+including leading double slashes and userinfo-like text within the path.
 `coverage: "partial"` records unresolved DNS attribution or URI item loss;
 component credential exclusion is also counted explicitly. Diagnostics retain
 both tool stderr streams. Recorded fields do not establish decrypted payloads,
@@ -111,15 +129,21 @@ causality, process identity, absence of unrecorded traffic or current deployment
 
 One inspection is admitted at a time per provider. Concurrent calls return a
 capacity error; close drains active work before releasing resources. Captures
-are streamed into a read-only owned snapshot with a 2 GiB disk budget. Native
+are streamed into a read-only owned snapshot bounded by
+`producer_limits.input_bytes` (default 2 GiB; CLI `--producer-limits`). Native
 capture commands enforce Linux address-space ceilings of at most 1 GiB,
 300 CPU seconds, 64 MiB per file and no core dumps, preserving stricter inherited
 limits. Windows uses a 1 GiB committed-memory limit for each owned tool tree.
 These are not aggregate machine or filesystem quotas.
 
-TShark output is bounded at 8 MiB; its known five-level selected-field shape and
-128 MiB graph-expansion estimate are checked before allocation. Retained facts
-have a separate 16 MiB estimate. Capinfos output is limited to 64 KiB. Command
+Each TShark JSON pass is bounded by `producer_limits.output_bytes`, which counts its stdout and stderr together (default
+8 MiB, at most 128 MiB). Its known five-level selected-field shape and the fixed
+128 MiB graph-expansion estimate across both passes are checked before
+allocation, so raising the output budget does not raise that estimate. Retained
+facts have a separate fixed 16 MiB estimate. A refusal at either producer limit
+reports `details.limit` with `parameter: "producer_limits.<field>"`, the
+effective value, default and range; raise it on the next call. Capinfos output
+and version probes are limited to 64 KiB. Command
 wall deadlines are 300 s for dissection, 60 s for metadata and 20 s for probes.
 Native ownership preparation has its own bounded lifecycle.
 
@@ -133,16 +157,15 @@ retains owned resources for retry on close.
 
 ## Verification scope
 
-Current follow-up verification uses Linux/Node 24.18.0 and Wireshark 4.0.17.
+The recorded follow-up verification used Linux, Node 24.18.0 and Wireshark 4.0.17;
+that Node release is below REA's current 24.x floor (24.22.1).
 Private real recorded corpora are checked against independent raw-frame/IP
 parsing and Python aggregation, public CLI/stdio MCP parity, SDK schemas, source
 hashes and retained views. Synthetic native tools separately test malformed
 output, cancellation, source/snapshot mutation, capacity and cleanup; they do
 not establish real Wireshark or other-platform behavior.
 
-The original proposal reported Linux 4.6.6, macOS/Windows 4.6.9 verification on
-its earlier implementation. Those reports do not verify the new final memory
-boundary. Actual Windows/Bun Wireshark execution is unverified here; macOS
+Actual Windows/Bun Wireshark execution is unverified here; macOS
 capture support needs a separate enforceable-bound decision.
 
 ```sh

@@ -6,19 +6,19 @@ Disconnecting the inspection's page session can clear caller-owned
 `navigator.platform` emulation inside Chromium. REA cannot restore another
 client's complete user-agent/client-hint configuration. Use a disposable target
 or let the owning client reapply its configuration; see the shared
-CDP state limitation (`browser-observation.md` in `guides/`).
+[CDP state limitation](../web/browser-observation.md#provider-authorities).
 
 This passive runtime surface is distinct from the target-free static
-`analyze_javascript_application` (`javascript-artifact-reconstruction.md` in `guides/`)
+[`analyze_javascript_application`](javascript-artifact-reconstruction.md)
 workflow. Static analysis reads a local ASAR or extracted directory without
 executing application code. Passive observation inspects an existing Electron
 page. The results keep static inferences and runtime observations distinct.
 Packaged fuse state is a separate static read:
-`inspect_electron_fuses` (`electron-fuses.md` in `guides/`) reports whether this binary will
+[`inspect_electron_fuses`](../../electron-fuses.md) reports whether this binary will
 honor Inspector flags, `ELECTRON_RUN_AS_NODE`, embedded ASAR integrity, and
 `app.asar`-only loading.
 Use the separate
-`reconcile_javascript_runtime` (`javascript-runtime-reconciliation.md` in `guides/`) workflow
+[`reconcile_javascript_runtime`](javascript-runtime-reconciliation.md) workflow
 when both Evidence sets already exist.
 
 ## Target boundary
@@ -74,6 +74,13 @@ completeness diagnostic.
 DOM node indices retain their snapshot positions. Invalid rows are omitted with
 completeness diagnostics, so `total_nodes` can exceed the retained node count
 and a parent index can refer to an omitted source node.
+
+`dom.node_value_length_unit` is `utf8-bytes`: each node's `node_value_length`
+counts the bytes needed to encode its value as UTF-8, not characters. Web
+observations instead declare `utf16-code-units`. These existing measurements
+are preserved; the unit is reported once for the whole DOM, without retaining
+text values. Historical captures without the unit leave it unknown; reading
+them does not infer a unit or convert their stored lengths.
 
 Script metadata retains its execution-context frame ID when CDP supplies one and
 records admission separately in `frame_scope`. An `authorized` scope refers to
@@ -140,17 +147,37 @@ window-targeted renderer reload/crash actions, and synthetic `open-url` or
 WebContents identities, process metrics, and IPC channel and value-shape metadata.
 Payload values are not retained.
 
+For the exact Playwright launch sequence, the active hook removes only REA's
+bootstrap arguments from the application-visible `process.argv`. The vector keeps
+the selected entry point and every caller argument, in order, including repeated
+hook paths, `.asar` filenames, and debug-like options. The private launch handoff
+is consumed before application code runs. If the observed sequence cannot be
+matched exactly, argv stays unchanged and capture coverage reports `hook_conflict`;
+REA does not guess an entry point or remove arguments by filename patterns.
+
 `window_index` selects from Playwright's current Page list at the start of each action. REA resolves that Page to its corresponding BrowserWindow once; the action's `target` uses the BrowserWindow's capture-scoped `window_id`, matching the window inventory. Reordering either enumeration after selection does not retarget the action. Handle cleanup failures retain the completed action records and remain owned for provider cleanup retry.
+
+Once REA resolves the required window, the host clock controls the full wait even during a renderer crash.
 
 Run the real fixture verifier with an operator-provided Electron runtime:
 
 ```bash
-REA_ELECTRON_EXECUTABLE=<target-path>/electron npm run verify:electron
+REA_ELECTRON_EXECUTABLE=/absolute/path/to/electron npm run verify:electron
 ```
 
 This operation actively launches and interacts with the selected target. It is
 not a passive CDP observation. The owned process keeps normal host filesystem
 and network privileges, so lifecycle ownership does not make it a sandbox.
+
+The app runs with the operator's real profile. If the app is already running,
+or another capture of the same app is in progress, the launched instance can
+fail to obtain the app's single-instance lock. Electron then hands the launch,
+including its arguments, to the running instance. The active hook stops the
+launched app at that call, and the capture fails with
+`application_already_running` without observing or driving the running
+instance. If the app requests the lock while actions run, the pending actions
+stop and the capture fails the same way, keeping its final snapshot. Close the
+running app, or wait for the other capture, and retry.
 
 The CLI and MCP surfaces accept the same schema. For a JSON request file:
 
@@ -177,7 +204,9 @@ never appears, or a `wait` without `window_index` in an app that opens no
 window, remains pending until cancelled. After cancellation, the final state
 read has 5 seconds before REA keeps the initial snapshot instead; the
 cancellation keeps the caller's reason and records that expiry in its
-diagnostics.
+diagnostics. When the caller interrupted an action and the final Inspector read
+fails, REA reports the cancellation with the initial snapshot, the action
+records, and the Inspector failure as a secondary diagnostic.
 The shell policy is owned by `blockedShellResults` in
 `scripts/electron-active-hook-boundaries.cjs`. Its synchronous blocks are:
 `showItemInFolder` returns `undefined` and `writeShortcutLink` returns `false`.
@@ -186,6 +215,9 @@ neither result means the requested host operation occurred. The existing
 `openExternal`, `openPath`, and `trashItem` blocks reject their promises.
 The `trashItem` block prevents that call from reaching the OS trash operation;
 it does not intercept other ways the application can remove files.
+Process rejection and uncaught-exception events are observed at dispatch without
+adding exception handlers. The runtime and application retain their warning,
+handler, and fatal-exit policies, including for rejected shell-block promises.
 CLI SIGINT/SIGTERM requests cancellation and awaits owned-process cleanup.
 Window IDs, URLs, and cached titles come from one main-process Electron snapshot,
 so a crashed renderer does not require a successful renderer-side title query.
@@ -247,6 +279,9 @@ retained arrays and counters without invoking application iterators or Array
 species.
 
 Listener-chain recognition distinguishes owned, unowned and unknown metadata.
+Only a directly owned wrapper establishes hook dispatch. An application's data
+link to an owned wrapper remains unknown: `.listener` can name that wrapper
+without invoking it.
 Data links may be inherited; absence is established only after completing the
 bounded prototype lookup. Exhausting either walk, encountering a getter or seeing a Proxy leaves
 ownership unknown. The hook preserves native registration without adding another
@@ -288,7 +323,7 @@ and do not establish IPC delivery or successful removal.
 
 Active scenario capture requires that the target Electron executable honors Node CLI inspector flags (`--inspect` or `--remote-debugging-port`) so that Playwright can establish its DevTools protocol session.
 
-When an Electron executable explicitly disables the `EnableNodeCliInspectArguments` fuse (or removes the capability), `capture-electron-scenario` fails immediately before process launch with an `AnalysisUnsupportedTargetError` ("unsupported_target") rather than waiting for the startup deadline. For targets with disabled inspector fuses, use passive CDP inspection via `inspect_electron_page` or run against an unrestricted development binary with the extracted `app.asar`.
+When an Electron executable explicitly disables the `EnableNodeCliInspectArguments` fuse (or removes the capability), `capture-electron-scenario` fails immediately before process launch with an `unsupported_target` error whose `details.failure_kind` is `unsupported` and `details.format` is `electron` rather than waiting for the startup deadline. For targets with disabled inspector fuses, use passive CDP inspection via `inspect_electron_page` or run against an unrestricted development binary with the extracted `app.asar`.
 
 The real verifier exercises compiled CLI and stdio MCP discovery, page/script
 inspection, static/runtime reconciliation, active observation, and CLI SIGTERM
@@ -297,7 +332,7 @@ deep-link, and blocked-effect fixture. A cleanup error keeps the full lane faile
 even when the retained capture contains useful observations.
 
 Active Electron Evidence can also be supplied to
-`reconcile_javascript_runtime` (`javascript-runtime-reconciliation.md` in `guides/`). That
+[`reconcile_javascript_runtime`](javascript-runtime-reconciliation.md). That
 projection is intentionally target-only and partial: it binds the selected
 application path and capture outcome to the static graph, while frames, scripts,
 workers, and execution claims remain unavailable until a separate passive runtime
@@ -310,7 +345,7 @@ budget used by static ASAR reads: 16 MiB / 16777216 bytes by default, seeded by
 `update_analysis_settings` can override `asar.max_header_bytes` for new
 operations without restarting REA. Cached headers are checked against each
 operation's admission, including after a decrease. See the
-settings design (`limits-and-recovery.md` in `guides/`).
+[analysis settings and recovery](../../reference/limits-and-recovery.md#failure-and-retry).
 An oversized header is
 not parsed; selecting a member path does not bypass admission, and the page
 stays unauthorized. The header cache separately retains at most that many bytes

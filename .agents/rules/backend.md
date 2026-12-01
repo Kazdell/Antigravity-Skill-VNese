@@ -5,6 +5,8 @@ glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb,c,cpp,h,hpp}"
 
 # BACKEND.MD — Backend, Native & Systems Clean Code Rules
 
+> **Thứ tự ưu tiên `glob` (`*.ts`)**: Khi cùng khớp `**/*.ts` với `frontend.md`: tệp thuộc mã nguồn Frontend (component, template, facade, UI state) **ưu tiên `frontend.md`** (không tự chạy `tsc`/build khi có live watcher); tệp thuộc dịch vụ Backend Node/TS hoặc Native/Systems áp dụng **`backend.md`**.
+
 ## 1. CLEAN CODE & FLAT CONTROL FLOW
 1. **No Inline Fully-Qualified Names (FQCN / Deep Module Paths)**:
    - Cấm viết đường dẫn module/namespace/package đầy đủ lặp đi lặp lại trong thân hàm hoặc test; bắt buộc khai báo `import` / `use` / `using` tường minh ở đầu file.
@@ -18,8 +20,9 @@ glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb,c,cpp,h,hpp}"
 ## 2. MANDATORY SHARED UTILITIES (DRY — REUSE OVER REINVENT)
 1. **Core & Shared Library First**:
    - Tái sử dụng các module dùng chung của dự án (AOB scanner, safe RPM/WPM wrapper, overlay renderer, logger, config loader) thay vì viết lại lặp lại giữa các trainer/module.
-2. **Constants & Resource Hygiene**:
+2. **Constants, Precision & Resource Hygiene**:
    - Tập trung các offset, AOB signature, error codes vào `OFFSETS_DICTIONARY.md` / `offsets.hpp` / hằng số dùng chung; không khởi tạo lặp lại tài nguyên nặng (handle, formatter, regex, HTTP client) bên trong vòng lặp.
+   - **Enterprise Data Invariants (khi làm App/Backend)**: Tiền tệ dùng kiểu thập phân chính xác (`BigDecimal`/`Decimal`, cấm `float`/`double`), thời gian inject `Clock`/UTC, cấm sửa migration DB đã chạy, bảng xóa mềm lọc `deleted = false` + conditional unique index, cấm trả raw Entity hoặc `fetch join` collection khi phân trang.
 
 ## 3. BOUNDARY VALIDATION & STATIC ANALYSIS DISCIPLINE
 1. **Zero Defensive Redundancy**:

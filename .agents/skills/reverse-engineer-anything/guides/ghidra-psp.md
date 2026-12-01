@@ -1,6 +1,6 @@
 # PSP static ELF analysis through Ghidra
 
-This specialization builds on generic MIPS support (`ghidra-mips.md` in `guides/`) for
+This specialization builds on [generic MIPS support](ghidra-mips.md) for
 [#1330](https://github.com/morluto/rea/issues/1330). It reuses REA's existing
 CLI/MCP, Ghidra bridge, Evidence and snapshot workflows. Allegrex instructions,
 PSP loading and calling conventions remain owned by
@@ -32,9 +32,10 @@ Install the extension in the selected Ghidra distribution at
 User-home installations are not searched because REA uses an isolated analysis
 home. REA never downloads, installs, rebuilds or vendors the extension.
 
-The published compatibility experiment used Ghidra **12.1.3**, extension
-**v21.4**, PSPDEV **v20261001** and JDK 21. New public-provider results must be
-reported separately from that historical bridge experiment. The extension's
+The published compatibility experiment was recorded on Ghidra **12.1.3** (no
+longer accepted); not yet re-run on 12.2. It used extension **v21.4**, PSPDEV
+**v20261001** and JDK 21. New public-provider results must be reported
+separately from that historical bridge experiment. The extension's
 `version` property declares its compatible **Ghidra version**, not its release
 tag; the property must match the selected installation. Other same-version
 builds are not described as independently verified merely because they pass
@@ -52,8 +53,8 @@ Do not modify the Ghidra installation while a session is running.
 ## Ordinary public interfaces
 
 ```bash
-rea analyze <target-path>/psp.elf --provider ghidra --json
-rea function <target-path>/psp.elf function_name --provider ghidra --json
+rea analyze /absolute/path/to/psp.elf --provider ghidra --json
+rea function /absolute/path/to/psp.elf function_name --provider ghidra --json
 ```
 
 MCP uses `open_binary` with an absolute path and `provider_id: "ghidra"`, then
@@ -85,16 +86,23 @@ node scripts/verify-real-ghidra-mips.mjs --psp-missing-extension
 npm run verify:ghidra:mips
 ```
 
-The generic verifier also exercises a section-truncated firmware fixture. That
-check uses generic MIPS symbols and language expectations and runs only in generic
-mode; the PSP report explicitly records carved-PSP coverage as not run.
+The generic verifier also checks that a section-truncated firmware copy is
+refused when the target is opened. That check runs only in generic mode; the
+PSP report explicitly records carved-PSP coverage as not run.
 
 The maintained PSP fixture builds from `tests/conformance/psp/`, never executes,
 and is independent of commercial game data. PSP GNU tools supply ELF/ABI,
 raw ABI-record, symbol and encoding observations; REA's parsed target and saved
 snapshot must agree with the independent ABI declaration. Public CLI/MCP must
-recover known functions, a direct
-call, the immediate `0x1234`, BITREV, a global word and a marker. The verifier
+recover known functions, a direct call, the immediate `0x1234`, BITREV, a
+global word and a marker. The additional source-owned VFPU function contains
+`vpfxs`, `vpfxt`, `vpfxd` and three `vadd.q` instructions.
+The PSP lane checks their fixed encoded bytes and Ghidra's decoded mnemonics
+through `inspect_native_instruction`; an analyzed dossier reports available
+high-p-code opaque-operation and truncation observations. Neither decoded
+instructions nor `CALLOTHER` counts establish prefix consumption, lane-level
+arithmetic or emulator/hardware equivalence.
+The verifier
 checks observed loader/language, original bytes, Evidence, snapshot reopening,
 and an A-B-A target switch with different global contents at the same address.
 A snapshot for A must not open B. Cleanup must finish before success is reported.
