@@ -44,3 +44,8 @@ trigger: always_on
      - **Workspace Isolation & Single-Verifier Build**: Cấp `workspace: "share"` cho các Author cùng sửa code song song trong cùng repo để không đè file; giữ `workspace: "inherit"` cho Reader và `verifier`. Các `author`/`scout` **CẤM** tự chạy build/test nặng giữa chừng — việc chạy build/test cuối chỉ do duy nhất `verifier` đảm nhiệm sau khi các Author hoàn tất.
      - **Board `#seq`, `#channels` & Peer Verification**: Giao tiếp trực tiếp qua mã bài `#seq` (không copy-paste qua Coordinator); chia `#channel` khi `> 6` workers; cứ 2–4 Authors gắn 1 `verifier` kiểm tra diff/contract/lint/test và ping thẳng `@author`.
      - **Automated Stall Watchdog**: Luôn thêm worker `monitor` (`swarm_monitor`) tự động canh kẹt ngầm (thay thế hoàn toàn việc đặt timer `schedule` ETA thủ công) và `narrator` (khi khả dụng). Coordinator không tự ôm việc code/build dài để luôn rảnh tay phản hồi User.
+## 10. AUTHORIZED SECURITY, BUG BOUNTY & RE GOVERNANCE (`security` Branch)
+
+- **Hard RoE Gate**: Trước mọi hoạt động chủ động lên mục tiêu web/API hoặc phân tích động runtime, bắt buộc tồn tại `.agents/state/RoE.md` (tạo bằng `/roe`) xác nhận rõ In-Scope, Out-of-Scope, Safe Harbor và tài khoản test riêng. Không tồn tại RoE → dừng ở phân tích tĩnh / phòng thủ thuần túy.
+- **Evidence Provenance (`re-constitution.md`)**: Mọi kết luận từ binary, mạng hoặc kiểm thử hộp đen phải gắn nhãn `Observed` (kèm bằng chứng tái lập), `Inferred` hoặc `Unknown`; tuyệt đối không bịa đặt phát hiện hay suy diễn lỗ hổng chưa kiểm chứng.
+- **Zero Impact & Hygiene**: Chỉ dừng ở PoC chứng minh tối thiểu tác động, ẩn sạch PII/JWT/Cookie trước khi viết báo cáo (`/bb-triage-validator`), cấm tuyệt đối DoS, persistence, post-exploitation hoặc chạm dữ liệu người dùng thật.

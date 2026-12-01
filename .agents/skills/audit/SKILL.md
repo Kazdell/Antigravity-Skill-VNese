@@ -3,7 +3,7 @@ name: audit
 description: >-
   Cổng thẩm định hợp nhất toàn diện: Review Git diff/MR (Lite & Deep 24 quy tắc,
   git blame, merge-commit conflict loss), quét bảo mật OWASP Top 10:2025 + CWE,
-  kiểm tra vùng đóng băng, và dọn dẹp/refactor Clean Code (Deep Modules, Ponytail
+  kiểm tra vùng đóng băng, Evidence Provenance (cho RE & Security Audit), và dọn dẹp/refactor Clean Code (Deep Modules, Ponytail
   Ladder, Comment Hygiene) với cơ chế Mode Lock nghiêm ngặt.
 ---
 
@@ -71,7 +71,7 @@ Cổng kiểm định hợp nhất 4 chế độ với **Mode Lock** bắt buộ
 1. Nạp [references/owasp-2025-cwe-checklist.md](./references/owasp-2025-cwe-checklist.md) và rà soát toàn bộ vùng code/diff theo OWASP Top 10:2025 + API Top 10 (Auth/RBAC, IDOR/BOLA, Mass Assignment, SQLi/XSS/Command Injection/Path Traversal, SSRF, JWT/Crypto/Weak RNG, Misconfiguration/CORS/Error Leak, Dependency CVE).
 2. Nếu phạm vi chạm tới **Prompt / RAG / Tool-calling / MCP server**, chuyển tiếp hoặc chạy kèm [../llm-security-auditor/SKILL.md](../llm-security-auditor/SKILL.md).
 3. Nếu phạm vi là **thẩm định skill, plugin hoặc cấu hình MCP từ bên thứ 3 trước khi cài**, dùng [../skill-supply-chain-scanner/SKILL.md](../skill-supply-chain-scanner/SKILL.md).
-4. Xuất bảng phát hiện gồm: `OWASP ID | CWE | Severity (Critical/High/Medium/Low) | file:dòng | Khắc phục cụ thể`.
+4. Xuất bảng phát hiện gồm: `OWASP ID | CWE | Severity (Critical/High/Medium/Low) | Evidence (Observed/Inferred) | file:dòng | Khắc phục cụ thể`. Khi đánh giá mục tiêu Bug Bounty/WAPT hộp đen, kết hợp [../bb-triage-validator/SKILL.md](../bb-triage-validator/SKILL.md) (7-Question Gate + Evidence Redaction).
 
 ---
 

@@ -1,4 +1,4 @@
-# SKILL_INDEX.md — Master Skill Registry
+# SKILL_INDEX.md — Master Skill Registry (Security, Bug Bounty, Universal RE & Base Dev)
 
 > **Usage**: Query this file first (Layer 1) before loading any SKILL.md. Never scan the full `/skills/` directory.
 > **Format**: `skill-folder-name` | Description | Trigger keywords
@@ -34,6 +34,23 @@
 | `customize-stack` | Customize toolchain & agent environment (Java Spring Modulith, Angular Signals, Rust, .NET, Go, Python/FastAPI Production) | Setup environment, configure stack per language/framework |
 
 ---
+
+---
+
+## TIER 1B — Authorized Security, Bug Bounty & Universal RE (REA v7.0.0)
+
+| Skill Folder | Description | When to Use |
+|---|---|---|
+| `roe` | Authorized Security & Bug Bounty Rules of Engagement initializer (`.agents/state/RoE.md`, Safe Harbor, Scope In/Out, Rate Limit) | Always run first before active security testing or authorized RE |
+| `bb-master` | 6-phase non-linear Authorized Bug Bounty orchestrator (Scope -> Recon -> Hunt -> Chain -> Validate -> Report) + 20-min rotation & Evidence-First workflow | Coordinate authorized bug bounty or external WAPT engagement |
+| `bb-recon` | Scope mapping, passive/active asset enumeration, OSINT, JS/API surface discovery & target surface ranking | Phase 1-2 authorized reconnaissance and attack surface mapping |
+| `bb-web-api-hunt` | Compact Hub-and-Spoke hunt playbooks (`references/`): Access Control/IDOR, Auth/OAuth/JWT, Injection, Client-Side, SSRF/Cache, Business Logic/Race, Cloud/CI-CD, LLM/Agentic AI, Source Audit | Deep vulnerability hunting across web, API, cloud, and AI targets |
+| `bb-chain-builder` | A -> B -> C Cluster Hunting & impact escalation (max 3 candidates / 20-min time-box) | Escalate low/medium findings into high-impact chains |
+| `bb-triage-validator` | 7-Question Gate, 4 False-Positive Discipline Rules, Layer-Ordering Trap, Never-Submit list & Evidence Hygiene (PII/JWT/HAR redaction) | Validate PoC reproducibility, eliminate false positives, redact evidence |
+| `bb-report-writer` | Impact-first vulnerability reporting with CVSS 3.1, remediation & templates for HackerOne, Bugcrowd VRT, Intigriti, Immunefi | Write submission-ready bug bounty / audit reports |
+| `reverse-engineer-anything` | Universal RE knowledge base **v7.0.0** (154 technical guides + `README_vi.md`, 8 references, Antigravity native MCP, Hex-Rays, Kuna PE, offline UEFI/firmware, YARA, hardening) | Deep RE across mobile, web/Electron, desktop apps, firmware |
+| `static-binary-triage` | Execution-free static triage (PE, ELF, Mach-O, APK, `.asar`, `.pyc`, Bun/Deno, UEFI, YARA, hardening), Summary-First | First-pass static binary/package security inspection |
+| `dynamic-runtime-tracing` | Runtime observation (Frida, GDB/LLDB, Rizin, Web/Electron network capture, AgentEnv bundle) | Runtime hooks, capture analysis & session cleanup |
 
 ## TIER 2 — Backend & API Patterns
 
@@ -91,3 +108,8 @@
 | `frontend.md` | Frontend development tasks & 3-tier Precedence (`Frozen DS > DESIGN.md > anti-slop`) |
 | `infrastructure.md` | DevOps, Docker, CI/CD, infra |
 | `testing-mandatory.md` | Writing or reviewing tests |
+| `re-constitution.md` | Always on — Evidence Provenance (`Observed`/`Inferred`), Summary-First & Native Swarm |
+| `static-and-binary-analysis.md` | Always on — Static target routing (REA v7.0.0), SHA-256/VA/RVA preservation, Read-only Ghidra/IDA |
+| `runtime-and-capture-safety.md` | Always on — Static-first, Frida/GDB/Browser/AgentEnv safety & session cleanup |
+| `bounty-roe-and-scope.md` | Model decision — Authorized Bug Bounty Hard RoE Gate (`.agents/state/RoE.md`), Safe Harbor & No Post-Exploit/C2 |
+| `bounty-validation-discipline.md` | Model decision — PART 0 Mode Gate, 4 FP Discipline Rules, Layer-Ordering Trap, 7-Question Gate & Zero Theoretical Language |

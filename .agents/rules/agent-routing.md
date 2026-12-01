@@ -36,3 +36,12 @@ For non-trivial coding, architecture, or QA/review tasks, execute BEFORE mutatin
 - **CoT & ToT Reasoning**:
   - **CoT (Bug Fixes / `/debug`)**: Symptom -> 2+ Hypotheses -> Evidence Elimination -> Root-Cause Fix.
   - **ToT (Architecture / `/plan`)**: Evaluate 2–3 candidate approaches against Complexity, Risk, and Maintenance; prune suboptimal paths before coding.
+## 3. Authorized Security & RE Skill Routing (`security` Branch)
+
+| Nhiệm vụ | Skill / Rule cần nạp ngay |
+| --- | --- |
+| Khởi tạo phạm vi ủy quyền / Safe Harbor | `.agents/skills/roe/SKILL.md` + `bounty-roe-and-scope.md` |
+| Điều phối Bug Bounty / WAPT 6 pha | `.agents/skills/bb-master/SKILL.md` (`bb-recon`, `bb-web-api-hunt`, `bb-chain-builder`, `bb-triage-validator`, `bb-report-writer`) + `bounty-validation-discipline.md` |
+| Phân tích tĩnh binary / APK / Electron / WASM / firmware | `.agents/skills/static-binary-triage/SKILL.md` + `reverse-engineer-anything/SKILL.md` |
+| Quan sát runtime / HAR / PCAP / Frida / CDP | `.agents/skills/dynamic-runtime-tracing/SKILL.md` + `runtime-and-capture-safety.md` |
+| Kiểm toán mã nguồn OWASP / LLM / MCP / Supply-Chain | `.agents/skills/audit/SKILL.md`, `llm-security-auditor`, `skill-supply-chain-scanner` |
