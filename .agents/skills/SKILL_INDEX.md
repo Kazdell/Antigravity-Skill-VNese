@@ -76,6 +76,15 @@
 
 ---
 
+## TIER 5 — Learning & Interview Prep
+
+| Skill Folder | Description | When to Use |
+|---|---|---|
+| `java-backend-tutor` | Active Recall & Code-First Java Backend tutor (Java Core `equals/==`, Singleton, SOLID, DB Index, Spring IoC/DI, JPA N+1, Kafka) + 6-repo study map | Learn, review fundamentals, or walk through reference Java/Spring repos |
+| `java-interview-drill` | Junior Java Backend mock interview (Rubric 1–5 + follow-ups), 2-minute project defense playbook (5 drill layers), and rapid-fire pre-interview check | Mock interviews, project defense drills, or rapid pre-interview revision |
+
+---
+
 ## RULES INDEX
 
 | Rule File | Trigger Condition |
