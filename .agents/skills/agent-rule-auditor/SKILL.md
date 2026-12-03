@@ -22,7 +22,7 @@ Thu thập toàn bộ file hướng dẫn đang hiệu lực (`AGENTS.md`, `CLAU
 | 1 | **Ambiguity Check** *(Độ mơ hồ)* | Cụm từ cảm tính không đo được: *"be careful"*, *"cẩn thận"*, *"try to"*, *"when appropriate"*, *"tối ưu hợp lý"* (thêm `MUST` trước câu mơ hồ vẫn là mơ hồ). | Chuyển sang ngôn ngữ chỉ thị RFC-2119 (`BẮT BUỘC` / `CẤM` / `NÊN`) kèm **điều kiện kích hoạt cụ thể + hành động + bước xác minh**. |
 | 2 | **Cross-File Contradiction** *(Mâu thuẫn chéo)* | Chỉ thị ở 2 file đá nhau (VD: `security.md` đòi check `null` mọi nơi vs `agents.md` cấm check thừa sau Boundary Validation). | Đặt cả 2 trích dẫn cạnh nhau, giữ **Single Source of Truth** và sửa file còn lại theo thứ tự ưu tiên rõ ràng. |
 | 3 | **Position Decay** *(Suy giảm chú ý)* | Rule Tier 1 bị chôn dưới dòng 200 (~40% tuân thủ) hoặc dưới dòng 400 (~15% tuân thủ). | Tái bố cục theo nguyên tắc **Đầu 10% (Tier 1 / Hành động ngay) $\rightarrow$ Giữa 80% (Chi tiết/Tham khảo) $\rightarrow$ Cuối 10% (Checklist / Bảng phản biện viện cớ)**. |
-| 4 | **Density & Bloat** *(Quá tải mật độ)* | Mật độ `> 8` chỉ thị / 100 dòng; file `always_on` quá dài; `SKILL.md` vượt 200 dòng chưa tách `references/`; hoặc thư mục `sub-skills/` xé vụn hàng chục file 5–15 dòng. | Cắt lặp giữa các file rule (chỉ tham chiếu 1 dòng), tách tài liệu dài sang `references/` nạp on-demand, gộp các mảnh siêu nhỏ. |
+| 4 | **Density & Bloat** *(Quá tải mật độ)* | Mật độ `> 8` chỉ thị / 100 dòng; file `always_on` quá dài hoặc bất kỳ file rule nào (`AGENTS.md`, `GEMINI.md`, `.agents/rules/*.md`) vượt ngưỡng cứng **`24,000 bytes` (`24 KB`)** khiến Antigravity âm thầm cắt đuôi; `SKILL.md` vượt 200 dòng chưa tách `references/`; hoặc thư mục `sub-skills/` xé vụn hàng chục file 5–15 dòng. | Cắt lặp giữa các file rule (chỉ tham chiếu 1 dòng), tách file rule vượt `24 KB`, tách tài liệu dài sang `references/` nạp on-demand, gộp các mảnh siêu nhỏ. |
 | 5 | **Reinforcement Gap** *(Thiếu củng cố)* | Rule Tier 1 chỉ viết 1 lần ở giữa file, không có hook, checklist cuối phiên hay skill nhắc lại. | Neo rule Tier 1 vào đầu file + Checklist tự kiểm ở cuối hoặc hook xác minh tự động. |
 | 6 | **Scope & Glob Overlap** *(Chồng lấn phạm vi)* | 2 rule file trùng `glob` (VD: `backend.md` và `frontend.md` cùng khớp `**/*.ts`) hoặc 2 skill trùng mô tả mà không khai báo **precedence** (ưu tiên). | Thu hẹp `glob` hoặc khai báo rõ quy tắc ưu tiên; gộp skill trùng lặp theo nguyên tắc Zero-Waste. |
 | 7 | **Kill-Switch Absence** *(Thiếu van thoát)* | Lệnh cấm tuyệt đối không nêu điều kiện ngoại lệ hay cơ chế phê duyệt tường minh (hoặc nêu yêu cầu bất khả thi như "3 bước xác nhận bằng văn bản"). | Ghi rõ điều kiện ngoại lệ khả thi (VD: *"chỉ thực thi khi người dùng xác nhận tường minh"*). |
@@ -37,7 +37,7 @@ Thu thập toàn bộ file hướng dẫn đang hiệu lực (`AGENTS.md`, `CLAU
    - **Tier 3 — Nice-to-Have (tùy chọn)**: Sở thích trình bày, format chi tiết (ưu tiên đẩy về linter thay vì nhồi vào prompt).
 2. **Trigger & Description Audit**:
    - Mọi `SKILL.md` phải có YAML frontmatter hợp lệ (`name` kebab-case, `description` mở đầu bằng động từ hành động + nêu rõ **làm gì** và **khi nào dùng**).
-   - *(Tùy chọn)* Khi người dùng cung cấp lịch sử phiên làm việc cục bộ, đối chiếu xem skill nào đã cài nhưng không bao giờ được kích hoạt (*dead skill*) để sửa lại `description` và từ khóa định tuyến.
+   - *(Tùy chọn)* Khi có lịch sử phiên làm việc cục bộ (`transcript.jsonl`), đối chiếu xem skill nào đã cài nhưng không bao giờ được kích hoạt (*dead skill*) để sửa lại `description`/từ khóa định tuyến, đồng thời kiểm tra số lần tràn `output.txt` và tỷ lệ rớt Prompt Cache (`> 60s` gap hoặc nạp ảnh ở `>= 150k` token).
 
 ---
 
@@ -88,7 +88,7 @@ Chỉ xuất báo cáo phân tích (không tự sửa cấu hình cho tới khi 
 - **After**: "..."
 
 ## 4. Bản Đồ Mật Độ, Bloat & Trigger
-- Liệt kê file vượt ngưỡng (>200 dòng, trùng `glob`, lặp rule nhiều nơi, skill thiếu trigger rõ).
+- Liệt kê file vượt ngưỡng (`> 24,000 bytes` đối với file rule, `> 200` dòng đối với `SKILL.md`, trùng `glob`, lặp rule nhiều nơi, skill thiếu trigger rõ).
 
 ## 5. Đề Xuất Bản Vá (Proposed Diff) & Smoke Test
 - Đính kèm diff tinh gọn đề xuất cho từng file.

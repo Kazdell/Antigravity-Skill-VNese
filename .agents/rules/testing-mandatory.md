@@ -14,3 +14,6 @@ description: "When running builds, typechecks, unit/integration tests, or writin
    - **FORBIDDEN**: Running the entire project's test suite unless explicitly requested by the user.
 3. **Realistic Mocks & Test-First Diagnosis**:
    - Mock realistic domain contracts (return proper domain errors/exceptions instead of unrealistic `null` where the contract forbids it). If a test fails after refactoring, fix the flawed test mock/input first—never add defensive clutter to production code just to appease an outdated test.
+4. **Cache-Safe Timeouts & Head-Tail Error Output**:
+   - Keep mid-session compile/scoped test checks **`<= 45s`** (defer `> 60s` full suites to phase end) so inter-turn gaps stay under Antigravity's `60s` Prompt Cache TTL threshold.
+   - Cap inline test/build output to **`<= 8.8 KB` UTF-8** using **Head-Tail folding** (initial root-cause failure + final summary/stack tail) or redirect huge logs to `scratch/` to prevent `output.txt` disk spills.
