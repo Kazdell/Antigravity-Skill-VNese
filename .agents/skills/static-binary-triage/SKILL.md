@@ -14,7 +14,26 @@ Quy trình khảo sát tĩnh an toàn, không thực thi tập tin mục tiêu, 
 > **Instruction truy cập tài liệu chuyên sâu**:
 > Toàn bộ **154 cẩm nang kỹ thuật** (`guides/*.md` + `README_vi.md`), **8 cẩm nang điều phối** (`references/*.md`) và bộ bridge scripts (`resources/bridge/`) nằm trong thư mục của skill `reverse-engineer-anything`. Dùng `read_file` mở trực tiếp file tương ứng khi cần tra cứu chi tiết.
 
-## 1. Bảng Điều Hướng Công Cụ Theo Định Dạng Mục Tiêu
+## 0. Tầng 0 — `leanrea` CLI Fast-Path (Chạy Trước Khi Mở REA / Ghidra MCP)
+
+> **Nguyên tắc *"Turns cost more than bytes"*:** Không nạp hay gọi REA MCP / Ghidra MCP khi 1 lệnh CLI local giải quyết được trong `< 5` giây. Chỉ leo thang lên Mục 1–2 (REA MCP / Ghidra) khi cần giả mã C/C++ bị strip, UnityFS/UEFI chuyên sâu, hoặc bridge động.
+
+- **Kỷ luật thực thi nhanh**:
+  1. **Work on a copy**: Giải nén/sao chép mục tiêu vào `$env:TEMP\re\<name>` (hoặc `scratch/re/<name>`), tái sử dụng bản đã giải nén.
+  2. **Cheapest inventory first**: Nhận diện magic bytes/loại tệp $\rightarrow$ `strings`, imports/exports, hoặc unpacker trước; **chỉ decompile khi thực sự cần**.
+  3. **Tìm bằng `rg -uu` & cắt lát file lớn**: Bundler hay giấu code trong `.webpack/`, `.vite/` nên luôn dùng `rg -uu`. Tuyệt đối không đọc cả file minified/disassembly — cắt lát (`rg -uu -o ".{0,200}NEEDLE.{0,200}" F | Select-Object -First 20`) hoặc dump disassembly 1 lần ra file rồi grep.
+  4. **Gom probe 1 lượt (`<= 8.8 KB`)**: Ghép các lệnh dò độc lập vào 1 lần gọi `pwsh` với marker `--- NAME`; nhắm 2–4 tool calls là đủ trả lời, mọi phát hiện ghi rõ `Observed` (`file:line`/RVA) / `Inferred` / `Unknown`.
+
+| Mục tiêu / Magic | CLI Fast-Path (Tầng 0 — Chạy Ngay) | Khi nào leo thang REA / Ghidra MCP |
+| :--- | :--- | :--- |
+| **Windows PE (`.exe`/`.dll`/`.node`)** | `diec T`; `dumpbin /exports /imports T` hoặc `rabin2 -I/-E/-i T`; `llvm-objdump -d -M intel -C T > "$D\dis.txt"` | Cần giả mã C++ phức tạp / struct / xrefs $\rightarrow$ Ghidra MCP hoặc REA `open_binary` |
+| **Unity Mono / `.NET`** | `ilspycmd -p -o "$D\src" T.dll` rồi `rg -uu` (`DllImport` cho native call) | Bundle single-file/NativeAOT bị strip $\rightarrow$ REA `inspect_managed_artifact` / Ghidra |
+| **Electron (`app.asar`)** | `npx -y @electron/asar extract app.asar "$env:TEMP\re\asar"` $\rightarrow$ `rg -uu -o --glob "!node_modules/**" ".{0,120}(ipcMain\|ipcRenderer\|contextBridge\|preload:).{0,140}"`; `npx -y @electron/fuses read` | Cần đồ thị IPC quy mô lớn / semantic taint $\rightarrow$ REA `analyze_javascript_application` |
+| **Web / Minified JS & Hermes** | Tìm `sourceMappingURL`; hoặc `npx -y prettier --parser babel F > F.pretty.js` rồi cắt lát. Hermes (`c6 1f bc 03`): `hermes-dec` / `hbc-decompiler` | Cần khôi phục toàn bộ bundle hoặc hook runtime |
+| **Android APK / Flutter** | `jadx -d "$D\src" --show-bad-code app.apk` + `rg -uu`; res: `apktool d --no-src`. `libflutter.so` $\rightarrow$ `blutter` (snapshot hash tại `libapp.so` magic `f5 f5 dc dc` +20 = 32 hex) | R8 obfuscation sâu hoặc native JNI `.so` cần trace |
+| **Go / Rust / WASM / SQLite** | Go: `go version -m T`, `go tool nm T`. Rust: `cargo audit bin T`, `/rustc/[0-9a-f]{40}`. WASM: `wasm-objdump -x`, `wasm-decompile`. SQLite: copy DB + `-wal`, `sqlite3 "file:C?mode=ro" ".schema"` | Cần audit binary hardening/YARA/cấu trúc đặc thù |
+
+## 1. Bảng Điều Hướng Công Cụ Theo Định Dạng Mục Tiêu (REA v7.0.0 Escalation)
 
 | Loại Tập Tin / Gói | Công cụ MCP / CLI đầu tiên (Target-Free / Session) | Tài liệu trong `reverse-engineer-anything/guides/` |
 | :--- | :--- | :--- |

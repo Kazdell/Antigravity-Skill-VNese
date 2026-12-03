@@ -12,6 +12,13 @@ Use REA when a claim depends on a shipped binary or package, decompilation, requ
 > **Instruction for Reference & Guide Resolution**:
 > All supporting reference manuals (`references/*.md` — 8 files), deep format/provider guides (`guides/*.md` — 154 technical docs + `README_vi.md`), and bridge/hook resources (`resources/`) are bundled directly inside this skill's directory. Resolve paths relative to this skill's directory and read them using `read_file`. Never hardcode external URLs or fixed drive letters.
 
+## 0. Tier-0 CLI Fast-Path (`leanrea` Rule — Check Before Loading REA MCP)
+
+Before starting/connecting the REA MCP server (207 tools) — or whenever REA MCP is absent — run a **1-call local CLI fast-path** on a copy under `$env:TEMP\re\<name>` (`scratch/re/<name>`), keeping inline output `<= 8.8 KB`:
+- **Rules**: Always search extracted trees with `rg -uu` (bundlers hide code in `.webpack/`, `.vite/`), slice minified files (`rg -uu -o ".{0,200}NEEDLE.{0,200}"`), batch probes with `--- NAME` markers, and diff version inventories (`dumpbin /exports`, `ilspycmd`, `go version -m`, `nm`) before diffing code.
+- **Fast CLI moves**: PE (`diec`, `dumpbin /exports /imports`, `rabin2 -I/-E/-i`, `llvm-objdump`), .NET/Mono (`ilspycmd -p -o`), Electron (`npx -y @electron/asar extract` + `rg -uu` + `@electron/fuses`), APK/Flutter (`jadx`, `apktool --no-src`, `blutter` + `f5 f5 dc dc` +20 snapshot hash), Hermes (`c6 1f bc 03` $\rightarrow$ `hermes-dec`), Go (`go version -m`), Rust (`cargo audit bin`), WASM (`wasm-objdump`/`wasm-decompile`), SQLite (copy DB + `-wal`, `sqlite3 ... ".schema"`).
+- **Escalate to REA MCP only when needed**: stripped native C/C++ decompilation (`open_binary`), UnityFS v6–8 / UEFI / NVRAM / firmware containers, R8 Android tracing, or Evidence Format 2 cross-artifact comparisons.
+
 ## Connect only when needed
 
 Installing this skill supplies instructions; it does not register the REA MCP server, install analysis engines, or add tools to an already-running agent.

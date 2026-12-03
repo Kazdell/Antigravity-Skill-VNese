@@ -5,6 +5,8 @@ trigger: always_on
 # static-and-binary-analysis.md — Static Binary, Package & Artifact Rules
 
 ## 1. TARGET ROUTING & EXECUTION-FREE STATIC ANALYSIS
+0. **Tier-0 CLI Fast-Path (`leanrea` — Run Before REA/Ghidra MCP)**:
+   - Work on a copy under `$env:TEMP\re\<name>`. Check magic bytes + cheapest inventory first (`diec`, `dumpbin`/`rabin2`/`llvm-objdump`, `ilspycmd`, `@electron/asar` + `rg -uu`, `jadx`/`apktool`/`blutter`, `go version -m`, `cargo audit bin`, `sqlite3` on copy + `-wal`) in ONE batched `pwsh` call capped at `<= 8.8 KB`. Never dump full minified/disassembly files (`rg -uu -o` slice instead). Escalate to REA MCP or Ghidra MCP only for stripped native pseudocode, UnityFS/UEFI, or dynamic tracing.
 1. **Route by Artifact Format First**:
    - **Target-Free Static Inspectors** (do NOT call `open_binary` first):
      - JavaScript / Electron tree or `.asar`: `analyze_javascript_application` (`semantic_analysis: "structure-only"` when only module graph is needed), `inspect_electron_fuses`, `audit_release_exposure`.

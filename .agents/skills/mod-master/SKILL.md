@@ -65,7 +65,7 @@ description: >-
 1. **Khởi tạo khung chuẩn**: Dựng cấu trúc thư mục theo [`Project_Architecture_Scaffold`](../Project_Architecture_Scaffold/SKILL.md) (tách rõ `Trainer/`, `SaveEditor/`, `Shared/`, `3rd/`).
 2. **Thực thi theo Dispatch Tier**:
    - **Tier 0 (`<= 5` files / Single-track gọn)**: Thực hiện trực tiếp trong 1 luồng theo đúng Track (`A/B/C/D`) và Performance Checklist; **CẤM** gọi Subagent hay Swarm.
-   - **Tier 2 (`> 5` files / RE đa tầng hoặc Core + Hook + UI song song)**: Nạp Global `/orchestrate` (`../orchestrate/SKILL.md`) và khởi chạy **Native Swarm** với Contract-First Brief:
+   - **Tier 2 (`> 5` files / RE đa tầng hoặc Core + Hook + UI song song)**: Nạp Global `/orchestrate` (`../orchestrate/SKILL.md`) + `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` và **TRỰC TIẾP gọi `swarm` tool** (`title`, `add`, `post_message`, `swarm_wait` — **CẤM tự hạ cấp xuống `invoke_subagent`**) với Contract-First Brief:
 
 | Roster Worker | Workspace | Quyền Sở Hữu File & Nhiệm Vụ |
 | :--- | :--- | :--- |

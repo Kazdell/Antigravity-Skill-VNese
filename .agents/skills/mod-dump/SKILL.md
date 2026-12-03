@@ -14,7 +14,8 @@ description: >-
 1. **Engine First & Reuse Valid Dump**: Xác nhận đúng Engine trước khi chọn dumper; nếu đã có `dump.cs` / `SDK.hpp` khớp phiên bản game hiện tại, dùng lại ngay không dump thừa.
 2. **Passive Read Only**: Không ghi đè hay vá bộ nhớ game trong bước dump và thăm dò.
 3. **Zero Guessing**: Cấm tính nhẩm padding struct bằng mắt hoặc tin mù offset trên web/forum (mọi nguồn cộng đồng mặc định là `Inferred`). Đọc **Engine ABI Cheat Sheet** trong [`Reverse_Engineering_Offsets/SKILL.md`](../Reverse_Engineering_Offsets/SKILL.md).
-4. **3-Layer Hard Gate (Bắt buộc trước `/mod-create` cho Track A/B/D)**: Mọi offset phải đi qua đủ 3 lớp: **Evidence/Resolve-Once** → **`static_assert(offsetof)`** → **Phase-0 Live Memory Probe (Gate B)**.
+4. **CLI Fast-Path, `rg -uu` & Inventory Diffing (`leanrea`)**: Luôn thao tác trên bản copy (`$env:TEMP\re\...` hoặc `dump\v{version}\`); quét thư mục đã giải nén bằng `rg -uu` và cắt lát quanh từ khóa (`rg -o ".{0,200}NEEDLE.{0,200}"`) thay vì đọc nguyên file `dump.cs`/`SDK.hpp` khổng lồ. Khi game ra bản mới, diff inventory (`dump.cs` signatures, `dumpbin /exports`, `ilspycmd` types) trước khi mở Ghidra dịch ngược lại.
+5. **3-Layer Hard Gate (Bắt buộc trước `/mod-create` cho Track A/B/D)**: Mọi offset phải đi qua đủ 3 lớp: **Evidence/Resolve-Once** → **`static_assert(offsetof)`** → **Phase-0 Live Memory Probe (Gate B)**.
 
 ---
 
