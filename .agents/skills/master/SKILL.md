@@ -30,7 +30,7 @@ description: >-
 1. Đọc và áp dụng [../plan/SKILL.md](../plan/SKILL.md) để ghi kế hoạch vào Artifact `implementation_plan.md`:
    - **Blast Radius & File Ownership**: Liệt kê chính xác các phân hệ/repo và tách quyền sở hữu file độc lập (cấm để 2 worker sửa chung 1 file).
    - **Boundary Contract**: Chốt cứng API endpoint, DTO, DB schema, bảng file dùng chung và `OOS` trước khi viết code.
-   - **3-Tier Dispatch Choice**: Chọn rõ **Tầng 0** (`<= 5` files — Direct Scalpel), **Tầng 1** (Read-Only Parallel Scouts), hoặc **Tầng 2** (`> 5` files / Đa phân hệ — Built-in Native `swarm`).
+   - **3-Tier Dispatch Choice**: Chọn rõ **Tầng 0** (`<= 5` files — Direct Scalpel), **Tầng 1** (Read-Only Parallel Scouts — chỉ dùng cho tác vụ *Input lớn – Answer nhỏ*), hoặc **Tầng 2** (`> 5` files / Đa phân hệ — **bắt buộc dùng `swarm` tool**, không dùng `invoke_subagent` thay thế).
 2. Trình bày kế hoạch gọn gàng chờ User duyệt trước khi sửa lớn (trừ khi User chỉ định chạy thẳng `[auto]`).
 
 ---
@@ -39,7 +39,7 @@ description: >-
 
 1. Thực thi theo [../orchestrate/SKILL.md](../orchestrate/SKILL.md) kết hợp [../create/SKILL.md](../create/SKILL.md) và các **Domain Skills** của Workspace:
    - **Tầng 0 (`<= 5` files)**: Jarvis trực tiếp chỉnh sửa gọn sắc trong 1 luồng (`0` subagent).
-   - **Tầng 2 (`> 5` files / Multi-Repo / BE+FE)**: Đọc `native_swarm/SKILL.md` và khởi chạy **Native Swarm** (`workspace: "share"` cho các Author sửa song song cùng repo, `workspace: "inherit"` cho Reader/Verifier, giao tiếp qua mã `#seq` + `#channels`, Single-Verifier Build Ownership và worker `monitor` canh kẹt tự động). Trong `brief` của mỗi Author, nhúng sẵn context đã định vị ở Pha 1, Contract ở Pha 2 và tên Domain Skill tương ứng.
+   - **Tầng 2 (`> 5` files / Multi-Repo / BE+FE)**: **Skill này + `orchestrate/SKILL.md` TRỰC TIẾP CHỈ THỊ gọi `swarm` tool** — **CẤM tự hạ cấp xuống `invoke_subagent`**. Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` và khởi chạy **Native Swarm** (`swarm{action:"title"}`, `swarm{action:"add"}` với `workspace: "share"` cho Author sửa song song cùng repo, `workspace: "inherit"` cho Reader/Verifier, Single-Verifier Build Ownership, worker `monitor` canh kẹt tự động, in dòng `open_board` nguyên văn và kết thúc lượt để nhận `#seq` qua `swarm_wait`). Trong `brief` của mỗi Author, nhúng sẵn context đã định vị ở Pha 1, Contract ở Pha 2 và tên Domain Skill tương ứng.
 2. **Kích Hoạt `<GOAL>` (Autonomous Goal Persistence)**:
    - Theo dõi sát danh sách nghĩa vụ (`Obligation Checklist`) đã cam kết ở Pha 2; không dừng nửa chừng khi chưa đạt 100%. Nếu Verifier hoặc trình biên dịch báo lỗi/lệch Contract, tự động điều phối sửa dứt điểm đến khi đạt `100% PASS`.
 

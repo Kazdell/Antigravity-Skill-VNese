@@ -17,8 +17,8 @@ For non-trivial coding, architecture, or QA/review tasks, execute BEFORE mutatin
 
 2. **TEAMWORK TIER & ROLE SELECTION:**
    - `<= 5` files (single domain): Execute directly (Tier 0).
-   - `2–3` independent read-only lookups: Use `invoke_subagent` scouts (Tier 1).
-   - `> 5` files, multi-domain, or Author <-> Verifier workflow: Load built-in `swarm` (`native_swarm`) or `/orchestrate` skill and assign job-named workers (`backend`, `frontend`, `qa-analyst`, `verifier`, `monitor`).
+   - `2–3` independent read-only lookups (large input -> small answer only): Use `invoke_subagent` scouts (Tier 1).
+   - `> 5` files, multi-domain, or Author <-> Verifier workflow: Read `.agents/skills/orchestrate/SKILL.md` and `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md`, then **explicitly invoke the `swarm` tool** (do NOT fall back to `invoke_subagent`) with job-named workers (`backend`, `frontend`, `qa-analyst`, `verifier`, `monitor`).
 
 3. **DNA & SKILL LOADING (ON-DEMAND ONLY):**
    - Query `.agents/.shared/SHARED_INDEX.md` (if present) and `.agents/skills/SKILL_INDEX.md` to locate only the exact standard/skill needed.

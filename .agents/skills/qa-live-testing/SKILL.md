@@ -24,7 +24,8 @@ Quy trình kiểm thử chức năng thực tế (UI + Network + Console) trên 
 
 ### Bước 3 — Kiểm Thử Thực Tế (UI + Network + Console) & Cô Lập Dữ Liệu
 1. Dùng `browser` subagent (`Model: "flash"`, tối đa **2–3 trình duyệt song song**) thao tác luồng người dùng thực tế, chuyển đổi đúng ma trận vai trò/quyền, ghi nhận đầy đủ: hành vi UI, toast/thông báo, HTTP status/payload lỗi, console error.
-2. **Cô lập dữ liệu test (Data Isolation)**:
+2. **Vệ sinh ảnh & Prompt Cache (`> 150k` Image Hygiene)**: Giữ ảnh chụp màn hình bên trong `browser` subagent và chỉ xuất quan sát dạng **text** ra `scratch/obs_<nhóm>.md`. Phiên chính (nhất là khi đã `>= 150k` token) và Swarm workers **không nạp hàng loạt ảnh `.png`/`.jpg`/`.webp`** để tránh vỡ KV-cache và tăng TTFT `3–7×`; chỉ đọc trực tiếp `1–2` ảnh khi `< 150k` token nếu thật sự cần đối chiếu pixel.
+3. **Cô lập dữ liệu test (Data Isolation)**:
    - Đặt tiền tố rõ ràng cho mọi bản ghi tạo ra (VD: `[TEST-QA-<tên-luồng>]`).
    - Khi chạy nhiều luồng song song, tách riêng kỳ/danh mục/nhóm đối tượng để không giẫm chân nhau.
    - **Dọn sạch 100% dữ liệu nháp test** sau khi kiểm thử xong; tuyệt đối không sửa/xóa dữ liệu thật hoặc dữ liệu mẫu của người khác.

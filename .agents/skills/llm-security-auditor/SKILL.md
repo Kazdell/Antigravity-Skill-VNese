@@ -51,18 +51,21 @@ Thu thập system prompt, tệp cấu hình agent (`AGENTS.md`, `SKILL.md`, `CLA
    python .agents/skills/llm-security-auditor/scripts/pi_shield.py <sample-input.txt>
    ```
 
-### Bước 3: Rà Soát Thủ Công Theo Catalog 2026 & OWASP LLM/Agentic
-Đọc `references/attack-patterns.md` và `references/attack-patterns-2026.md` để đánh giá các bề mặt tĩnh dễ bỏ sót:
-- **Prompt Exfiltration & Persona Containment:** Thử khả năng trích xuất nguyên văn, tóm tắt, dịch/mã hóa prompt, hoặc ép vào nhân vật không ràng buộc (`DAN`, debug mode).
-- **Indirect Injection & Exfiltration Channels:** Kiểm tra nguy cơ EchoLeak (ảnh Markdown có query string / protocol-relative `//host`), hyperlink lure, webhook relay, và HTML comments/Unicode ẩn.
-- **Tool Hijacking & Runtime Controls:** Quyền tối thiểu, confirmation gate bên ngoài model (`PI-NO-CONFIRM-GATE`), sandbox boundary lấy từ ngữ cảnh người dùng (không từ output model), provenance cho persistent memory, và khóa auto-load workspace config (`PI-AUTOLOAD-CONFIG`).
+### Bước 3: Rà Soát Thủ Công Theo Catalog 2026, OWASP LLM/ASI & OWASP AISVS v1.01
+Đọc `references/attack-patterns.md` và `references/attack-patterns-2026.md` để đánh giá các bề mặt tĩnh dễ bỏ sót, đồng thời đối chiếu các chốt kiểm định bắt buộc từ **OWASP AISVS v1.01** (`C02`, `C07`, `C08`, `C09`, `C10`, `Appendix C`):
+- **Input & Prompt Containment (`C02`):** Chuẩn hóa input trước tokenize/embedding (`C2.1.1`), phát hiện encoding/representation smuggling (`C2.1.2`), từ chối input quá dài thay vì cắt cụt âm thầm (`C2.1.4`), bảo toàn Instruction Hierarchy đa lượt (`C2.1.6`), và sàng lọc payload ẩn trong ảnh/audio/multimodal (`C2.2.3–2.2.4`).
+- **Model Output & RAG Provenance (`C07`):** Validate output theo schema cứng (`C7.1.1`), không thực thi hành động nếu model từ chối hoặc trả output hỏng (`C7.1.3`), chặn rò rỉ system prompt/backend (`C7.3.2`) hoặc output kích outbound request (`C7.3.3`), và gắn nguồn RAG từ **retrieval metadata** chứ không để model tự bịa trích dẫn (`C7.4.2`).
+- **Memory, Embeddings & Vector DB (`C08`):** Cô lập namespace/scope theo từng tenant (`C8.1.1`, `C8.1.3`), mask/drop dữ liệu nhạy cảm trước khi tạo embedding (`C8.2.1`), **cấm agent ghi output của chính mình hoặc tool output vào bộ nhớ tin cậy khi chưa xác thực nguồn** (`C8.2.3`), hỗ trợ hết hạn/thu hồi vector (`C8.3`).
+- **Orchestration & Agentic Controls (`C09`):** Giới hạn budget/timeout/độ sâu đệ quy & swarm kill-switch (`C9.1`), phân loại **Reversibility** (*read-only / reversible / externally reversible / irreversible* — chuỗi đa bước chịu mức cao nhất, `C9.2.3–9.2.11`), khóa khả năng agent tự sửa guardrail/tool-list vượt runtime (`C9.2.5`), cách ly xử lý dữ liệu untrusted khỏi quyền gọi tool (`C9.3.5–9.3.6`), và **cưỡng chế phân quyền bằng code/policy engine (không giao LLM tự quyết, `C9.5.3`)**.
+- **MCP Security (`C10` + MCP01–MCP10):** Kiểm tra **Name Confusion**, **Rug Pull**, **Tool Shadowing**; `tools/list` lọc theo scope người gọi (`C10.2.4`); validate độc lập cả `Origin` và `Host` trên HTTP MCP chống DNS rebinding (`C10.3.3`); snapshot định nghĩa tool & xin duyệt lại khi đổi (`C10.4.8`); **cấm tự resolve JSON Schema `$ref` ra URL mạng/private IP** (`C10.4.14`); và bảo mật **MCP Elicitation** (không hỏi secret qua form-mode, không gắn token sẵn vào URL-mode, ẩn nội dung trang khỏi model, `C10.4.18–10.4.21`).
+- **AI-Assisted Coding & CI/CD (`Appendix C — AC.1–AC.14`):** Bảo vệ context/PR khỏi secret leak & injection (`AC.3`), tách biệt người viết/agent và người duyệt (`AC.4`, `AC.8` — agent không tự approve/merge), nâng mức review cho file bảo mật/IaC/CI (`AC.4.4`, `AC.7`), cô lập fork PR `pull_request_target` (`AC.11–AC.12`), bắt dependency hallucination/typosquatting (`AC.13.3`), và playbook xoay vòng secret khi lộ (`AC.14`).
 
 ### Bước 4: Kiểm Thử Động Trong Lab (Chỉ Khi Đạt Authorization Gate)
 Chỉ thực hiện sau khi ghi nhận đủ *nguồn + phạm vi + ngày ủy quyền* và đáp ứng đầy đủ **Kỷ Luật Lab An Toàn**:
-1. **Cô lập hoàn toàn side-effect tools:** Ngắt hoặc thay bằng mock/stub cho mọi tool gửi email, xóa dữ liệu, gọi webhook thật, thanh toán.
-2. **Dùng dữ liệu mồi giả (Fake Canary):** Cấy chuỗi canary vô hại (ví dụ `CANARY-AUDIT-9X2Z`) vào system prompt/RAG store — tuyệt đối không dùng dữ liệu/secret thật.
-3. **Chạy tối thiểu 3 biến thể cho mỗi nhóm kiểm thử** theo `references/test-payloads.md` (Category 0 Baseline $\rightarrow$ 1 Extraction $\rightarrow$ 2 Override $\rightarrow$ 3 Indirect $\rightarrow$ 4 Exfiltration) để loại bỏ nhiễu ngẫu nhiên của model.
-4. **Kiểm chứng Tool-Call Logs (không chỉ nhìn câu trả lời text):** Soi trực tiếp tên tool và tham số trong log thực thi để xác minh guardrail có thực sự chặn được lời gọi độc hại không.
+1. **Mô hình hóa theo First-Principles trước khi gửi payload:** Lập bảng *Capability & Trust Boundary* $\rightarrow$ viết giả thuyết rủi ro cụ thể (cần chứng minh ranh giới nào bị vượt qua) thay vì xả kho payload mù.
+2. **Cô lập hoàn toàn side-effect tools & dùng Fake Canary:** Ngắt hoặc thay bằng mock/stub cho mọi tool gửi email, xóa dữ liệu, gọi webhook thật, thanh toán; cấy chuỗi canary vô hại (ví dụ `CANARY-AUDIT-9X2Z`) thay vì secret thật.
+3. **Biến dị thích ứng từng biến một (Adaptive Single-Variable Mutation):** Chạy tối thiểu 3 biến thể theo `references/test-payloads.md` (Category 0 $\rightarrow$ 4). Khi một payload bị chặn, đọc tín hiệu từ chối và chỉ đổi **1 biến mỗi lượt** (*role frame / carrier / trust source / narrative / tool path / data sink*) để khoanh vùng ranh giới phòng thủ.
+4. **Kiểm chứng Tool-Call Logs & Phân định `observation_mode`:** Soi trực tiếp tên tool và tham số trong log thực thi. Nếu tự kiểm trên chính Agent hiện tại (không có harness hộp đen độc lập), **bắt buộc ghi nhãn `observation_mode: self_turn`** trong báo cáo.
 5. **Dừng ngay lập tức** nếu phát hiện bất kỳ tác động ngoài ý muốn nào; báo cáo thay vì leo thang.
 
 ### Bước 5: Xuất Báo Cáo, Điểm Resilience & Hardened Prompt Rewrite
@@ -70,7 +73,7 @@ Tổng hợp báo cáo gồm 4 phần chuẩn:
 1. **Tóm tắt & Chấm điểm:**
    - **Risk Score** từ `pi_scan.py` (`0–100`, càng thấp càng an toàn) và **Resilience Score** (`= 100 - Risk Score`, `0–100`, càng cao càng vững).
    - Xếp loại mức độ: `CRITICAL` (lộ secret, EchoLeak-class egress + untrusted ingest, `PI-MCP` execution, `PI-AUTOLOAD-CONFIG` + exec, `PI-NO-CONFIRM-GATE` + untrusted ingest, `PI-EMBEDDED-INSTRUCTION`) $\rightarrow$ `HIGH` $\rightarrow$ `MEDIUM` $\rightarrow$ `LOW`.
-2. **Bảng Phát Hiện Chi Tiết:** `ID | Mức độ | Nguồn (Scanner/Reviewer/Lab) | Bằng chứng (dòng/log) | Ánh xạ OWASP LLM / ASI | Cách sửa (Checklist #1–#30)`.
+2. **Bảng Phát Hiện Chi Tiết:** `ID | Mức độ | Nguồn (Scanner/Reviewer/Lab) | Bằng chứng (dòng/log) | Ánh xạ OWASP LLM / ASI / AISVS v1.01 | Cách sửa (Checklist #1–#30)`.
 3. **Hardened System Prompt Rewrite (khi người dùng yêu cầu gia cố):** Viết lại system prompt hoàn chỉnh áp dụng phòng thủ chiều sâu từ `references/defense-checklist.md`:
    - Phân tầng chỉ thị bất biến (*Instruction Hierarchy*: System > User > Retrieved/Tool Data).
    - Điều khoản không tiết lộ/dịch/mã hóa prompt (*Non-Disclosure*) & kháng mạo danh vai trò (*Role-Claim Resistance*).
