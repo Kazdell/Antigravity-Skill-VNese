@@ -32,9 +32,9 @@ Cổng kiểm định hợp nhất 4 chế độ với **Mode Lock** bắt buộ
    - Chạy `git status --short` và `git diff --stat` tại đúng sub-repo mục tiêu; đọc trực tiếp các file thay đổi bằng `read_file`.
    - Xác minh diff **không chạm trái phép** vùng đóng băng (`shared/ui/`, `shared/utils/`, `core/`, `src/scss/` gốc) và **không sửa** file migration/changelog DB đã chạy.
    - *(Nếu là tác vụ RE/Runtime)*: Đảm bảo mọi phiên phân tích nhị phân/runtime tạm thời (Frida/GDB/Browser/AgentEnv) đã được đóng sạch.
-   - Với thay đổi lớn (`> 5` files nhiều mảng), có thể dùng Native Swarm gồm 2–3 `verifier` chuyên trách (Security, Logic/Contract, Clean Code) trên `workspace: "inherit"`.
+   - Với thay đổi lớn (`> 5` files nhiều mảng), chỉ thị gọi `swarm` tool (theo [../orchestrate/SKILL.md](../orchestrate/SKILL.md)) gồm 2–3 `verifier` chuyên trách (Security, Logic/Contract, Clean Code) trên `workspace: "inherit"`.
 2. **Đối chiếu Chất lượng, Bảo mật & Kiến trúc**:
-   - **Clean Code**: không check `null`/rỗng thừa sau tầng Boundary Validation, không abstraction thừa dùng 1 lần, không để sót `console.log`/dead code/import thừa.
+   - **Clean Code**: không check `null`/rỗng thừa sau ranh giới ngoài (chỉ validate ở boundary API/config/file/wire), không abstraction rườm rà khi bản đơn giản đạt cùng kết quả (*Anti-Elaboration*), không `catch` rỗng thiếu comment giải thích nuốt lỗi gì, không để sót `console.log`/dead code/import thừa.
    - **Security**: không secret/token/URL nội bộ cứng, SQL/JPQL tham số hóa, chống XSS, tiền tệ dùng `BigDecimal`/`Decimal`.
    - **Contract & Architecture**: đúng ranh giới tầng/module, không phá luồng `MockApi`/`HttpApi`, không double-toast, đủ key i18n.
    - **Evidence Provenance (tác vụ RE)**: phân tách rõ `Observed` vs `Inferred` vs `Unknown`, có trích dẫn tọa độ hàm/offset hoặc `evidence_id`, và không để sót biến rác giả mã (`v1`, `sub_...`).
@@ -71,9 +71,10 @@ Cổng kiểm định hợp nhất 4 chế độ với **Mode Lock** bắt buộ
 ## 4. Chế Độ Security (`/audit security`)
 
 1. Nạp [references/owasp-2025-cwe-checklist.md](./references/owasp-2025-cwe-checklist.md) và rà soát toàn bộ vùng code/diff theo OWASP Top 10:2025 + API Top 10 (Auth/RBAC, IDOR/BOLA, Mass Assignment, SQLi/XSS/Command Injection/Path Traversal, SSRF, JWT/Crypto/Weak RNG, Misconfiguration/CORS/Error Leak, Dependency CVE).
-2. Nếu phạm vi chạm tới **Prompt / RAG / Tool-calling / MCP server**, chuyển tiếp hoặc chạy kèm [../llm-security-auditor/SKILL.md](../llm-security-auditor/SKILL.md).
-3. Nếu phạm vi là **thẩm định skill, plugin hoặc cấu hình MCP từ bên thứ 3 trước khi cài**, dùng [../skill-supply-chain-scanner/SKILL.md](../skill-supply-chain-scanner/SKILL.md).
-4. Xuất bảng phát hiện gồm: `OWASP ID | CWE | Severity (Critical/High/Medium/Low) | file:dòng | Khắc phục cụ thể`.
+2. Nếu phạm vi chạm tới **Prompt / RAG / Tool-calling / MCP server**, chuyển tiếp hoặc chạy kèm [../llm-security-auditor/SKILL.md](../llm-security-auditor/SKILL.md) (áp dụng **OWASP AISVS v1.01** `C02`, `C07–C10`).
+3. Với **AI-Assisted Code / PR / CI Pipeline** (đối chiếu **AISVS Appendix C `AC.1–AC.14`**): kiểm tra tách biệt người/agent viết và người duyệt (`AC.4.1`, `AC.8.1` — agent không tự approve/merge), nâng mức review (2 người / security sign-off) khi AI sửa auth/crypto/IAM/CI workflow (`AC.4.4`, `AC.7.4`), cô lập fork PR `pull_request_target` + `persist-credentials: false` (`AC.12`), và bắt dependency hallucination/typosquatting từ LLM (`AC.13.3`).
+4. Nếu phạm vi là **thẩm định skill, plugin hoặc cấu hình MCP từ bên thứ 3 trước khi cài**, dùng [../skill-supply-chain-scanner/SKILL.md](../skill-supply-chain-scanner/SKILL.md).
+5. Xuất bảng phát hiện gồm: `OWASP / AISVS ID | CWE | Severity (Critical/High/Medium/Low) | file:dòng | Khắc phục cụ thể`.
 
 ---
 

@@ -17,8 +17,8 @@ Before mutating code or analyzing binaries, execute in order:
 
 2. **TEAMWORK TIER & ROLE SELECTION:**
    - `<= 5` files (single domain): Execute directly (Tier 0 — Direct Scalpel).
-   - `2–3` independent read-only lookups: Use `invoke_subagent` scouts (Tier 1).
-   - `> 5` files, multi-domain, multi-layer RE/modding, or Author <-> Verifier workflow: Load built-in `swarm` (`native_swarm`) or `/orchestrate` (`.agents/skills/orchestrate/SKILL.md`), assigning job-named workers (`re-static`, `re-dynamic`, `mod-author`, `overlay`, `backend`, `frontend`, `verifier`, `monitor`).
+   - `2–3` independent read-only lookups (large input -> small answer only): Use `invoke_subagent` scouts (Tier 1).
+   - `> 5` files, multi-domain, multi-layer RE/modding, or Author <-> Verifier workflow: Read `.agents/skills/orchestrate/SKILL.md` and `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md`, then **explicitly invoke the `swarm` tool** (do NOT fall back to `invoke_subagent`) with job-named workers (`re-static`, `re-dynamic`, `mod-author`, `overlay`, `backend`, `frontend`, `verifier`, `monitor`).
 
 3. **DNA & SKILL LOADING (ON-DEMAND ONLY):**
    - Query `.agents/.shared/SHARED_INDEX.md` and `.agents/skills/SKILL_INDEX.md` to locate only the exact standard/skill needed.

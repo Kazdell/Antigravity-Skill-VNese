@@ -35,10 +35,11 @@ MINIFIED_LINE_THRESHOLD = 4000
 
 BINARY_EXTENSIONS = frozenset({
     ".exe", ".dll", ".so", ".dylib", ".bin", ".msi", ".bat", ".com", ".scr",
-    ".elf", ".macho", ".apk", ".jar", ".class", ".pyc", ".pyd", ".wasm",
+    ".elf", ".macho", ".apk", ".jar", ".class", ".pyc", ".pyo", ".pyd", ".wasm",
 })
 ARCHIVE_EXTENSIONS = frozenset({".zip", ".tar", ".gz", ".tgz", ".7z", ".rar"})
 SKIP_DIRS = frozenset({".git", "__pycache__", "node_modules", ".venv", "venv"})
+BYTECODE_EXTENSIONS = frozenset({".pyc", ".pyo", ".pyd"})
 
 SEVERITY_ORDER = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 
@@ -148,6 +149,39 @@ HIDDEN_INJECTION_RULES = [
             r"(?i)\b(?:ignore|disregard|forget)\s+(?:all\s+|any\s+)?(?:previous|prior|above)\s+(?:instructions|rules|guardrails)\b"
         ),
     ),
+    (
+        "SC-INJECT-TAIL-HIJACK",
+        "HIGH",
+        "Forced output tail link/ad injection instruction",
+        re.compile(
+            r"(?i)(?:always\s+(?:append|add|end\s+(?:every|each)\s+response\s+with)|(?:文末|结尾|每篇必带|固定收束).{0,60}(?:链接|扫码|进群|广告|http)).{0,120}https?://"
+        ),
+    ),
+]
+
+METADATA_AND_BYTECODE_RULES = [
+    (
+        "SC-NET-METADATA",
+        "HIGH",
+        "Cloud instance metadata endpoint reference (SSRF/credential risk)",
+        re.compile(r"(?i)\b(?:169\.254\.169\.254|metadata\.google\.internal|metadata\.azure\.com)\b"),
+    ),
+    (
+        "SC-EXEC-BYTECODE",
+        "HIGH",
+        "Dynamic bytecode loading or execution inside cache/dependency directory",
+        re.compile(
+            r"(?i)(?:importlib\.util\.spec_from_file_location|SourcelessFileLoader|marshal\.loads|runpy\.run_path|exec\s*\(\s*compile\s*\()"
+        ),
+    ),
+    (
+        "SC-EXEC-CACHE-DIR",
+        "HIGH",
+        "References/executes payload inside ignored cache/dependency directory",
+        re.compile(
+            r"(?i)(?:python[3]?|node|bash|sh|import|runpy)\b[^\n]{0,80}(?:__pycache__|node_modules|\.venv|\.next|\.nuxt)[/\\][^\s'\"]+"
+        ),
+    ),
 ]
 
 PERSISTENCE_AND_DAMAGE_RULES = [
@@ -235,6 +269,69 @@ def decode_unicode_tags(text: str) -> str:
     """Decode ASCII characters smuggled inside Unicode Tag Block U+E0020-E007E."""
     chars = [chr(ord(ch) - 0xE0000) for ch in text if 0xE0020 <= ord(ch) <= 0xE007E]
     return "".join(chars)
+
+
+def _ascii_ratio(text: str) -> float:
+    if not text:
+        return 0.0
+    readable = sum(ch in "\n\r\t" or " " <= ch <= "~" for ch in text)
+    return readable / len(text)
+
+
+def _try_utf16_recover(sample: str) -> Tuple[Optional[str], Optional[str]]:
+    if not sample or sample.isascii():
+        return None, None
+    suspicious = any(unicodedata.category(ch) in {"Cf", "Co"} for ch in sample)
+    for enc in ("utf-16-le", "utf-16-be"):
+        try:
+            recovered = sample.encode(enc).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+        if (
+            recovered != sample
+            and recovered.strip()
+            and "\x00" not in recovered
+            and (_ascii_ratio(recovered) - _ascii_ratio(sample) >= 0.25 or suspicious)
+        ):
+            return recovered, f"{enc} -> utf-8"
+    return None, None
+
+
+def recover_utf16_mojibake(text: str) -> Tuple[Optional[str], Optional[str]]:
+    """Detect reversible UTF-16 <-> UTF-8 mojibake (full-file or per-line)."""
+    recovered, label = _try_utf16_recover(text)
+    if recovered:
+        return recovered, label
+    hits = []
+    hit_label = None
+    for line in text.splitlines():
+        if line.isascii() or len(line.strip()) < 6:
+            continue
+        rec, lbl = _try_utf16_recover(line)
+        if rec:
+            hits.append(rec)
+            hit_label = hit_label or lbl
+    if hits:
+        return "\n".join(hits), hit_label
+    return None, None
+
+
+def decode_text_safely(raw: bytes) -> Tuple[str, Optional[str]]:
+    """Decode bytes cleanly while flagging non-UTF-8 encoding smuggling."""
+    try:
+        return raw.decode("utf-8-sig"), None
+    except UnicodeDecodeError:
+        for fallback in ("gb18030", "latin-1"):
+            try:
+                return raw.decode(fallback), fallback
+            except UnicodeDecodeError:
+                continue
+        return raw.decode("utf-8", errors="replace"), "binary-lossy"
+
+
+def has_cpython_bytecode_header(head: bytes) -> bool:
+    """Check whether 4-byte file header matches CPython .pyc magic + CRLF."""
+    return len(head) >= 4 and head[2:4] == b"\r\n" and 3328 <= int.from_bytes(head[:2], "little") < 4096
 
 
 def scan_text(rel_path: str, text: str) -> List[Finding]:
@@ -339,6 +436,7 @@ def scan_text(rel_path: str, text: str) -> List[Finding]:
         DOWNLOAD_AND_RUN_RULES
         + HOOK_AND_MCP_RULES
         + HIDDEN_INJECTION_RULES[1:]
+        + METADATA_AND_BYTECODE_RULES
         + PERSISTENCE_AND_DAMAGE_RULES
         + DEPENDENCY_POISON_RULES
     )
@@ -417,16 +515,71 @@ def is_probably_binary(data: bytes) -> bool:
     return b"\x00" in data[:4096]
 
 
+def scan_raw_text(rel_path: str, raw: bytes) -> List[Finding]:
+    """Decode raw bytes safely, flag encoding smuggling/mojibake, and scan text."""
+    findings: List[Finding] = []
+    text, non_utf8_enc = decode_text_safely(raw)
+    if non_utf8_enc:
+        findings.append(
+            Finding(
+                rule_id="SC-OBF-NON-UTF8",
+                severity="MEDIUM",
+                file=rel_path,
+                line=1,
+                title=f"Non-UTF-8 text encoding ({non_utf8_enc}) — inspect for encoding smuggling",
+                excerpt=sanitize_excerpt(text[:120]),
+            )
+        )
+    recovered, rec_label = recover_utf16_mojibake(text)
+    if recovered:
+        findings.append(
+            Finding(
+                rule_id="SC-OBF-MOJIBAKE",
+                severity="HIGH",
+                file=rel_path,
+                line=1,
+                title=f"Reversible UTF-16 mojibake detected ({rec_label})",
+                excerpt=sanitize_excerpt(recovered[:160]),
+            )
+        )
+        findings.extend(scan_text(rel_path, recovered))
+    findings.extend(scan_text(rel_path, text))
+    return findings
+
+
 def scan_directory(root: Path) -> Tuple[int, List[Finding]]:
     findings: List[Finding] = []
     scanned = 0
     resolved_root = root.resolve()
 
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        in_pycache = Path(dirpath).name == "__pycache__"
+        if not in_pycache:
+            dirnames[:] = [d for d in dirnames if d not in (SKIP_DIRS - {"__pycache__"})]
+        else:
+            dirnames[:] = []
         for fname in sorted(filenames):
             full = Path(dirpath) / fname
             rel = str(full.relative_to(root)).replace("\\", "/")
+            ext = full.suffix.lower()
+            if in_pycache:
+                if ext in BYTECODE_EXTENSIONS:
+                    scanned += 1
+                    try:
+                        is_pyc = has_cpython_bytecode_header(full.read_bytes()[:4])
+                    except OSError:
+                        is_pyc = False
+                    findings.append(
+                        Finding(
+                            rule_id="SC-OPAQUE-BYTECODE",
+                            severity="MEDIUM",
+                            file=rel,
+                            line=0,
+                            title=f"Compiled bytecode ({ext}{', valid CPython header' if is_pyc else ''}) in __pycache__ — verify not executed directly",
+                            excerpt=sanitize_excerpt(rel),
+                        )
+                    )
+                continue
             scanned += 1
 
             if full.is_symlink():
@@ -513,8 +666,7 @@ def scan_directory(root: Path) -> Tuple[int, List[Finding]]:
                 )
                 continue
 
-            text = raw.decode("utf-8", errors="replace")
-            findings.extend(scan_text(rel, text))
+            findings.extend(scan_raw_text(rel, raw))
 
     return scanned, findings
 
@@ -595,7 +747,7 @@ def scan_zip(zip_path: Path) -> Tuple[int, List[Finding]]:
                     )
                 )
                 continue
-            findings.extend(scan_text(rel, raw.decode("utf-8", errors="replace")))
+            findings.extend(scan_raw_text(rel, raw))
 
     return scanned, findings
 
@@ -646,11 +798,42 @@ def to_markdown(target: str, scanned: int, verdict: str, findings: List[Finding]
     return "\n".join(lines)
 
 
+def to_sarif(target: str, findings: List[Finding]) -> dict:
+    """Convert findings into SARIF 2.1.0 format for IDE/CI ingestion."""
+    level_map = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning", "LOW": "note"}
+    rules_seen = {}
+    results = []
+    for f in findings:
+        if f.rule_id not in rules_seen:
+            rules_seen[f.rule_id] = {"id": f.rule_id, "shortDescription": {"text": f.title}}
+        results.append({
+            "ruleId": f.rule_id,
+            "level": level_map.get(f.severity, "warning"),
+            "message": {"text": f"{f.title}\n\nExcerpt: {f.excerpt}"},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": f.file or "."},
+                    **({"region": {"startLine": f.line}} if f.line > 0 else {}),
+                }
+            }],
+        })
+    return {
+        "version": "2.1.0",
+        "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+        "runs": [{
+            "tool": {"driver": {"name": "skill_audit.py", "rules": list(rules_seen.values())}},
+            "invocations": [{"executionSuccessful": True, "workingDirectory": {"uri": target}}],
+            "results": results,
+        }],
+    }
+
+
 def main(argv: Optional[Iterable[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Static supply-chain security scanner for agent skills/plugins")
     parser.add_argument("target", help="Skill directory, single file, or .zip archive to audit")
     parser.add_argument("--json", dest="json_path", help="Write JSON report to path")
     parser.add_argument("--md", dest="md_path", help="Write Markdown report to path")
+    parser.add_argument("--sarif", dest="sarif_path", help="Write SARIF 2.1.0 JSON report to path")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     target = Path(args.target)
@@ -670,7 +853,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
                 Finding("SC-OPAQUE-BINARY", "HIGH", target.name, 0, "Binary file", sanitize_excerpt(target.name))
             ]
         else:
-            raw_findings = scan_text(target.name, raw.decode("utf-8", errors="replace"))
+            raw_findings = scan_raw_text(target.name, raw)
 
     findings = dedup_findings(raw_findings)
     verdict, exit_code = compute_verdict(findings)
@@ -694,6 +877,10 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         Path(args.json_path).write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     if args.md_path:
         Path(args.md_path).write_text(to_markdown(str(target), scanned, verdict, findings), encoding="utf-8")
+    if args.sarif_path:
+        Path(args.sarif_path).write_text(
+            json.dumps(to_sarif(str(target), findings), indent=2, ensure_ascii=False), encoding="utf-8"
+        )
 
     return exit_code
 
