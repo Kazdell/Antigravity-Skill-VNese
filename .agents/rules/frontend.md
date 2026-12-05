@@ -35,3 +35,6 @@ glob: "**/*.{ts,tsx,js,jsx,html,vue,svelte,scss,css}"
    - Luôn tự dọn sạch import và biến thừa trong phần mình sửa (đặc biệt khi linter dự án tắt rule `noUnusedImports`).
 3. **i18n & Constants Consistency**:
    - Không hardcode chuỗi thông báo/nhãn giao diện nếu dự án đang dùng i18n; tái sử dụng các hằng số trạng thái/enum dùng chung giữa các màn hình cùng nghiệp vụ.
+4. **Motion, Micro-UX & Slop Gate (Core)**:
+   - Entrance dùng `ease-out` (`cubic-bezier(0.32, 0.72, 0, 1)`, tránh `ease-in`), form hỗ trợ `Enter` và không chặn `paste`, cột số dùng `tabular-nums`, đóng modal trả focus về nút mở; khi làm animation/form phức tạp đọc thêm `.agents/skills/anti-slop-design/references/core-motion-ux.md`.
+   - Sau khi sửa cụm file HTML/CSS/Component bằng `edit_file` / `write_file` (Greenfield hoặc màn hình không nằm trong vùng đóng băng), chạy `python .agents/skills/anti-slop-design/scripts/slop-check.py <src_dir>` 1 lần qua `run_command` trước khi bàn giao.

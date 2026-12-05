@@ -128,20 +128,24 @@ async fn race_requests(url1: &str, url2: &str) -> Result<String> {
 ```rust
 use tokio::sync::{mpsc, broadcast, oneshot, watch};
 
-// Multi-producer, single-consumer
-async fn mpsc_example() {
+// Multi-producer, single-consumer (bounded capacity for backpressure)
+async fn mpsc_example() -> anyhow::Result<()> {
     let (tx, mut rx) = mpsc::channel::<String>(100);
 
     // Spawn producer
     let tx2 = tx.clone();
     tokio::spawn(async move {
-        tx2.send("Hello".to_string()).await.unwrap();
+        if let Err(err) = tx2.send("Hello".to_string()).await {
+            tracing::warn!(%err, "Receiver dropped before send");
+        }
     });
+    drop(tx); // Drop original sender so rx.recv() terminates cleanly
 
     // Consume
     while let Some(msg) = rx.recv().await {
-        println!("Got: {}", msg);
+        tracing::info!(%msg, "Received message");
     }
+    Ok(())
 }
 
 // Broadcast: multi-producer, multi-consumer
@@ -151,37 +155,39 @@ async fn broadcast_example() {
     let mut rx1 = tx.subscribe();
     let mut rx2 = tx.subscribe();
 
-    tx.send("Event".to_string()).unwrap();
+    if let Err(err) = tx.send("Event".to_string()) {
+        tracing::warn!(%err, "No active broadcast subscribers");
+    }
 
-    // Both receivers get the message
+    // Both receivers get the message (handle RecvError::Lagged in production)
     let _ = rx1.recv().await;
     let _ = rx2.recv().await;
 }
 
 // Oneshot: single value, single use
-async fn oneshot_example() -> String {
+async fn oneshot_example() -> anyhow::Result<String> {
     let (tx, rx) = oneshot::channel::<String>();
 
     tokio::spawn(async move {
-        tx.send("Result".to_string()).unwrap();
+        if tx.send("Result".to_string()).is_err() {
+            tracing::debug!("Oneshot receiver dropped");
+        }
     });
 
-    rx.await.unwrap()
+    Ok(rx.await?)
 }
 
-// Watch: single producer, multi-consumer, latest value
+// Watch: single producer, multi-consumer, latest value (ideal for hot-reload config)
 async fn watch_example() {
     let (tx, mut rx) = watch::channel("initial".to_string());
 
     tokio::spawn(async move {
-        loop {
-            // Wait for changes
-            rx.changed().await.unwrap();
-            println!("New value: {}", *rx.borrow());
+        while rx.changed().await.is_ok() {
+            tracing::info!(value = %*rx.borrow_and_update(), "Config updated");
         }
     });
 
-    tx.send("updated".to_string()).unwrap();
+    let _ = tx.send("updated".to_string());
 }
 ```
 
@@ -241,72 +247,66 @@ where
 }
 ```
 
-### Pattern 4: Graceful Shutdown
+### Pattern 4: Graceful Shutdown (`CancellationToken` + `TaskTracker`)
 
 ```rust
 use tokio::signal;
-use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
+use tokio_util::task::TaskTracker;
 
-async fn run_server() -> Result<()> {
-    // Method 1: CancellationToken
+async fn run_workers() -> Result<()> {
     let token = CancellationToken::new();
-    let token_clone = token.clone();
+    let tracker = TaskTracker::new();
 
-    // Spawn task that respects cancellation
-    tokio::spawn(async move {
-        loop {
-            tokio::select! {
-                _ = token_clone.cancelled() => {
-                    tracing::info!("Task shutting down");
-                    break;
+    for worker_id in 0..4 {
+        let child_token = token.child_token();
+        tracker.spawn(async move {
+            loop {
+                tokio::select! {
+                    _ = child_token.cancelled() => {
+                        tracing::info!(worker_id, "Worker draining and shutting down");
+                        break;
+                    }
+                    _ = do_work() => {}
                 }
-                _ = do_work() => {}
             }
-        }
-    });
+        });
+    }
 
-    // Wait for shutdown signal
+    // Close tracker so wait() completes once all spawned tasks exit
+    tracker.close();
+
+    // Wait for Ctrl+C / SIGTERM
     signal::ctrl_c().await?;
-    tracing::info!("Shutdown signal received");
+    tracing::info!("Shutdown signal received, cancelling tasks");
 
-    // Cancel all tasks
     token.cancel();
-
-    // Give tasks time to cleanup
-    tokio::time::sleep(Duration::from_secs(5)).await;
-
-    Ok(())
-}
-
-// Method 2: Broadcast channel for shutdown
-async fn run_with_broadcast() -> Result<()> {
-    let (shutdown_tx, _) = broadcast::channel::<()>(1);
-
-    let mut rx = shutdown_tx.subscribe();
-    tokio::spawn(async move {
-        tokio::select! {
-            _ = rx.recv() => {
-                tracing::info!("Received shutdown");
-            }
-            _ = async { loop { do_work().await } } => {}
-        }
-    });
-
-    signal::ctrl_c().await?;
-    let _ = shutdown_tx.send(());
+    // Wait deterministically with an upper-bound timeout instead of blind sleep
+    if tokio::time::timeout(Duration::from_secs(10), tracker.wait()).await.is_err() {
+        tracing::warn!("Shutdown timed out waiting for background tasks");
+    }
 
     Ok(())
 }
 ```
 
-### Pattern 5: Async Traits
+### Pattern 5: Async Traits (Native RPITIT vs `#[async_trait]`)
+
+- **Rust 1.75+ (Static dispatch — ưu tiên)**: Dùng `async fn` trực tiếp trong `trait` (hoặc `trait_variant::make(Send)` nếu cần `+ Send` cho Tokio multi-thread). Không tốn heap allocation (`Box<dyn Future>`).
+- **`#[async_trait]` (Dynamic dispatch)**: Chỉ dùng khi cần `Arc<dyn Repository>` / `&dyn Repository`.
 
 ```rust
+// Modern Rust 1.75+ static dispatch (zero Box allocation)
+#[trait_variant::make(Send)]
+pub trait UserRepository {
+    async fn find_by_id(&self, id: &str) -> Result<Option<User>, ServiceError>;
+}
+
+// Use #[async_trait] only when trait objects (&dyn Repository / Arc<dyn Repository>) are required
 use async_trait::async_trait;
 
 #[async_trait]
-pub trait Repository {
+pub trait Repository: Send + Sync {
     async fn get(&self, id: &str) -> Result<Entity>;
     async fn save(&self, entity: &Entity) -> Result<()>;
     async fn delete(&self, id: &str) -> Result<()>;
@@ -348,7 +348,6 @@ impl Repository for PostgresRepository {
 // Trait object usage
 async fn process(repo: &dyn Repository, id: &str) -> Result<()> {
     let entity = repo.get(id).await?;
-    // Process...
     repo.save(&entity).await
 }
 ```
@@ -409,65 +408,104 @@ async fn merge_streams() {
 }
 ```
 
-### Pattern 7: Resource Management
+### Pattern 7: Resource Management & Concurrency Limits
+
+- **Prefer `std::sync::Mutex` / `parking_lot::Mutex` for short in-memory critical sections** (never hold the guard across `.await`).
+- **Use `tokio::sync::RwLock` / `Mutex` only when a guard must cross `.await`**.
+- **Do NOT call `tokio::spawn` inside `impl Drop`** (panics if dropped during runtime shutdown). Return pooled resources via a synchronous channel (`std::sync::mpsc` / `tokio::sync::mpsc::try_send`) or use `sqlx::Pool` / `deadpool`.
 
 ```rust
-use std::sync::Arc;
-use tokio::sync::{Mutex, RwLock, Semaphore};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use tokio::sync::{mpsc, Semaphore};
 
-// Shared state with RwLock (prefer for read-heavy)
-struct Cache {
-    data: RwLock<HashMap<String, String>>,
+// In-memory cache without holding lock across await
+struct InMemoryCache {
+    data: Mutex<HashMap<String, String>>,
 }
 
-impl Cache {
-    async fn get(&self, key: &str) -> Option<String> {
-        self.data.read().await.get(key).cloned()
+impl InMemoryCache {
+    fn get(&self, key: &str) -> Option<String> {
+        self.data.lock().ok()?.get(key).cloned()
     }
 
-    async fn set(&self, key: String, value: String) {
-        self.data.write().await.insert(key, value);
+    fn set(&self, key: String, value: String) {
+        if let Ok(mut guard) = self.data.lock() {
+            guard.insert(key, value);
+        }
     }
 }
 
-// Connection pool with semaphore
-struct Pool {
-    semaphore: Semaphore,
-    connections: Mutex<Vec<Connection>>,
+// Safe bounded pool using Semaphore + synchronous try_send on Drop
+struct SafePool {
+    semaphore: Arc<Semaphore>,
+    return_tx: mpsc::Sender<Connection>,
+    idle_rx: tokio::sync::Mutex<mpsc::Receiver<Connection>>,
 }
 
-impl Pool {
+impl SafePool {
     fn new(size: usize) -> Self {
+        let (tx, rx) = mpsc::channel(size);
+        for _ in 0..size {
+            let _ = tx.try_send(Connection::new());
+        }
         Self {
-            semaphore: Semaphore::new(size),
-            connections: Mutex::new((0..size).map(|_| Connection::new()).collect()),
+            semaphore: Arc::new(Semaphore::new(size)),
+            return_tx: tx,
+            idle_rx: tokio::sync::Mutex::new(rx),
         }
     }
 
-    async fn acquire(&self) -> PooledConnection<'_> {
-        let permit = self.semaphore.acquire().await.unwrap();
-        let conn = self.connections.lock().await.pop().unwrap();
-        PooledConnection { pool: self, conn: Some(conn), _permit: permit }
+    async fn acquire(&self) -> anyhow::Result<PooledConnection> {
+        let permit = Arc::clone(&self.semaphore).acquire_owned().await?;
+        let conn = self
+            .idle_rx
+            .lock()
+            .await
+            .recv()
+            .await
+            .ok_or_else(|| anyhow::anyhow!("Pool closed"))?;
+        Ok(PooledConnection {
+            conn: Some(conn),
+            return_tx: self.return_tx.clone(),
+            _permit: permit,
+        })
     }
 }
 
-struct PooledConnection<'a> {
-    pool: &'a Pool,
+struct PooledConnection {
     conn: Option<Connection>,
-    _permit: tokio::sync::SemaphorePermit<'a>,
+    return_tx: mpsc::Sender<Connection>,
+    _permit: tokio::sync::OwnedSemaphorePermit,
 }
 
-impl Drop for PooledConnection<'_> {
+impl Drop for PooledConnection {
     fn drop(&mut self) {
         if let Some(conn) = self.conn.take() {
-            let pool = self.pool;
-            tokio::spawn(async move {
-                pool.connections.lock().await.push(conn);
-            });
+            // Synchronous non-blocking return; safe even outside runtime
+            let _ = self.return_tx.try_send(conn);
         }
     }
 }
 ```
+
+### Pattern 8: Offloading CPU-Bound & Blocking Work (`spawn_blocking`)
+
+Never run password hashing (`argon2`), compression, large JSON parsing, or `std::fs` synchronously inside a Tokio task:
+
+```rust
+pub async fn hash_secret(input: String) -> anyhow::Result<String> {
+    tokio::task::spawn_blocking(move || expensive_cpu_hash(&input))
+        .await
+        .map_err(|e| anyhow::anyhow!("Blocking task panicked or cancelled: {e}"))?
+}
+```
+
+### Pattern 9: `tokio::select!` & Cancellation Safety
+
+When a branch in `tokio::select!` wins, **all other branches are dropped immediately**.
+- **Cancellation-safe**: `mpsc::Receiver::recv`, `broadcast::Receiver::recv`, `watch::Receiver::changed`, `CancellationToken::cancelled`, `TcpListener::accept`.
+- **NOT cancellation-safe**: `AsyncReadExt::read_buf` / multi-step async functions holding partial state — use `tokio::pin!(fut)` outside a loop if you must resume an in-flight future across `select!` iterations!
 
 ## Debugging Tips
 

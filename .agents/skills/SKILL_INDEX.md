@@ -15,8 +15,9 @@
 | `debug` | Debugging, root cause analysis, fix errors | Bug fix, error investigation |
 | `test` | Test writing: unit, integration, E2E | Write tests, TDD, test coverage |
 | `audit` | Unified 4-mode gate with Mode Lock: `/audit` (diff+Frozen DS), `/audit mr [lite\|deep]` (Read-Only Git, blame, conflict-loss, `pr_analyzer.py`), `/audit security` (OWASP Top 10:2025 + CWE), `/audit fix\|clean` (Deep Modules, Ponytail Ladder, Comment Hygiene) | Code/PR review, release gate, OWASP security scan, surgical refactor |
-| `qa-live-testing` | 6-step live DEV/Staging QA SOP with Hybrid Swarm + Browser subagents, 4-bucket triage & Single-Writer | Live UAT/QA testing, bug logging to sheets/trackers |
+| `qa-live-testing` | Playwright-first parallel CLI Route Sweep (`sweep`: global Playwright + `.tmp-audit/`, Circuit Breaker 502, `[FE]/[BE]/[Data DB]` triage) + 6-step Hybrid Swarm UAT (`uat`) & Single-Writer bug logging | Multi-route web sweep, DEV/Staging UAT, console/API regression QA |
 | `code-index` | Zero-daemon semantic code indexing, Multi-Repo Atlas & search (`mem0-v2` + `semble`) | Locate code across large multi-service / monorepo projects |
+| `repomix-pack` | Export targeted, secret-safe code packs via PowerShell `repomix` strictly for Gemini Web App / external LLMs (never replace IDE `code-index`) | Pack module/contract context to upload to Gemini Web skills |
 | `mem0-brain` | Local Hybrid AST+FTS5+Vector code indexer & structured project brain (ADR, gotchas, staleness check) | Recall project memory, index/search code via Mem0 v2 MCP or CLI |
 | `agent-rule-auditor` | 7-point meta-agent compliance audit for `AGENTS.md`/`rules/*.md`/`SKILL.md` (ambiguity, contradiction, position decay, trigger audit, Excuse Rebuttal, A-F score) | Audit or refactor AI rules, skills, or workspace instructions |
 | `skill-supply-chain-scanner` | Zero-dep 5-vector static scanner (`skill_audit.py`) for third-party skills/plugins/MCP before install (`SAFE / REVIEW / DANGEROUS`) | Vet external community skills, plugins, or `.mcp.json` before installing |
@@ -31,7 +32,7 @@
 | `handover` | Context handover between sessions/agents | End of session, agent switch |
 | `document` | Technical documentation synchronized 100% with code + universal 10-section README Blueprint auto-discovery | Write docs, README, API docs |
 | `workflow-simplified` | Simplified workflow reference | Quick workflow lookup |
-| `customize-stack` | Customize toolchain & agent environment (Java Spring Modulith, Angular Signals, Rust, .NET, Go, Python/FastAPI Production) | Setup environment, configure stack per language/framework |
+| `customize-stack` | Customize toolchain & agent environment (Java Spring Modulith, Angular Signals, Rust Backend Production, .NET, Go, Python/FastAPI Production) | Setup environment, configure stack per language/framework |
 
 ---
 
@@ -46,6 +47,7 @@
 | `backend-dev-guidelines` | Node.js + Express + TypeScript backend standards | Node.js backend development |
 | `backend-development-feature-development` | End-to-end backend feature delivery | Feature development workflow |
 | `dotnet-backend-patterns` | C#/.NET backend: EF Core, Dapper, xUnit, MVC | .NET/C# backend development |
+| `rust-backend-patterns` | Rust backend production: Axum + Tower, Actix-web 4, SQLx, utoipa OpenAPI & Rust <-> JS/TS web bridge | Rust REST/SSE API, SQLx Postgres, Axum/Actix-web |
 | `nodejs-backend-patterns` | Node.js production patterns: Express/Fastify | Node.js REST/GraphQL API |
 | `nodejs-best-practices` | Node.js best practices: event loop, async, security | Node.js code review, optimization |
 | `logging-patterns` | Structured logging patterns | Add logging, observability |
@@ -58,7 +60,7 @@
 
 | Skill Folder | Description | When to Use |
 |---|---|---|
-| `anti-slop-design` | Eliminate AI UI slop (Hard Floor WCAG AA + `contrast-check.py`, Purpose-Gate, 3 Dials, App/Dashboard mode, Safe-Surface Audit on Frozen DS) | Build, review, or audit web UI/dashboards without generic AI aesthetics |
+| `anti-slop-design` | Eliminate AI UI slop (Hard Floor WCAG AA + `contrast-check.py` + `slop-check.py`, Purpose-Gate, `core-motion-ux.md`, 3 Dials, App/Dashboard mode, Safe-Surface Audit on Frozen DS) | Build, review, or audit web UI/dashboards without generic AI aesthetics |
 | `design-md` | Manage 9-section Stitch `DESIGN.md` (`create` / `extract` / `enforce`, untrusted-data security boundary, read-only `extract` on Frozen DS) | Establish, extract, or enforce consistent visual tokens via `DESIGN.md` |
 | `typescript-expert` | TypeScript deep expertise: types, generics, monorepo | Complex TypeScript, type system |
 | `typescript-advanced-types` | Conditional types, mapped types, template literals | Advanced TS type engineering |
@@ -70,7 +72,7 @@
 
 | Skill Folder | Description | When to Use |
 |---|---|---|
-| `rust-async-patterns` | Rust async with Tokio, async traits, concurrency | Rust async code, Tokio |
+| `rust-async-patterns` | Rust async with Tokio, `TaskTracker`, `CancellationToken`, `spawn_blocking`, cancellation safety | Rust async code, Tokio concurrency |
 | `memory-safety-patterns` | RAII, ownership, smart pointers across Rust/C++/C | Memory-safe systems programming |
 | `full-stack-scaffold` | Project scaffolding: Node, Python, Rust, Mobile | New project setup |
 

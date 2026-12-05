@@ -28,5 +28,27 @@
         ]
       }
     ]
+  },
+  "workspace-context-guard": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/context-guard.js",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/context-guard.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }

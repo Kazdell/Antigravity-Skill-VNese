@@ -43,7 +43,7 @@ Khi bài toán thuộc **Tầng 2**, thực hiện chính xác 5 bước sau:
      1. *Ownership & Forbidden Scope*: File/module nào được sửa, vùng đóng băng nào cấm động vào.
      2. *Boundary Contract & Skill Hint*: Chữ ký API/DTO/Schema chuẩn + đường dẫn `.agents/skills/<skill>/SKILL.md` cần đọc.
      3. *Clean-Code & Single-Verifier Build Rule*: Cấm check phòng thủ thừa, cấm tự ý chạy lệnh build/JVM/test nặng giữa chừng (để tránh khóa `target/` và lãng phí Cold-JVM).
-     4. *Context, Image & CLI Hygiene*: Đọc song song bằng `read_file` theo lát cắt `<= 200` dòng; giữ log trả về `<= 8.8 KB` (Head-Tail); cấm nạp hàng loạt ảnh hoặc nạp ảnh khi `>= 150k` token (chỉ trả text). Nếu môi trường có CLI phụ trợ (`mem0-brain`, `code-index`, hoặc `node "<plugin>/dist/mcp-server.mjs" --cli ...` khi cài `agy-fast`), ghi rõ lệnh gọi trực tiếp trong brief.
+     4. *Manifest-First, Image & Parallel Tool Hygiene*: Bắt buộc **lên danh sách file mục tiêu trước khi đọc/sửa** (dùng `Select-String`/`rg` hoặc `mem0-brain`/`code-index` nếu có, rồi đọc gom song song các lát cắt `read_file` theo `StartLine`/`EndLine` thay vì đọc mù từng file một); khi sửa file, gọi song song built-in `edit_file` / `write_file` trong 1 lượt để giữ diff rõ ràng; giữ log trả về `<= 8.8 KB` (Head-Tail); cấm nạp hàng loạt ảnh hoặc nạp ảnh khi `>= 150k` token (chỉ trả text).
      5. *Next Peer Handoff*: Làm xong đăng tóm tắt diff lên bảng và réo tên `@verifier` (hoặc `@coordinator` nếu không qua verifier).
 4. Thêm **Multi-Perspective Verifier(s)** (tỉ lệ `1 verifier` cho mỗi `2–4 authors`, `workspace: "inherit"`):
    - Nhiệm vụ duy nhất: đọc báo cáo theo mã `#seq`, kiểm tra diff/contract/lint/security/clean-code và **độc quyền chạy 1 lệnh build/test gộp cuối cùng** sau khi các Author hoàn tất.

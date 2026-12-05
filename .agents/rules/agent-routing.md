@@ -36,3 +36,4 @@ For non-trivial coding, architecture, or QA/review tasks, execute BEFORE mutatin
 - **CoT & ToT Reasoning**:
   - **CoT (Bug Fixes / `/debug`)**: Symptom -> 2+ Hypotheses -> Evidence Elimination -> Root-Cause Fix.
   - **ToT (Architecture / `/plan`)**: Evaluate 2–3 candidate approaches against Complexity, Risk, and Maintenance; prune suboptimal paths before coding.
+  - **Playwright-First Web QA**: Khi kiểm tra `>= 3` màn hình, trang trắng, lỗi console hoặc HTTP `>= 400` trên ứng dụng web local/DEV, **ưu tiên dùng Global Playwright CLI Sweep (`/qa-live-testing` chế độ `sweep`) trước khi gọi `browser` subagent** (`browser` chỉ dùng cho UAT tương tác sâu, soi pixel hẹp hoặc thao tác web ngoài).

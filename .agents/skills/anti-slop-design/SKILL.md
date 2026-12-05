@@ -30,8 +30,8 @@ Thứ tự ưu tiên bất biến giữa 3 lớp thiết kế:
 
 ## 2. Hai Chế Độ Vận Hành
 
-- **During (mặc định khi dựng UI mới):** Áp bộ lọc ngay từ bước lập bố cục đến lúc viết CSS/HTML/Component, kết thúc bằng Delivery Gate.
-- **After (khi audit giao diện có sẵn):** Xuất danh sách phát hiện đánh số theo 3 mức ưu tiên (`HIGH` = Hard Floor, `MEDIUM` = Purpose-Gate, `LOW` = Polish), chỉ sửa các mục người dùng chọn.
+- **During (mặc định khi dựng UI mới):** Áp bộ lọc ngay từ bước lập bố cục đến lúc viết CSS/HTML/Component, kết thúc bằng Delivery Gate. Khi màn hình có animation, form phức tạp, modal hoặc bảng số liệu, đọc thêm [core-motion-ux.md](references/core-motion-ux.md).
+- **After (khi audit hoặc tinh chỉnh giao diện có sẵn):** Xuất danh sách phát hiện đánh số theo 3 mức ưu tiên (`HIGH` = Hard Floor, `MEDIUM` = Purpose-Gate, `LOW` = Polish). Khi tinh chỉnh, đi theo 3 bước gọn: **Lược nhiễu** (bỏ wrapper/card/border thừa) $\rightarrow$ **Gia cố** (`Enter` submit, không chặn paste, trả focus modal, `tabular-nums`) $\rightarrow$ **Quét tĩnh** bằng script.
 
 ---
 
@@ -84,13 +84,15 @@ Trước khi dựng trang mới (Greenfield), chốt tường minh 3 trục cư�
 
 ---
 
-## 7. Kiểm Định Tương Phản Tự Động (`contrast-check.py`)
+## 7. Kiểm Định Tự Động (`contrast-check.py` & `slop-check.py`)
 
-Chạy script zero-dependency đi kèm khi cần kiểm tra bất kỳ cặp màu hex nào (không tự ước lượng bằng mắt):
+Chạy bộ script zero-dependency đi kèm trước khi bàn giao (không tự ước lượng bằng mắt):
 
 ```bash
 python .agents/skills/anti-slop-design/scripts/contrast-check.py "#1A1C1E" "#F7F5F2"
 python .agents/skills/anti-slop-design/scripts/contrast-check.py --selftest
+python .agents/skills/anti-slop-design/scripts/slop-check.py <src_dir>
+python .agents/skills/anti-slop-design/scripts/slop-check.py --selftest
 ```
 
 Bảng tham chiếu chuẩn WCAG 2.x (nguồn kiểm chứng cho `--selftest`):
@@ -113,6 +115,7 @@ Bảng tham chiếu chuẩn WCAG 2.x (nguồn kiểm chứng cho `--selftest`):
 
 - [ ] Đã kiểm tra rào chắn `Frozen Design System > DESIGN.md > anti-slop-design` (không chạm vùng đóng băng).
 - [ ] Mọi cặp màu chữ/nền và viền tương tác đã qua `contrast-check.py` đạt WCAG AA (4.5:1 / 3.0:1).
+- [ ] Đã chạy `slop-check.py` trên vùng mã nguồn mới/đã sửa và xử lý hết lỗi `FAIL`.
 - [ ] Không có số liệu/testimonial/dữ liệu mẫu bịa đặt; đủ 3 trạng thái Empty, Loading, Error hữu ích.
 - [ ] Mọi nút, link, modal, tab đều hoạt động thật, vận hành được bằng bàn phím và tôn trọng `prefers-reduced-motion`.
 - [ ] Không có tràn ngang ở mobile/desktop (`overflow-x: clip`), mọi media đã khai báo kích thước tránh CLS.
