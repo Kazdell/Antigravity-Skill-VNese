@@ -71,10 +71,11 @@ Chỉ tạo thêm skill nội bộ dự án khi có quy ước nghiệp vụ ho�
   - **Anti Double-Toast**: Request tự bắt lỗi cục bộ phải truyền ngữ cảnh tắt global interceptor toast (VD `silentHttpErrors([status])`).
   - **UI & Form Traps**: `effect()` có reset form bắt buộc bọc `untracked(...)`; dialog gắn `[focusOnShow]="false"` + `appendTo="body"` (select/datepicker trong dialog cũng `appendTo="body"`); cấm truyền `new Date()` tạo mới mỗi lượt render vào binding; cấm hex/rgb cứng (dùng design tokens); cấm `[innerHTML]`/`bypassSecurityTrust*` với dữ liệu thô; nút chỉ có icon bắt buộc có `aria-label`.
 
-### 🦀 3. Preset **Rust** (`glob: "**/*.rs"`)
-- **Fast Compile Check (1 lần ở cuối)**: `cargo check --workspace` (hoặc `cargo clippy --all-targets -- -D warnings` khi audit).
-- **Scoped Test Command**: `cargo test <test_name_filter> -- --nocapture`.
-- **Idioms**: Dùng `?` với `thiserror`/`anyhow` (cấm `unwrap()`/`expect()` trong code nghiệp vụ); ưu tiên `&[u8]`, `&str`, `Cow<'_, [u8]>` thay vì clone thừa; dùng `bytes`/`serde` rõ ràng.
+### 🦀 3. Preset **Rust Backend Production (Axum / Actix-web + SQLx)** (`glob: "**/*.rs"`)
+- **Fast Clippy & Check (1 lần ở cuối)**: `cargo clippy --workspace --all-targets -- -D warnings -W clippy::unwrap_used -W clippy::expect_used` (hoặc `cargo check --workspace` khi cần nhanh).
+- **Scoped Test Command**: `cargo test <test_name_filter> -- --nocapture` (hỗ trợ `#[sqlx::test]` cho DB thật).
+- **Idioms Cốt Lõi**: Dùng `?` + `thiserror` (`AppError` map qua `IntoResponse`/`ResponseError`, **cấm `unwrap()`/`expect()` trong nghiệp vụ**); tách `routes -> service -> repo` (service không import HTTP types); dùng `spawn_blocking` cho Argon2/CPU-bound; `rust_decimal::Decimal` + `i64` serialize sang `string` khi giao tiếp Web JS/TS.
+- **Rust Production Reference (nạp khi làm dự án Rust Backend)**: Đọc đầy đủ quy tắc production (workspace lints, vertical slices, ownership, async locks, SQLx offline/transactions, health & gotchas Axum 0.7 vs 0.8 / Actix-web) tại [references/rust-production.md](./references/rust-production.md) và kỹ năng [`rust-backend-patterns`](../rust-backend-patterns/SKILL.md).
 
 ### 🟣 4. Preset **.NET / C#** (`glob: "**/*.cs"`)
 - **Fast Compile Check (1 lần ở cuối)**: `dotnet build --no-restore -v q`.

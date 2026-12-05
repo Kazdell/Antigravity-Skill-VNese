@@ -24,14 +24,14 @@ Production patterns for async Rust programming with Tokio runtime, including tas
 
 ## Instructions
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+- Clarify goals, constraints, and required inputs (Tokio runtime, concurrency, channels, cancellation).
+- For HTTP/REST/Web Backend tasks (Axum, Actix-web, Tower, SQLx, JS/TS bridge), load [`rust-backend-patterns`](../rust-backend-patterns/SKILL.md).
+- Avoid `.unwrap()` / `.expect()` in business logic, never block Tokio worker threads (use `spawn_blocking`), and never hold locks across `.await`.
+- Open `sub-skills/implementation-playbook.md` for detailed production patterns and examples.
 
 ## Resources
 
-- `resources/implementation-playbook.md` for detailed patterns and examples.
+- [`sub-skills/implementation-playbook.md`](./sub-skills/implementation-playbook.md) for detailed Tokio, cancellation, and concurrency patterns.
 
 
 ## 🧠 Knowledge Modules (Fractal Skills)

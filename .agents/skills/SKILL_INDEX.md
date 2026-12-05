@@ -31,7 +31,7 @@
 | `handover` | Context handover between sessions/agents | End of session, agent switch |
 | `document` | Technical documentation synchronized 100% with code + universal 10-section README Blueprint auto-discovery | Write docs, README, API docs |
 | `workflow-simplified` | Simplified workflow reference | Quick workflow lookup |
-| `customize-stack` | Customize toolchain & agent environment (Java Spring Modulith, Angular Signals, Rust, .NET, Go, Python/FastAPI Production) | Setup environment, configure stack per language/framework |
+| `customize-stack` | Customize toolchain & agent environment (Java Spring Modulith, Angular Signals, Rust Backend Production, .NET, Go, Python/FastAPI Production) | Setup environment, configure stack per language/framework |
 
 ---
 
@@ -85,6 +85,7 @@
 | `backend-dev-guidelines` | Node.js + Express + TypeScript backend standards | Node.js backend development |
 | `backend-development-feature-development` | End-to-end backend feature delivery | Feature development workflow |
 | `dotnet-backend-patterns` | C#/.NET backend: EF Core, Dapper, xUnit, MVC | .NET/C# backend development |
+| `rust-backend-patterns` | Rust backend production: Axum + Tower, Actix-web 4, SQLx, utoipa OpenAPI & Rust <-> JS/TS web bridge | Rust REST/SSE API, SQLx Postgres, Axum/Actix-web |
 | `nodejs-backend-patterns` | Node.js production patterns: Express/Fastify | Node.js REST/GraphQL API |
 | `nodejs-best-practices` | Node.js best practices: event loop, async, security | Node.js code review, optimization |
 | `logging-patterns` | Structured logging patterns | Add logging, observability |
@@ -95,7 +96,7 @@
 | `typescript-expert` | TypeScript deep expertise: types, generics, monorepo, build, migration | Any TypeScript/JS issue |
 | `typescript-advanced-types` | Conditional types, mapped types, template literals | Type-level programming |
 | `javascript-mastery` | 33 core JS concepts: closures, prototype, event loop, async | JS fundamentals, explain/debug JS |
-| `rust-async-patterns` | Rust async with Tokio, async traits, concurrency | Rust async code, Tokio |
+| `rust-async-patterns` | Rust async with Tokio, `TaskTracker`, `CancellationToken`, `spawn_blocking`, cancellation safety | Rust async code, Tokio concurrency |
 | `memory-safety-patterns` | RAII, ownership, smart pointers across Rust/C++/C | Memory-safe systems programming |
 | `full-stack-scaffold` | Project scaffolding: Node, Python, Rust, Mobile | New project setup |
 
