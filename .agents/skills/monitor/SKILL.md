@@ -1,8 +1,6 @@
 ---
 name: monitor
-description: >-
-  Thiết lập và kiểm tra hệ thống Observability cho ứng dụng (Structured JSON
-  Logging, Error Tracking như Sentry/Datadog, Health Check endpoint và Alerting).
+description: "Thiết lập Observability production: Structured JSON Logging, Sentry/Datadog, /health & Alerting."
 ---
 
 # /monitor — DevOps Observability & Health Monitoring

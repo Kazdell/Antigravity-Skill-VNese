@@ -15,6 +15,7 @@
 | `debug` | Debugging, root cause analysis, fix errors | Bug fix, error investigation |
 | `test` | Test writing: unit, integration, E2E | Write tests, TDD, test coverage |
 | `audit` | Unified 4-mode gate with Mode Lock: `/audit` (diff+Frozen DS), `/audit mr [lite\|deep]` (Read-Only Git, blame, conflict-loss, `pr_analyzer.py`), `/audit security` (OWASP Top 10:2025 + CWE), `/audit fix\|clean` (Deep Modules, Ponytail Ladder, Comment Hygiene) | Code/PR review, release gate, OWASP security scan, surgical refactor |
+| `shrink` | Test-gated codebase pruning (`scan` Read-Only, `cut`/`fix` Batch-then-Bisect + Cascade + Duplicate merge, `weigh` build/source-map audit; CLI/MCP `shrink-anything` or Pure-Agent Mode) | Prune dead code/files/deps/assets, merge code clones, check build weight |
 | `qa-live-testing` | Playwright-first parallel CLI Route Sweep (`sweep`: global Playwright + `.tmp-audit/`, Circuit Breaker 502, `[FE]/[BE]/[Data DB]` triage) + 6-step Hybrid Swarm UAT (`uat`) & Single-Writer bug logging | Multi-route web sweep, DEV/Staging UAT, console/API regression QA |
 | `code-index` | Zero-daemon semantic code indexing, Multi-Repo Atlas & search (`mem0-v2` + `semble`) | Locate code across large multi-service / monorepo projects |
 | `repomix-pack` | Export targeted, secret-safe code packs via PowerShell `repomix` strictly for Gemini Web App / external LLMs (never replace IDE `code-index`) | Pack module/contract context to upload to Gemini Web skills |

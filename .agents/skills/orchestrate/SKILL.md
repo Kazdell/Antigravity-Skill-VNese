@@ -1,74 +1,33 @@
 ---
 name: orchestrate
-description: >-
-  Điều phối đa tác tử Hợp nhất 3 Tầng (Direct Scalpel -> Parallel Scouts ->
-  Built-in Native Swarm). Tự động kích hoạt Native Swarm (Bảng tin #seq,
-  #channels, workspace: "share", Single-Verifier Build, Hybrid Browser+Swarm và
-  Stall Monitor) cho tác vụ đa phân hệ hoặc sửa > 5 files.
+description: "Điều phối 3 tầng: Direct -> Scouts (flash) -> run_workflow mặc định hoặc Native Swarm khi có /swarm."
 ---
 
-# /orchestrate — Unified 3-Tier & Native Swarm Orchestration
+# /orchestrate — 3-Tier & Native Swarm Orchestration
 
-Chuẩn điều phối làm việc nhóm duy nhất của Jarvis, kết hợp **Zero-Waste Fast-Path** với động cơ **Built-in Native Swarm** (`swarm`, `swarm_monitor`, `swarm_narrator`).
+## 1. 3-Tier Triage Gate
+- **Tier 0 (`<= 5` files, 1 domain)**: Làm trực tiếp (`0` subagent/`run_workflow`/swarm).
+- **Tier 1 (2–3 read-only lookups, Input lớn -> Answer nhỏ)**: `invoke_subagent` (`research`/`self`), bắt buộc `Model: "flash"` (hoặc `"flash_lite"`, cấm `"inherit"` từ phiên High).
+- **Tier 2A (`> 5` files / đa phân hệ KHÔNG có `/swarm`)**: Dùng **Dynamic Workflows** (`run_workflow`, đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\run-workflow\SKILL.md`) viết script Python (`agent`, `parallel`, `pipeline`, `phase`, `Args`) để fan-out đọc/sửa/review độc lập rồi tổng hợp — tiết kiệm quota và đúng chuẩn Antigravity App `v2.32+` (không tự mở swarm khi user không gọi `/swarm`).
+- **Tier 2B (`Native Swarm` khi User gọi `/swarm`, đang có active swarm, hoặc Author <-> Verifier cần board thảo luận chéo)**: Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` và gọi `swarm` theo Playbook mục 2 (nếu cần board mà chưa có `/swarm`, đề xuất User bật `/swarm` hoặc chạy `run_workflow`).
 
-## 1. Phễu Phân Loại 3 Tầng (3-Tier Triage Gate)
+## 2. Native Swarm Playbook (4 Bước)
+1. **Contract & File Partition**: Tách mảnh độc lập không đụng chung file (hot shared files chỉ sửa additive). Chốt trước **Boundary Contract** (API/DTO/Schema/ErrorCode). *(Nếu user gọi `/swarm`, đọc thêm `C:\Users\ACER\.gemini\antigravity\builtin\skills\swarm_pane\SKILL.md`.)*
+2. **Start Turn (1 lượt)**:
+   - `swarm{action:"title"}` + `swarm{action:"models"}`; nếu `> 6` workers tạo `#channels` riêng.
+   - **Model Pinning**: `Gemini 4 Hydrogen (Low)` cho `monitor`, `narrator`, readers (`scout`/`qa-analyst`); `Gemini 4 Hydrogen (Medium)` cho `author` và `verifier` (`High` / `Gemini 4 Neon` chỉ Coordinator hoặc 1 core-arch worker khi thật sự cần).
+   - **Workspace**: Author sửa song song cùng repo dùng `workspace: "share"` (sub-repo tách hẳn có thể `"inherit"`); Reader & Verifier giữ `workspace: "inherit"`. Đặt tên theo vai (`backend`, `frontend`, `verifier`, cấm `agent-1`).
+   - **Brief 5 ý bắt buộc** (worker trắng ngữ cảnh, không auto-mount MCP/rules/`SessionStart`):
+     1. *Scope*: File sở hữu (`You own...`) & vùng cấm chạm (`shared/ui/`, `core/`, `src/scss/`).
+     2. *Contract & Skill*: DTO/API schema + path `.agents/skills/<skill>/SKILL.md`.
+     3. *Discipline*: Không check phòng thủ thừa; cấm tự chạy build/JVM/test nặng (Single-Verifier build cuối).
+     4. *Hygiene*: `Select-String`/`rg`/`mem0` trước khi `read_file` song song theo `StartLine`/`EndLine`; batch `edit_file`; log `<= 8.8 KB`; không nạp nhiều ảnh hay ảnh ở `>= 150k`.
+     5. *Handoff*: Đăng tóm tắt diff + ping `@verifier` (hoặc `@coordinator`).
+   - **Verifier (`1` per `2–4` authors, `Hydrogen Medium`)**: Check `#seq`, contract/lint/security & độc quyền chạy 1 build/test gộp cuối; lỗi -> tag `@<author> check #<seq>` (không tự sửa đè).
+   - **Monitor (`Hydrogen Low`)**: Thêm `monitor` (`swarm_monitor`) tự canh kẹt (không đặt `schedule` ở Coordinator); thêm `narrator` nếu khả dụng. In nguyên dòng `open_board` rồi kết thúc lượt.
+3. **Điều phối `#seq` & `swarm_wait`**: Coordinator không code/build dài; chuyển việc bằng `#seq` (không copy-paste); dùng `swarm_wait{since}` (không poll `read_board`); cạn quota -> `swarm{action:"model"}` đổi cùng tầng Low/Medium; tách nhánh -> `fork`.
+4. **Land Work & Cleanup**: Author merge/cherry-pick thay đổi về workspace chính **trước khi `kill`**; chạy 1 verify cuối trên workspace chính; post `[done] ...` (không `@`) để `monitor` ngủ, dọn worker và báo cáo kèm link.
 
-Trước khi đẻ thêm bất kỳ agent nào, phân loại ngay quy mô bài toán:
-
-| Tầng | Điều kiện Kích hoạt | Công cụ Thực thi | Chi phí Quota |
-| :--- | :--- | :--- | :--- |
-| **Tầng 0: Direct Scalpel** | `<= 5` files trong 1 phân hệ, bug đơn lẻ, hỏi đáp kỹ thuật | Jarvis trực tiếp gọi `read_file` / `edit_file` song song (**0** subagent/swarm) | Thấp nhất |
-| **Tầng 1: Parallel Scouts** | Cần khảo sát **Read-Only** độc lập 2–3 hướng cho bài toán **Input lớn – Answer nhỏ** (quét codebase/tài liệu lớn rồi trả tóm tắt gọn; **CẤM** gọi khi output to ngang input) | Gọi `invoke_subagent` (`research` / `self`) phẳng, thu tóm tắt 1 chiều | Trung bình |
-| **Tầng 2: Native Swarm** | `> 5` files, đa phân hệ (BE + FE + DB), hoặc cần quy trình kiểm chéo đối kháng `Author <-> Verifier` | **Skill này TRỰC TIẾP YÊU CẦU gọi `swarm` tool** (`title`, `add`, `post_message`, `read_board`, `swarm_wait`) — **CẤM tự hạ cấp xuống `invoke_subagent`**. Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` trước khi gọi `swarm` | Cao (Song song thực sự) |
-
----
-
-## 2. Quy Trình Vận Hành Tầng 2 — Native Swarm Playbook
-
-Khi bài toán thuộc **Tầng 2**, thực hiện chính xác 5 bước sau:
-
-### Bước 1: Nạp Luật Lõi & Chốt `Boundary Contract`
-1. Đọc hướng dẫn built-in Swarm tại `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` nếu chưa đọc trong phiên hiện tại. *(Nếu người dùng chủ động gọi `/swarm`, đọc thêm `C:\Users\ACER\.gemini\antigravity\builtin\skills\swarm_pane\SKILL.md` để ghi `plan.json`.)*
-2. **Explicit Swarm Activation**: Theo quy tắc bảo vệ của hệ thống, việc đọc `orchestrate/SKILL.md` cho tác vụ Tầng 2 là **chỉ thị tường minh cho phép gọi `swarm` tool** — không thay thế bằng `invoke_subagent`.
-3. Xác định các mảnh công việc **độc lập không đụng chung 1 file** (mỗi worker giữ quyền ghi tuyệt đối trên tập file của mình; file điểm nóng dùng chung chỉ sửa kiểu additive theo bảng Contention).
-4. Chốt trước **Boundary Contract**: API endpoint schema, DTO/Type contract, bảng CSDL, và mã lỗi mà các bên phải tuân theo.
-
-### Bước 2: Khởi Tạo Đội Hình Swarm Trong 1 Lượt (`Start Turn`)
-1. Đặt tên cho Swarm: `swarm{action: "title", title: "<mô tả ngắn gọn mục tiêu>"}`.
-2. Nếu có `> 6` workers hoặc `>= 2` mảng tách biệt rõ rệt, tạo kênh riêng (`swarm{action: "channel", op: "create", channel: "backend", topic: "..."}`) để giữ kênh `main` yên tĩnh.
-3. Thêm các **Domain Authors / Analysts** (đặt tên theo việc làm như `backend`, `frontend`, `qa-analyst`, `db-schema` — cấm đặt `agent-1`):
-   - **Sửa code song song trong cùng repo**: Cấp `workspace: "share"` (mỗi Author có working copy riêng, không đè file nhau). Nếu 2 Author sửa 2 sub-repo hoàn toàn tách biệt (VD: `backend-repo` vs `frontend-repo`), có thể dùng `workspace: "inherit"` với ranh giới thư mục tuyệt đối.
-   - **Chỉ đọc / phân tích / thẩm định**: Giữ `workspace: "inherit"`.
-   - **Nội dung `brief` bắt buộc có đủ 5 ý** (vì worker mới khởi tạo hoàn toàn trắng ngữ cảnh và Antigravity **không tự mount MCP, `.agents/rules/`, hay `SessionStart` hook vào Swarm worker**):
-     1. *Ownership & Forbidden Scope*: File/module nào được sửa, vùng đóng băng nào cấm động vào.
-     2. *Boundary Contract & Skill Hint*: Chữ ký API/DTO/Schema chuẩn + đường dẫn `.agents/skills/<skill>/SKILL.md` cần đọc.
-     3. *Clean-Code & Single-Verifier Build Rule*: Cấm check phòng thủ thừa, cấm tự ý chạy lệnh build/JVM/test nặng giữa chừng (để tránh khóa `target/` và lãng phí Cold-JVM).
-     4. *Manifest-First, Image & Parallel Tool Hygiene*: Bắt buộc **lên danh sách file mục tiêu trước khi đọc/sửa** (dùng `Select-String`/`rg` hoặc `mem0-brain`/`code-index` nếu có, rồi đọc gom song song các lát cắt `read_file` theo `StartLine`/`EndLine` thay vì đọc mù từng file một); khi sửa file, gọi song song built-in `edit_file` / `write_file` trong 1 lượt để giữ diff rõ ràng; giữ log trả về `<= 8.8 KB` (Head-Tail); cấm nạp hàng loạt ảnh hoặc nạp ảnh khi `>= 150k` token (chỉ trả text).
-     5. *Next Peer Handoff*: Làm xong đăng tóm tắt diff lên bảng và réo tên `@verifier` (hoặc `@coordinator` nếu không qua verifier).
-4. Thêm **Multi-Perspective Verifier(s)** (tỉ lệ `1 verifier` cho mỗi `2–4 authors`, `workspace: "inherit"`):
-   - Nhiệm vụ duy nhất: đọc báo cáo theo mã `#seq`, kiểm tra diff/contract/lint/security/clean-code và **độc quyền chạy 1 lệnh build/test gộp cuối cùng** sau khi các Author hoàn tất.
-   - Nếu có lỗi -> tag thẳng `@<author> check #<seq>` để tác giả tự sửa (Verifier **không tự sửa đè file của Author**). Nếu đạt 100% -> tag `@coordinator`.
-5. Thêm **Automated Watchdog & Dashboard**:
-   - Nếu `swarm_monitor` có trong `<skills>`, thêm worker `monitor` (nạp `swarm_monitor`) để tự động canh kẹt ngầm mỗi 3 phút (thay thế việc đặt timer `schedule` thủ công ở Coordinator).
-   - Nếu đang ở phiên `/swarm`, dùng `swarm_pane` (không thêm `narrator` trừ khi User yêu cầu); chỉ thêm `narrator` khi `swarm_narrator` có trong `<skills>` của phiên.
-6. In giá trị `open_board` trả về từ `swarm` trên **1 dòng riêng nguyên văn** cho User và **kết thúc lượt ngay** (các công cụ `post_message`, `read_board`, `swarm_wait` sẽ xuất hiện ở lượt kế tiếp).
-
-### Bước 3: Điều Phối Nhẹ & Chuyển Tiếp Bằng `#seq`
-- Coordinator **tuyệt đối không tự ngồi code/build dài** trong lúc Swarm đang chạy để luôn phản hồi User tức thì.
-- Khi chuyển việc trên bảng tin: chỉ dẫn bằng mã bài đăng (`@verifier kiểm tra #4 và đối chiếu contract ở #1`), **không copy-paste lặp lại báo cáo**.
-- **Anti-Elaboration Rule**: Đánh giá đầu ra của worker theo tiêu chí gọn, đúng contract — không ưu tiên phương án rườm rà/nhiều lớp trừu tượng hơn nếu bản đơn giản đạt cùng kết quả.
-- Dùng `swarm_wait{since: LAST_SEEN_SEQ}` để ngủ tốn 0 token trong lúc chờ; không poll `read_board` vòng lặp.
-- Nếu worker bị cạn quota model: dùng `swarm{action: "model", name: "<worker>"}` để đổi nóng model giữ nguyên hội thoại (không `kill` rồi tạo lại).
-- Nếu cần tách nhánh điều tra từ một worker đã đọc ấm ngữ cảnh: dùng `fork: "<member>"`.
-
-### Bước 4: Gộp Nhánh (`Land Work`), Kiểm Chứng Cuối & Đóng Swarm
-1. Với các Author chạy trên `workspace: "share"` / `"branch"`: sau khi `@verifier` xác nhận PASS, yêu cầu Author commit gọn trên nhánh làm việc và gộp (merge/cherry-pick) thay đổi về workspace chính **trước khi gọi `kill`** (vì `kill` sẽ xóa workspace riêng đó).
-2. Chạy **1 lệnh kiểm tra biên dịch / lint / scoped test tổng thể cuối cùng** trên workspace chính.
-3. Đăng `[done] <tóm tắt ngắn>` (không chứa dấu `@`) lên bảng tin để `monitor` tự tắt timer đi ngủ, dọn các worker đã hoàn thành nhiệm vụ, và báo cáo kết quả súc tích kèm link file/artifact cho User.
-
----
-
-## 3. Thích Nghi Theo Đặc Thù Dự Án (Workspace Adaptation)
-
-- **Multi-Repo Fullstack (BE + FE độc lập)**: Tách worker theo từng sub-repo (`be-author`, `fe-author`, `verifier`), khóa cứng API DTO/Error Contract ở `#1` (áp dụng `fullstack-api-bridge/SKILL.md`) trước khi code song song, và giao quyền chạy build/test cuối cho duy nhất `verifier`.
-- **Hybrid Swarm + Browser Subagents (QA/UAT quy mô lớn)**: Vì Swarm worker **không có tool `invoke_subagent`** để mở trình duyệt trực tiếp, Coordinator tự chạy `2–3` `browser` subagent (`Model: "flash"`) ghi quan sát thô vào `scratch/obs_<group>.md`; các Swarm worker (`workspace: "inherit"`) đọc song song `obs_*.md` + Spec + codebase để phân loại `[FE]`/`[BE]`/`[Data DB]`/`[OOS/Spec]`. Chỉ **1 tác tử duy nhất (Single-Writer)** được ghi kết quả ra Google Sheets / Bug Tracker (xem `qa-live-testing/SKILL.md`).
+## 3. Workspace Adaptation
+- **Multi-Repo (BE + FE)**: Tách `be-author`/`fe-author`/`verifier`, khóa contract `#1` (`fullstack-api-bridge/SKILL.md`).
+- **Hybrid QA**: Coordinator điều `2–3` `browser` (`Model: "flash"`) -> ghi `scratch/obs_<group>.md` -> Swarm Read-Only (`Hydrogen Low`) đối chiếu Spec/code -> 1 **Single-Writer** ghi Bug Tracker (`qa-live-testing/SKILL.md`).

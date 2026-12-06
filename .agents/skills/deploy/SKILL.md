@@ -1,8 +1,6 @@
 ---
 name: deploy
-description: >-
-  Quy trình triển khai ứng dụng lên Staging/Production (Pre-flight Checklist,
-  Build, Deploy lên Vercel/Railway/Fly.io/Docker, Health Check và Rollback an toàn).
+description: "[check | preview | production | rollback] Pre-flight, cân build (chặn .map), deploy & rollback an toàn."
 ---
 
 # /deploy — Production & Preview Deployment
@@ -19,6 +17,7 @@ description: >-
 
 ### 1. Pre-Deployment Checklist
 - **Code & Build**: Typecheck / Lint / Build cục bộ sạch lỗi (`0 errors`).
+- **Build Weight & Source-Map Gate**: Kiểm tra thư mục output (`dist/`, `build/`, `.next/`, `target/release/`, `bin/Release/`): chặn `.map` source maps lọt lên production (lộ source & phình gói), rà top file nặng bất thường và asset đóng gói trùng (dùng `/shrink weigh` khi cần).
 - **Security**: Không lộ biến nhạy cảm cứng trong repo; file `.env.example` và cấu hình biến môi trường đã khớp.
 - **Approval Gate**: Xác nhận rõ môi trường đích với User trước khi chạy lệnh deploy thật.
 

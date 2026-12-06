@@ -1,9 +1,6 @@
 ---
 name: reframe
-description: >-
-  Quét điểm mù kỹ thuật (Tech stack, Version, Kiến trúc, Ràng buộc, Scope/OOS và
-  YAGNI) rồi tái cấu trúc yêu cầu thô thành Sandwich Technical Prompt chặt chẽ
-  trước khi thực thi.
+description: "Quét điểm mù (stack, version, kiến trúc, OOS, YAGNI) và cấu trúc hóa yêu cầu thô thành Sandwich Prompt."
 ---
 
 # /reframe — Technical Blind-Spot Scan & Sandwich Prompting
@@ -23,5 +20,5 @@ Biến một ý tưởng ngắn hoặc yêu cầu còn mơ hồ thành đặc t�
 3. **Hỏi Làm Rõ Ngắn Gọn (2–4 Câu Trực Diện)** nếu thông tin quyết định chưa tồn tại trong codebase.
 4. **Xuất Sandwich Technical Prompt & Đề Xuất Chế Độ Chạy**:
    - **Top (Guardrails & Strictness)**: Mức độ chặt chẽ (`Ultra-Strict` cho DB migration/security/public API contract; `Baseline` cho tính năng chuẩn; `Creative` cho mẫu giao diện) + các file đóng băng cấm chạm vào.
-   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song từ Data/Contract -> Core Logic -> Integration/Verify, kèm gợi ý tầng điều phối (`Direct Scalpel` hay `Native Swarm`).
+   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song từ Data/Contract -> Core Logic -> Integration/Verify, kèm gợi ý tầng điều phối (`Direct Scalpel`, `run_workflow` hay `/swarm`).
    - **Bottom (Safety & Verification Gate)**: Điều kiện nghiệm thu biên dịch/lint/test ngắn gọn trước khi hoàn tất.
