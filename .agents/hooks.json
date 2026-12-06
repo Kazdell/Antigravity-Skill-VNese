@@ -18,7 +18,7 @@
     "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "write_file",
+        "matcher": "write_file|edit_file",
         "hooks": [
           {
             "type": "command",
@@ -40,11 +40,26 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "run_command",
+        "matcher": "run_command|read_file|write_file|edit_file|invoke_subagent|run_workflow|search_web|mcp_.*",
         "hooks": [
           {
             "type": "command",
             "command": "node ./hooks/context-guard.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "workspace-no-bom": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/no-bom.js",
             "timeout": 5
           }
         ]

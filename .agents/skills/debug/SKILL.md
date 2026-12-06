@@ -1,8 +1,6 @@
 ---
 name: debug
-description: >-
-  Điều tra và sửa lỗi có hệ thống (Sherlock Mode <= 3 files -> Loại trừ giả
-  thuyết bằng bằng chứng -> Sửa đúng nguyên nhân gốc -> Kiểm chứng không hồi quy).
+description: "Điều tra & sửa lỗi gốc theo hệ thống: Sherlock <= 3 files, loại trừ giả thuyết bằng bằng chứng & verify."
 ---
 
 # /debug — Systematic Root-Cause Debugging

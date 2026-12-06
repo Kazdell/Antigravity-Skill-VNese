@@ -53,6 +53,7 @@ Trước khi viết mới hoặc tách abstraction, đi tuần tự qua 5 nấc:
   3. **CẤM Speculative Abstractions**: Không thêm interface/trait/wrapper hay tham số "dự phòng tương lai" cho logic chỉ dùng 1 nơi.
   4. **CẤM nuốt lỗi hoặc `unwrap()`/`panic!` bừa bãi**: Mọi lỗi nghiệp vụ phải trả qua hệ thống lỗi miền chuẩn.
   5. **CẤM bẻ cong Production Code vì Test sai**: Test mock sai hợp đồng thì sửa test, không nhét nhánh phòng thủ rác vào production code.
+- **Duplicate Consolidation**: Khi bắt gặp code clone (cùng thân hàm, khác tên/format), giữ 1 bản chuẩn và đổi caller với diff nhỏ nhất; bảo toàn số lượng test (`tests_after >= tests_before`). Tỉa toàn repo -> dùng `/shrink`.
 
 ---
 

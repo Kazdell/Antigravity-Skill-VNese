@@ -1,67 +1,29 @@
 ---
 name: qa-live-testing
-description: >-
-  Quy trình kiểm thử QA/UAT thực chiến 6 bước trên môi trường DEV/Staging kết hợp
-  Hybrid Swarm + Browser Subagents: Circuit Breaker 502, cô lập dữ liệu test,
-  phân loại nguyên nhân 4 nhãn ([FE]/[BE]/[Data DB]/[OOS]) và Single-Writer lên Bug Tracker.
+description: "[sweep | uat] QA/UAT web thực chiến: Playwright CLI Sweep song song (> 3 routes) & Hybrid Swarm UAT."
 ---
 
-# /qa-live-testing — Live Environment QA/UAT & Hybrid Swarm Testing SOP
+# /qa-live-testing — Playwright CLI Sweep & Live QA/UAT
 
-Quy trình kiểm thử chức năng thực tế (UI + Network + Console) trên môi trường DEV/Staging, đối chiếu Spec/SRS + mã nguồn cục bộ và ghi nhận kết quả an toàn lên Bug Tracker / Google Sheets.
+## 0. Chọn Chế Độ (Playwright-First Gate)
+| Chế độ | Khi nào dùng | Công cụ chính |
+|---|---|---|
+| **`sweep` *(Ưu tiên Tầng 1)*** | Quét `>= 3` routes, trang trắng, `pageerror`, `console.error`, API `>= 400`, verify sau fix. | **Global Playwright CLI** (`--workers=4..6`, `.tmp-audit/*.cts` + `NODE_PATH`) — cấm dùng `browser` subagent quét từng route. |
+| **`uat` *(Tầng 2)*** | Nghiệp vụ tương tác phức tạp theo Spec, soi pixel hẹp, web ngoài (Sheets/Jira). | `browser` subagent (`Model: "flash"`) + Hybrid Swarm đọc `obs_*.md` (sau khi `sweep` sạch). |
 
----
+## 1. Chế Độ `sweep` (5 Bước — nạp mẫu [references/playwright-sweep-template.md](./references/playwright-sweep-template.md))
+1. **Router & Cô lập `.tmp-audit/`**: Lấy route tĩnh + động (ID thật từ API/fixture, cấm bịa ID). Cấm `npm i -D @playwright/test`; dùng `./node_modules/.bin/playwright.cmd` hoặc Global Playwright (`$env:NODE_PATH = (npm root -g)`) + file `.cts`. Ghi `.tmp-audit/` vào `.git/info/exclude`.
+2. **Auth 1x & Anti-False-Positive**: Tách `auth.setup.cts` lưu `.tmp-audit/storageState.json` (acc từ env var). Tắt `video`/`trace`, `screenshot: 'only-on-failure'`; chờ `networkidle` + root không rỗng + `CRASH_TEXT_RE`; lọc nhiễu `favicon.ico`, 3P, `401/403` chủ đích.
+3. **Circuit Breaker & Chạy Song Song**: Probe 1 route gốc trước — nếu `502`/`503`/CORS vỡ diện rộng -> **DỪNG (`CIRCUIT_BREAKER_OPEN`)**. Chạy `--workers=4..6` (`Select-Object -Last 35`), chỉ đọc `.tmp-audit/error-report.md` (tối đa 1–2 ảnh khi `< 150k` tokens và lỗi layout).
+4. **Phân loại `[FE]/[BE]/[Data DB]` trước khi sửa**: Cấm chạm vùng đóng băng (`shared/ui/`, `core/`, `src/scss/`). `<= 5` files 1 domain -> `edit_file` trực tiếp; `> 5` files đa phân hệ -> `/orchestrate` (Swarm).
+5. **Re-Verify & Cleanup**: Chạy lại sweep xác nhận **0 `pageerror` / 0 `console.error` / 0 HTTP `>= 400`**, rồi xóa `.tmp-audit/` nếu không cần giữ báo cáo.
 
-## 1. SOP Kiểm Thử Chuẩn (6 Bước)
-
-### Bước 1 — Chốt Phạm Vi & Ngắt Mạch Sức Khỏe (Circuit Breaker)
-1. Xác nhận rõ với người dùng: danh sách màn hình/quy trình cần test, ma trận vai trò/tài khoản, môi trường mục tiêu, và đích xuất kết quả (bảng duyệt nháp hay ghi trực tiếp lên Google Sheets / Jira).
-2. **Circuit Breaker (Bắt buộc trước khi chạy hàng loạt)**: Kiểm tra endpoint sức khỏe hoặc mở màn hình danh sách đầu tiên trên trình duyệt. Nếu API trả **HTTP 502/503 diện rộng** hoặc lỗi CORS hệ thống (`PreflightMissingAllowOriginHeader`), **DỪNG test ngay lập tức** và báo người dùng khởi động lại môi trường — tuyệt đối không cố chạy tiếp hoặc log bug giả.
-
-### Bước 2 — Đồng Bộ Spec/SRS & Kéo Snapshot Tracker Live
-1. Xác nhận dùng đúng phiên bản Spec/SRS dành cho kiểm thử (không nhầm bản nháp cũ).
-2. Trước khi bắt đầu test, kéo **snapshot live** của Bug Tracker / Google Sheets (danh sách bug hiện có + bảng testcase) để nắm bối cảnh và chống báo trùng.
-
-### Bước 3 — Kiểm Thử Thực Tế (UI + Network + Console) & Cô Lập Dữ Liệu
-1. Dùng `browser` subagent (`Model: "flash"`, tối đa **2–3 trình duyệt song song**) thao tác luồng người dùng thực tế, chuyển đổi đúng ma trận vai trò/quyền, ghi nhận đầy đủ: hành vi UI, toast/thông báo, HTTP status/payload lỗi, console error.
-2. **Vệ sinh ảnh & Prompt Cache (`> 150k` Image Hygiene)**: Giữ ảnh chụp màn hình bên trong `browser` subagent và chỉ xuất quan sát dạng **text** ra `scratch/obs_<nhóm>.md`. Phiên chính (nhất là khi đã `>= 150k` token) và Swarm workers **không nạp hàng loạt ảnh `.png`/`.jpg`/`.webp`** để tránh vỡ KV-cache và tăng TTFT `3–7×`; chỉ đọc trực tiếp `1–2` ảnh khi `< 150k` token nếu thật sự cần đối chiếu pixel.
-3. **Cô lập dữ liệu test (Data Isolation)**:
-   - Đặt tiền tố rõ ràng cho mọi bản ghi tạo ra (VD: `[TEST-QA-<tên-luồng>]`).
-   - Khi chạy nhiều luồng song song, tách riêng kỳ/danh mục/nhóm đối tượng để không giẫm chân nhau.
-   - **Dọn sạch 100% dữ liệu nháp test** sau khi kiểm thử xong; tuyệt đối không sửa/xóa dữ liệu thật hoặc dữ liệu mẫu của người khác.
-
-### Bước 4 — Đối Chiếu Spec & Mã Nguồn: Phân Loại Nguyên Nhân 4 Nhãn
-Đối chiếu quan sát thực tế với tài liệu Spec (`BR-*`, `MSG-*`, danh sách `OOS`) và tra nhanh mã nguồn cục bộ (có thể dùng `code-index` / `mem0-brain`) để gán đúng 1 trong 4 nhãn:
-
-| Nhãn | Ý nghĩa | Hành động |
-| --- | --- | --- |
-| **`[FE]`** | Lỗi giao diện, validation client, mapping DTO/adapter, route/menu | Log Bug kèm màn hình, payload, file FE nghi vấn |
-| **`[BE]`** | Lỗi API, business rule, HTTP status, phân quyền/phạm vi dữ liệu | Log Bug kèm endpoint, status, `curl` tái hiện, file BE nghi vấn |
-| **`[Data DB]`** | Thiếu dữ liệu seed/danh mục/cấu hình trên môi trường test | Log Issue môi trường, không đổ lỗi nhầm cho code |
-| **`[OOS/Spec]`** | Tính năng cố ý bỏ theo danh sách Out-of-Scope hoặc đúng thiết kế Spec | **Không log bug sai**; ghi chú rõ căn cứ Spec |
-
-> **Kỷ luật Read-Only Codebase khi đang QA:** Trong phiên QA test, **KHÔNG** tự ý sửa mã nguồn dự án và **KHÔNG** tự chạy build/test/deploy; chỉ thu thập bằng chứng để bàn giao cho luồng Dev xử lý riêng.
-
-### Bước 5 — Lọc Trùng Live & Ghi Kết Quả Theo Cơ Chế Single-Writer
-1. **Refresh snapshot live ngay trước khi ghi**: Loại bỏ mọi bug trùng với tracker hiện có hoặc trùng chéo giữa các luồng test song song.
-2. **Format mô tả Bug chuẩn**:
-   - `Hiện trạng`: hành vi sai thực tế, toast, HTTP status, lỗi console.
-   - `Mong muốn (Spec/BR/MSG)`: hành vi đúng theo đặc tả.
-   - Kèm tài khoản test, bước tái hiện ngắn gọn, và lệnh `curl` (nếu là lỗi API).
-3. **Quy tắc ghi an toàn (Single-Writer)**:
-   - Chỉ **duy nhất 1 tác tử** (Coordinator hoặc 1 `bug-verifier`) được phép ghi vào Google Sheets / Bug Tracker — cấm nhiều worker ghi song song gây trùng dòng hoặc lệch hàng.
-   - **Chỉ `append`** bug mới vào cuối danh sách; tuyệt đối không sửa/xóa dòng bug lịch sử, không ghi đè cột đề mục hoặc dòng tiêu đề nhóm trong bảng testcase.
-
-### Bước 6 — Đọc Lại Xác Minh (Read-Back) & Báo Cáo
-1. Đọc lại phần đuôi Bug Tracker và vùng dòng testcase vừa cập nhật để xác minh khớp 100% hàng/cột.
-2. Trả báo cáo ngắn gọn cho người dùng: phạm vi đã test, tổng `Pass`/`Fail`, danh sách bug mới append kèm phân loại `[FE]`/`[BE]`/`[Data DB]`, và link trực tiếp tới tracker/báo cáo.
-
----
-
-## 2. Mô Hình Điều Phối Hybrid Swarm + Browser Subagents
-
-Khi phạm vi QA lớn (nhiều phân hệ / hàng chục usecase cần kiểm thử và phân tích song song):
-- Do worker trong Native Swarm **không gọi trực tiếp `invoke_subagent`** để mở trình duyệt, áp dụng mô hình **Hybrid**:
-  1. **Coordinator (Agent chính)**: Trực tiếp điều phối `2–3` **`browser` subagents (`Model: "flash"`)** thao tác UI/Network trên môi trường DEV và lưu quan sát thô vào `<artifact_dir>/scratch/obs_<nhóm>.md`.
-  2. **Swarm Workers (`workspace: "inherit"`, Read-Only)**: Đọc song song các file `obs_<nhóm>.md` + tài liệu Spec + mã nguồn cục bộ để thẩm định từng case, phân loại `[FE]`/`[BE]`/`[Data DB]`/`[OOS/Spec]` và lập bảng `Pass`/`Fail` chi tiết.
-  3. **Single-Writer Gate**: Coordinator (hoặc 1 `bug-verifier` duy nhất) gom kết quả đã lọc trùng từ Swarm, thực hiện 1 lượt ghi batch sạch sẽ và xác minh read-back.
+## 2. Chế Độ `uat` (6 Bước + Hybrid Browser & Swarm)
+1. **Scope & Circuit Breaker**: Chốt màn hình, ma trận vai trò, môi trường, đích xuất. Mở endpoint/màn đầu tiên — nếu `502/503` hoặc CORS preflight vỡ -> **DỪNG ngay**, cấm log bug giả.
+2. **Spec & Live Snapshot**: Đúng version Spec; kéo snapshot Bug Tracker / Google Sheets hiện có để chống báo trùng.
+3. **Test Thực Tế & Cache Hygiene**: Tối đa `2–3` `browser` subagent (`Model: "flash"` — hoặc gom nhiều luồng bằng `run_workflow`). Lưu ảnh trong subagent, chỉ xuất text ra `scratch/obs_<nhóm>.md` (**phiên chính `>= 150k` & Swarm workers cấm nạp ảnh**). Lưu ý Antigravity App: tải file sẽ dừng chờ user duyệt (`v2.31+`), `<iframe>` khác origin tải ở trạng thái signed-out và ẩn khỏi snapshot/screenshot trừ khi target rõ (`v2.32+`), tab do agent mở tự mute (`v2.38+`). Đặt prefix `[TEST-QA-<luồng>]`, tách dữ liệu theo luồng và dọn sạch 100% sau test.
+4. **Phân Loại 4 Nhãn (Read-Only Codebase khi QA)**:
+   - `[FE]` (UI/DTO/route) | `[BE]` (API/BR/auth/status + `curl`) | `[Data DB]` (thiếu seed/config môi trường) | `[OOS/Spec]` (ngoài phạm vi/đúng Spec -> không log bug). Cấm tự sửa code/build/deploy trong phiên QA.
+5. **Lọc Trùng & Single-Writer**: Refresh snapshot trước khi ghi. Format bug: `Hiện trạng` + `Mong muốn (Spec/BR/MSG)` + account + bước tái hiện/`curl`. Duy nhất **1 tác tử** ghi vào tracker, **chỉ `append`** cuối bảng (không sửa/xóa dòng cũ).
+6. **Read-Back & Báo Cáo**: Đọc lại đuôi tracker xác minh khớp hàng/cột; báo tổng `Pass`/`Fail`, bug mới kèm `[FE]/[BE]/[Data DB]` và link.
+- **Hybrid Quy Mô Lớn**: Coordinator điều phối `browser` (`Model: "flash"`) -> ghi `obs_*.md` -> Swarm Read-Only (`workspace: "inherit"`, `model: "Gemini 4 Hydrogen (Low)"`, hoặc `Medium` cho `bug-verifier`) thẩm định & lọc trùng -> Single-Writer ghi batch + read-back.

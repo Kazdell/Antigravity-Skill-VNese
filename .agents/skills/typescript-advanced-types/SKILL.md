@@ -1,7 +1,7 @@
 ---
 version: 4.1.0-fractal
 name: typescript-advanced-types
-description: Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, and utility types for building type-safe applications. Use when implementing complex type logic, creating reusable type utilities, or ensuring compile-time type safety in TypeScript projects.
+description: "TypeScript advanced type utilities (generics, conditional, mapped, template literal types) for compile-time type safety."
 ---
 
 # TypeScript Advanced Types

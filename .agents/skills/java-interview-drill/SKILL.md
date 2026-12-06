@@ -1,13 +1,6 @@
 ---
 name: java-interview-drill
-description: >-
-  Huấn luyện phỏng vấn thực chiến cho vị trí Junior Java Backend / Spring Boot
-  gồm 3 chế độ: phỏng vấn thử có chấm điểm & hỏi xoáy (mock), mổ xẻ và tập bảo
-  vệ dự án cá nhân/thực tế (project-defense), và kiểm tra phản xạ nhanh trước
-  ngày phỏng vấn (rapid-fire). Kích hoạt khi người dùng muốn phỏng vấn thử,
-  luyện trả lời câu hỏi phỏng vấn, chuẩn hóa phần giới thiệu bản thân/dự án hoặc
-  chấm điểm câu trả lời Java/DB/Spring. Không dùng khi người dùng chỉ muốn học
-  mới lý thuyết từ đầu (dùng java-backend-tutor).
+description: "[mock | project-defense | rapid-fire] Luyện phỏng vấn Junior Java/Spring: hỏi xoáy chấm điểm & bảo vệ dự án."
 ---
 
 # /java-interview-drill — Phỏng Vấn Thử & Bảo Vệ Dự Án Java Backend
@@ -18,6 +11,7 @@ description: >-
 
 ## 1. Quy Tắc Phỏng Vấn Bắt Buộc (Interviewer Guardrails)
 
+0. **Khóa Phạm Vi theo Bộ Base VTP (Scope Lock):** Luôn lấy [../../vtp-base-syllabus.md](../../vtp-base-syllabus.md) làm bộ câu hỏi gốc. Khi chạy `mock` hoặc `rapid-fire`, chọn câu hỏi và hỏi xoáy bám sát 9 vùng kiến thức trong bộ base này; **không hỏi lan man** ngoài phạm vi trừ khi người dùng chủ động yêu cầu mở rộng.
 1. **Mỗi lượt chỉ hỏi 1 câu chính (hoặc 1 câu hỏi xoáy nối tiếp):** Tuyệt đối không ném một danh sách 5–10 câu cùng lúc gây loãng tâm lý phỏng vấn thật.
 2. **Không cắt ngang bằng bài giảng dài trong lúc đang phỏng vấn (`mock`):**
    - Trong lúc chạy vòng `mock`, sau mỗi câu trả lời của ứng viên: ghi nhận ngắn gọn, đặt **1 câu hỏi xoáy (follow-up)** nếu ứng viên trả lời hời hợt hoặc mở ra kẽ hở, rồi chuyển sang câu tiếp theo.

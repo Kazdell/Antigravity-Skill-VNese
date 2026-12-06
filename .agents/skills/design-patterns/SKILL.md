@@ -1,9 +1,6 @@
 ---
 name: design-patterns
-description: >-
-  Mẫu thiết kế thực dụng (Builder, Factory, Strategy, Template Method,
-  Decorator/Middleware), ranh giới DDD (Bounded Context, Aggregate, Value Object,
-  ACL) và cảnh báo chống Patternitis khi thiết kế hoặc refactor mã nguồn.
+description: "Áp dụng mẫu thiết kế thực dụng (Builder/Factory/Strategy/Decorator), ranh giới DDD và chống Patternitis khi thiết kế/refactor."
 ---
 
 # /design-patterns — Pragmatic Design Patterns & DDD Guardrails
