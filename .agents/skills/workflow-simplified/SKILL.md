@@ -1,9 +1,6 @@
 ---
 name: workflow-simplified
-description: >-
-  Quy trình làm việc 3 bước tinh gọn (Yêu cầu -> Đề xuất kèm Cảnh báo thay đổi ->
-  Thực thi & Kiểm chứng), tích hợp sẵn Change Policy (change-policy), mẫu đề
-  xuất phản hồi (response-template) và mẫu theo dõi công việc (task-template).
+description: "Quy trình 3 bước tinh gọn (Yêu cầu -> Đề xuất + Cảnh báo -> Thực thi & Verify) kèm Change Policy."
 ---
 
 # /workflow-simplified — Quy trình 3 Bước & Chính sách Thay đổi (REA + Reconstruction)

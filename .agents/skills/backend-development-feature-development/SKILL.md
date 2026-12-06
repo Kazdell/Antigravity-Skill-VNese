@@ -1,7 +1,7 @@
 ---
 version: 4.1.0-fractal
 name: backend-development-feature-development
-description: "Orchestrate end-to-end backend feature development from requirements to deployment. Use when coordinating multi-phase feature delivery across teams and services."
+description: "Orchestrate end-to-end backend feature delivery from requirements to deployment across services."
 ---
 
 Orchestrate end-to-end feature development from requirements to production deployment:

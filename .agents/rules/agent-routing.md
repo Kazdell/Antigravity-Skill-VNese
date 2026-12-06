@@ -1,39 +1,19 @@
 ---
 trigger: model_decision
-description: "When routing code generation, architecture, security, or multi-domain tasks to domain skills, shared DNA, or Native Swarm workers."
+description: "Route coding, architecture, security, or multi-domain tasks to domain skills, shared DNA, or Native Swarm."
 ---
 
-# AGENT & SKILL ROUTING PROTOCOL
+# AGENT & SKILL ROUTING
 
-> **Goal**: Enforce streamlined Tri-Part Linkage (Domain Role -> Shared DNA -> Skills) and 3-Tier Teamwork routing without dead-path lookups.
-
-## 1. Streamlined Routing Workflow
-
-For non-trivial coding, architecture, or QA/review tasks, execute BEFORE mutating code:
-
-1. **INTENT TRANSPARENCY & RISK ASSESSMENT:**
-   - Locate the task within **Goal -> Analyze -> Act -> Observe**.
-   - If High-Risk / Irreversible (DB schema migration, public API break, design system change, file deletion), **HALT AND PROMPT FOR HUMAN APPROVAL GATE** before touching files.
-
-2. **TEAMWORK TIER & ROLE SELECTION:**
-   - `<= 5` files (single domain): Execute directly (Tier 0).
-   - `2–3` independent read-only lookups (large input -> small answer only): Use `invoke_subagent` scouts (Tier 1).
-   - `> 5` files, multi-domain, or Author <-> Verifier workflow: Read `.agents/skills/orchestrate/SKILL.md` and `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md`, then **explicitly invoke the `swarm` tool** (do NOT fall back to `invoke_subagent`) with job-named workers (`backend`, `frontend`, `qa-analyst`, `verifier`, `monitor`).
-
-3. **DNA & SKILL LOADING (ON-DEMAND ONLY):**
-   - Query `.agents/.shared/SHARED_INDEX.md` (if present) and `.agents/skills/SKILL_INDEX.md` to locate only the exact standard/skill needed.
-   - Read `.agents/skills/<skill-name>/SKILL.md` directly. **Never scan the entire `skills/` directory.**
-   - For familiar repos, project ADRs/gotchas recall, or hybrid `file:line` lookup, load `.agents/skills/mem0-brain/SKILL.md` (or `.agents/skills/code-index/SKILL.md`).
-
-4. **AUDITABILITY:**
-   - Upon completing code mutations, output a concise Audit Trail summary with verified lint/compile/test status.
-
----
-
-## 2. Execution Standards
-
-- **No Guessing**: Never infer hidden business rules or undocumented API contracts; verify in codebase/specs or ask the User.
-- **CoT & ToT Reasoning**:
-  - **CoT (Bug Fixes / `/debug`)**: Symptom -> 2+ Hypotheses -> Evidence Elimination -> Root-Cause Fix.
-  - **ToT (Architecture / `/plan`)**: Evaluate 2–3 candidate approaches against Complexity, Risk, and Maintenance; prune suboptimal paths before coding.
-  - **Playwright-First Web QA**: Khi kiểm tra `>= 3` màn hình, trang trắng, lỗi console hoặc HTTP `>= 400` trên ứng dụng web local/DEV, **ưu tiên dùng Global Playwright CLI Sweep (`/qa-live-testing` chế độ `sweep`) trước khi gọi `browser` subagent** (`browser` chỉ dùng cho UAT tương tác sâu, soi pixel hẹp hoặc thao tác web ngoài).
+1. **Risk Gate**: Với thay đổi rủi ro cao / khó đảo ngược (DB migration, breaking API, đổi Design System, xóa file), **dừng xin duyệt trước** khi sửa.
+2. **3-Tier Selection**:
+   - `<= 5` files (1 domain): Làm trực tiếp (Tier 0).
+   - `2–3` read-only lookups (input lớn -> answer nhỏ): `invoke_subagent` (`Model: "flash"` / `"flash_lite"`, Tier 1).
+   - `> 5` files / multi-domain: mặc định đọc `run-workflow/SKILL.md` dùng `run_workflow` (`parallel`/`pipeline`) khi fan-out độc lập mà không có `/swarm`; khi có `/swarm` hoặc cần phối hợp board Author<->Verifier đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` gọi `swarm` (`backend`, `frontend`, `qa-analyst`, `verifier`, `monitor`).
+3. **On-Demand Lookup**: Tra `.agents/.shared/SHARED_INDEX.md` (nếu có) & `.agents/skills/SKILL_INDEX.md` -> đọc thẳng `.agents/skills/<skill>/SKILL.md` (cấm quét cả `skills/`). Cần recall ADR/gotcha hoặc tra `file:line` -> dùng `mem0-brain` / `code-index`.
+4. **Reasoning & Web QA**:
+   - **CoT (`/debug`)**: Symptom -> 2+ giả thuyết -> loại trừ bằng chứng -> sửa gốc.
+   - **ToT (`/plan`)**: So 2–3 phương án theo Complexity/Risk/Maintenance trước khi code.
+   - **Playwright-First**: Quét `>= 3` màn hình, trang trắng, console/HTTP `>= 400` trên web DEV/local -> chạy `/qa-live-testing` (`sweep`) trước khi gọi `browser` subagent.
+5. **Audit Trail**: Kết thúc kèm tóm tắt trạng thái lint/compile/test đã xác minh. Không tự suy đoán business rules hoặc API contract ẩn.
+6. **Java / Spring Boot 4 Routing (`java` Branch)**: Tra **TIER 2B** trong `SKILL_INDEX.md` (`ttpmvt-architecture`, `vauthz-authorization`, `spring-boot-patterns`, `jpa-patterns`, `kafka-patterns`, `quartz-scheduler`, `excel-export`, `vault-secrets`, `code-quality`).

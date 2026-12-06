@@ -15,6 +15,7 @@
 | `debug` | Debugging, root cause analysis, fix errors | Bug fix, error investigation |
 | `test` | Test writing: unit, integration, E2E | Write tests, TDD, test coverage |
 | `audit` | Unified 4-mode gate with Mode Lock: `/audit` (diff+Frozen DS), `/audit mr [lite\|deep]` (Read-Only Git, blame, conflict-loss, `pr_analyzer.py`), `/audit security` (OWASP Top 10:2025 + CWE), `/audit fix\|clean` (Deep Modules, Ponytail Ladder, Comment Hygiene) | Code/PR review, release gate, OWASP security scan, surgical refactor |
+| `shrink` | Test-gated codebase pruning (`scan` Read-Only, `cut`/`fix` Batch-then-Bisect + Cascade + Duplicate merge, `weigh` build/source-map audit; CLI/MCP `shrink-anything` or Pure-Agent Mode) | Prune dead code/files/deps/assets, merge code clones, check build weight |
 | `qa-live-testing` | Playwright-first parallel CLI Route Sweep (`sweep`: global Playwright + `.tmp-audit/`, Circuit Breaker 502, `[FE]/[BE]/[Data DB]` triage) + 6-step Hybrid Swarm UAT (`uat`) & Single-Writer bug logging | Multi-route web sweep, DEV/Staging UAT, console/API regression QA |
 | `code-index` | Zero-daemon semantic code indexing, Multi-Repo Atlas & search (`mem0-v2` + `semble`) | Locate code across large multi-service / monorepo projects |
 | `repomix-pack` | Export targeted, secret-safe code packs via PowerShell `repomix` strictly for Gemini Web App / external LLMs (never replace IDE `code-index`) | Pack module/contract context to upload to Gemini Web skills |
@@ -53,6 +54,22 @@
 | `logging-patterns` | Structured logging patterns | Add logging, observability |
 | `docker-deploy` | Docker containerization & deployment | Dockerize app, CI/CD deploy |
 | `design-patterns` | Software design patterns (GoF, SOLID, DDD) | Architecture decision, pattern selection |
+
+---
+
+## TIER 2B — Java 21 / Spring Boot 4 / Core Enterprise
+
+| Skill Folder | Description | When to Use |
+|---|---|---|
+| `ttpmvt-architecture` | Spring Boot 4 + Java 21 + Core layered flow (`Controller -> Action/Service -> MapStruct -> JPA Repo -> BaseEntity, PagedData, ResponseFactory`) | Build or review Java Spring services in Core/TTPMVT |
+| `vauthz-authorization` | Dynamic authorization via `@VauthzCheck`/`@VauthzBulkCheck`, `VauthzService`, `UserKeyProvider`, PDP + Vault | Implement or audit endpoint/method permissions |
+| `spring-boot-patterns` | `@RequiredArgsConstructor` DI, Core exception/response/security/Vault & composite Gradle build | Spring Boot configuration, DI & module wiring |
+| `jpa-patterns` | JPA/Hibernate 7 on MariaDB (`BaseEntity` UUID, `@SQLRestriction("deleted = 0")`, anti-N+1, `PagedData`) | Design entities, JPA Specifications & queries |
+| `kafka-patterns` | `BaseProducerService<T>` with env topic prefix, `@KafkaListener` consumer & error handling | Implement Kafka producers/consumers |
+| `quartz-scheduler` | Hybrid Quartz (`quartz.enabled`, Core JDBC job-store + Liquibase `QRTZ_*`, business Job/Trigger) | Schedule recurring/persistent background jobs |
+| `excel-export` | Excel `.xlsx` export via `DynamicExportColumn` + `DynamicExportUtils` or Core `ExcelUtils` (`@ExcelColumn`) | Implement reports or data exports |
+| `vault-secrets` | HashiCorp Vault (`spring.config.import: vault://secret/...`), `vault kv`, token -> AppRole | Configure Spring Cloud Vault secrets |
+| `code-quality` | Java/Core clean code, Zero Defensive Redundancy & SonarQube rule fixes (`S2259`, `S6809`, `S107`, `S5778`) | Clean code review, refactor & Sonar fix |
 
 ---
 

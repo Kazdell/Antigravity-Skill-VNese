@@ -1,10 +1,6 @@
 ---
 name: repomix-pack
-description: >-
-  Đóng gói mã nguồn có chọn lọc bằng Repomix qua PowerShell để tạo file ngữ cảnh
-  gọn, sạch secret dùng riêng cho Gemini Web App hoặc LLM ngoài. CHỈ kích hoạt
-  khi người dùng yêu cầu đóng gói/xuất code gửi lên Gemini Web hoặc LLM ngoài;
-  CẤM dùng thay cho code-index, Mem0 v2 hoặc Direct Locus Jump trong IDE.
+description: "Đóng gói code chọn lọc sạch secret bằng Repomix gửi Gemini Web/LLM ngoài (chỉ chạy khi User yêu cầu)."
 ---
 
 # /repomix-pack — Đóng Gói Ngữ Cảnh Cho Gemini Web App (`pwsh` + Repomix)
