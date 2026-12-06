@@ -1,9 +1,6 @@
 ---
 name: document
-description: >-
-  Viết và đồng bộ tài liệu kỹ thuật khớp 100% mã nguồn thực tế: Doc comments
-  (Rustdoc/XML Docs/JSDoc/Docstrings), OpenAPI/Swagger annotations, tài liệu
-  kiến trúc Markdown và Blueprint tự động sinh README.md chuẩn.
+description: "Viết và đồng bộ Doc comments, OpenAPI/Swagger annotations, Markdown docs và README.md khớp 100% mã nguồn."
 ---
 
 # /document — Technical Documentation, API Spec & README Blueprint

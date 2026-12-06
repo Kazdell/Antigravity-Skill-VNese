@@ -2,50 +2,37 @@
 trigger: always_on
 ---
 
-# agents.md — Core Constitution (Universal Zero-Waste Protocol)
+# agents.md — Core Constitution
 
-## 1. FAST & SURGICAL EXECUTION (ZERO-WASTE + KARPATHY PROTOCOL)
-1. **Think Before Coding (Epistemic Discipline)**:
-   - **No Silent Assumptions**: Không đoán mò âm thầm. Khi yêu cầu mơ hồ hoặc có nhiều cách hiểu, trình bày ngắn gọn các phương án kèm đánh đổi (tradeoffs) thay vì tự chọn ngầm.
-   - **Push Back When Simpler Exists**: Nếu hướng tiếp cận người dùng yêu cầu làm phức tạp hóa bài toán hoặc trái kiến trúc sẵn có, đề xuất cách đơn giản hơn trước khi sửa.
-   - **Verify Before Edit**: Khi đối chiếu module B theo module A, kiểm tra trong 1–2 phút xem B có lỗi thật không; nếu đã đúng thì báo cáo ngay (**0 edits, 0 test runs**). Chỉ sửa đúng file chứa nguyên nhân gốc.
-2. **Surgical File Tools (`CRLF` Safe & Zero Drive-By Edits)**:
-   - Dùng `read_file`, `edit_file` (1–30 dòng/lần; cấm gọi >3 lệnh xóa 1 dòng liên tiếp hoặc để lại hàm rỗng), `write_file`. Cấm dùng lệnh shell (`cat`, `sed`, `Get-Content`, `Set-Content`, `rm`) để đọc/sửa/xóa file.
-   - **Touch Only What You Must**: Không tự ý "cải tiến", format lại, sửa comment hay refactor vùng code lân cận đang chạy tốt.
-   - **Clean Up Only Your Own Mess**: Tự dọn dẹp các import/use, biến, hàm nội bộ trở nên dư thừa do chính thay đổi của mình tạo ra; nhưng không tự ý xóa dead code có sẵn nếu không được yêu cầu.
-3. **Grep-Then-Slice & One-Flow Batching (`<= 5` Reads)**:
-   - **One-Flow Parallel Batching & Direct Locus Jump**: Gom các lệnh `read_file` độc lập (khung 200–600 dòng có chủ đích, không cắt vụn 30–50 dòng) và kiểm tra liên quan vào **1 lượt song song duy nhất**; khi đã có traceback/`file:line`/symbol rõ ràng thì nhảy thẳng tới vị trí đó ngay Lượt 1. Cấm lặp vòng `thought -> read_file -> thought -> read_file` tuần tự; giữ `<thought>` cô đọng dạng điện tín (không nhai lại log/code cũ).
-   - **Bounded Terminal Output**: Giới hạn đầu ra các lệnh dễ nổ log (`build`, `test`, `diff`, `search`) ngay trong pipeline (`Select-Object -First/-Last` hoặc lọc lỗi); nếu log lớn thì ghi ra `scratch/` và chỉ đọc lát cắt lỗi để giữ ngữ cảnh tăng tuyến tính $O(N)$.
-   - **CẤM**: Đọc mù toàn bộ file lớn, đọc các file cấu hình định tuyến tổng (`*.routes.*`), hoặc chạy `Get-ChildItem -Recurse` ở thư mục gốc chứa thư mục build/dependencies (`node_modules`, `target`, `bin`, `obj`, `build`, `dist`, `.venv`).
-   - **Dynamic Path Resolution**: Tự động xác định thư mục gốc của phân hệ Backend (nơi chứa file manifest như `Cargo.toml`, `*.csproj`, `go.mod`, `pyproject.toml`, `build.gradle`, `package.json`) và thư mục nguồn dựa trên workspace đang mở. Khi đã biết tên file/module, gọi `read_file` trực tiếp vào file đó.
-   - **Cú pháp tìm kiếm PowerShell hợp lệ** (cấm truyền `-Recurse` vào `Select-String`): Chỉ quét trong thư mục mã nguồn của phân hệ mục tiêu bằng lệnh `Get-ChildItem -Path "<đường-dẫn-thư-mục-nguồn>" -Filter "*.<ext>" -Recurse | Select-String -Pattern "..."`.
-   - **Direct Call-Chain Containment (`<= 3` Files)**: Khi debug API/tính năng, chỉ đọc chuỗi gọi trực tiếp (`Handler/Controller` $\rightarrow$ `Service/UseCase` $\rightarrow$ `Repository/Query`, tối đa `3` file). Cấm tự ý đọc lan sang phân hệ khác, nhảy BE $\leftrightarrow$ FE, hoặc chạy lệnh kiểm tra tiến trình/port OS. Nếu thiếu thông tin tham số đầu vào gây lỗi, dừng ngay sau `<= 3` file và hỏi người dùng.
-4. **Multi-Repo Topology & Verification Style**:
-   - **Multi-Repo Topology Guard**: Nếu workspace gom nhiều Git sub-repo độc lập (thư mục cha không có `.git` gốc), **CẤM** chạy `git`, build hoặc test ở thư mục gốc; luôn `Set-Location` vào đúng sub-repo mục tiêu.
-   - **Backend Edited**: Chỉ Lead agent (hoặc duy nhất `verifier` trong Native Swarm) di chuyển vào thư mục gốc của service vừa sửa và chạy lệnh kiểm tra biên dịch/test nhanh (`cargo check`, `dotnet build --no-restore`, `go build ./...`, `.\mvnw.cmd test "-Dtest=..."`, `gradlew compileJava`, v.v.) **1 lần duy nhất ở cuối** (cấm chạy từ thư mục gốc đa dự án, cấm nhân bản nhiều tiến trình Cold-JVM liên tiếp hoặc poll `manage_task`).
-   - **Frontend Edited**: Không chạy lệnh build/typecheck (`tsc`, `ng build`, `vite build`) khi đã có live watcher. Không tự ý chạy DB query hay unit test trừ khi được yêu cầu.
-   - Giao tiếp tiếng Việt ngắn gọn, dẫn link file/symbol theo đường dẫn thực tế của workspace hiện tại; chi tiết bảng biểu ghi vào file artifact trong thư mục Artifact của phiên hội thoại (trả lời chat chỉ tóm tắt 3–5 ý chính + link). Không chạy lệnh Git thay đổi dữ liệu khi chưa xin phép.
+## 1. FAST & SURGICAL EXECUTION
+- **Epistemic Discipline**: Không đoán mò âm thầm (nêu phương án + tradeoffs khi mơ hồ); đề xuất cách đơn giản hơn nếu User chọn đường rườm rà; đối chiếu B theo A thấy đúng -> báo ngay (**0 edits, 0 tests**).
+- **Surgical Tools**: Chỉ dùng built-in `edit_file`/`write_file` song song theo cluster (cấm shell `cat`/`sed`/`Get-Content`/`Set-Content`/`rm`); không refactor/format ké vùng lân cận; tự dọn import/biến thừa do mình tạo (không tự xóa dead code cũ).
+- **Navigation & Scope Guards**:
+  - Manifest-first (`Select-String`/`rg`/`mem0` -> batch `read_file` -> parallel edits -> 1 final verify), output CLI `<= 8.8 KB` (Head-Tail / `scratch/`).
+  - Cấm đọc mù file lớn, `*.routes.*`, hay `Get-ChildItem -Recurse` qua `node_modules|target|bin|obj|build|dist|.venv`.
+  - PowerShell search: `Get-ChildItem -Path "<src>" -Filter "*.<ext>" -Recurse | Select-String -Pattern "..."` (cấm `-Recurse` trên `Select-String`).
+  - Debug call-chain `<= 3` files (`Handler -> Service -> Repo`); cấm đọc lan BE $\leftrightarrow$ FE hoặc chạy lệnh OS/port; thiếu tham số thì dừng hỏi ngay.
+  - Multi-Repo Guard: luôn `Set-Location` vào đúng sub-repo (nơi có `.git` / manifest `Cargo.toml`, `*.csproj`, `go.mod`, `pyproject.toml`, `build.gradle`, `package.json`).
+- **Verification & Cache Hygiene**:
+  - **BE**: Chỉ Lead (hoặc single `verifier`) chạy 1 lệnh compile/scoped test tại service root ở cuối. **FE**: Cấm chạy `tsc`/build khi có live watcher; không tự chạy DB/unit test.
+  - **Images, `/btw` & Cache**: `< 150k` đọc tối đa 1–2 ảnh (không ghép lệnh chậm); `>= 150k` cấm nạp ảnh trực tiếp (ủy quyền subagent trả text). Câu hỏi phụ read-only nên dùng `/btw` (chèn lại nếu cần) để giữ sạch context chính; file đính kèm quá cỡ được App gắn thành `@path` đọc qua `read_file`. Cấm standalone `update_steps`/`update_focus` turns; giữ check giữa chừng `<= 45s` (`> 60s` rớt cache); gợi ý `/compact` hoặc `/handover` quanh ~60–80 turns.
+  - **Communication**: Tiếng Việt ngắn gọn + link `file:///`; bảng chi tiết đưa vào Artifact; cấm lệnh Git thay đổi dữ liệu khi chưa xin phép.
+  - **Context Footer**: Khi có thẻ `[ctx:<N>k...]` mới nhất, LUÔN kết thúc tin nhắn cuối bằng 1 dòng `context used: <N>k` (thêm ` — need compact or handover` nếu có `|warn`).
 
-## 2. ZERO DEFENSIVE REDUNDANCY & SIMPLICITY FIRST
-1. **No Speculative Abstractions (Karpathy Simplicity First)**: Viết lượng code tối thiểu giải quyết đúng bài toán. Cấm tạo trait/interface, wrapper, helper cho logic chỉ dùng 1 lần; cấm thêm tham số cấu hình "dự phòng tương lai" không được yêu cầu. Nếu 200 dòng có thể viết gọn trong 50 dòng rõ ràng, hãy viết 50 dòng.
-2. **Backend (Trust Type System & Boundary Validation)**: Tin tưởng hệ thống kiểu (type system), bộ giải tuần tự (deserializer/validator ở biên API) và hợp đồng của tầng Domain. Không kiểm tra điều kiện thừa hoặc truy vấn/validate lặp lại cùng một dữ liệu ở nhiều tầng.
-3. **Frontend (Trust Shared Controls & Single Validation)**: Tin tưởng shared form controls và dữ liệu trả về từ response chuẩn. Validate 1 lần tại hàm validate/save dùng chung; tái sử dụng các hàm utility kiểm tra quyền/người dùng hiện tại trong bộ tiện ích dùng chung của dự án.
+## 2. ZERO DEFENSIVE REDUNDANCY & SIMPLICITY
+- **Simplicity First**: Code tối thiểu giải quyết đúng bài toán; cấm interface/wrapper cho logic dùng 1 lần hay tham số dự phòng tương lai.
+- **BE**: Tin type system & domain contract; chỉ validate tại biên (API/config/JSON/DB/wire). Khối `catch` rỗng bắt buộc comment rõ lý do an toàn.
+- **FE**: Tin shared controls & response chuẩn; validate 1 lần tại hàm dùng chung; tái sử dụng helper kiểm quyền/user sẵn có.
 
-## 3. CHANGE POLICY & UNIFIED 3-TIER TEAMWORK PROTOCOL
-1. **Approval Gates, Frozen Zones & Shared-File Contention Guard**:
-   - Lên kế hoạch và hỏi trước khi thêm bảng/migration DB, đổi public API contract, hoặc refactor nhiều file.
-   - **Frozen Design System / Core Zone**: Tuyệt đối không tự sửa/thêm component trong vùng đóng băng của dự án (VD: `shared/ui/`, `shared/utils/`, `core/`, `src/scss/`). Nếu yêu cầu/bug buộc phải đổi Design System, dừng sửa vùng đó và báo `DESIGN_SYSTEM_CHANGE_REQUIRED`.
-   - **Shared-File Contention**: Với các file điểm nóng dùng chung dễ conflict (`*.routes.*`, `api.providers.*`, menu/access config, `db-changelog-master.xml`, `messages_*.properties`), chỉ sửa kiểu **chỉ-thêm (additive)** phần của mình và bắt buộc liệt kê trước trong Plan.
-2. **Unified 3-Tier Dispatch (Direct Scalpel $\rightarrow$ Parallel Scouts $\rightarrow$ Native Swarm)**:
-   - **Tầng 0 — Direct Scalpel (`<= 5` Files / 1 Phân hệ)**: Jarvis trực tiếp `read_file` và `edit_file` song song; **CẤM** gọi Subagent hay Swarm.
-   - **Tầng 1 — Parallel Scouts (`invoke_subagent` | Read-Only 2–3 Nhánh)**: Chỉ dùng khi cần khảo sát độc lập 1 chiều để giữ sạch context chính, không sửa file chéo và không cần thảo luận ngang hàng.
-   - **Tầng 2 — Native Swarm (`> 5` Files / Đa phân hệ / Cần Author $\leftrightarrow$ Verifier)**: Bắt buộc nạp skill built-in `swarm` (`native_swarm` / `/orchestrate` / `/teamwork`):
-     - **Contract-First Brief**: Ngay khi `swarm{action:"add"}`, quy định rõ quyền sở hữu file (`You own ... Do NOT touch ...`), `Boundary Contract` (API/DTO/Schema) và tiêu chí hoàn thành.
-     - **Workspace Isolation & Single-Verifier Build**: Cấp `workspace: "share"` cho các Author cùng sửa code song song trong cùng repo để không đè file; giữ `workspace: "inherit"` cho Reader và `verifier`. Các `author`/`scout` **CẤM** tự chạy build/test nặng giữa chừng — việc chạy build/test cuối chỉ do duy nhất `verifier` đảm nhiệm sau khi các Author hoàn tất.
-     - **Board `#seq`, `#channels` & Peer Verification**: Giao tiếp trực tiếp qua mã bài `#seq` (không copy-paste qua Coordinator); chia `#channel` khi `> 6` workers; cứ 2–4 Authors gắn 1 `verifier` kiểm tra diff/contract/lint/test và ping thẳng `@author`.
-     - **Automated Stall Watchdog**: Luôn thêm worker `monitor` (`swarm_monitor`) tự động canh kẹt ngầm (thay thế hoàn toàn việc đặt timer `schedule` ETA thủ công) và `narrator` (khi khả dụng). Coordinator không tự ôm việc code/build dài để luôn rảnh tay phản hồi User.
-## 10. AUTHORIZED SECURITY, BUG BOUNTY & RE GOVERNANCE (`security` Branch)
+## 3. CHANGE POLICY & 3-TIER DISPATCH
+- **Gates & Frozen Zones**: Hỏi trước khi thêm bảng/migration DB, đổi public API contract, hoặc refactor nhiều file. Cấm sửa/thêm trong vùng đóng băng (`shared/ui/`, `shared/utils/`, `core/`, `src/scss/`) — cần đổi thì dừng báo `DESIGN_SYSTEM_CHANGE_REQUIRED`. File điểm nóng dùng chung (`*.routes.*`, `api.providers.*`, menu/access, `db-changelog-master.xml`, `messages_*.properties`) chỉ sửa kiểu additive + ghi trong Plan.
+- **3-Tier Dispatch**:
+  - **Tier 0 (`<= 5` files / 1 domain)**: Làm trực tiếp (`0` subagent/swarm).
+  - **Tier 1 (2–3 read-only lookups)**: `invoke_subagent` với `Model: "flash"` / `"flash_lite"` (cấm `"inherit"` mặc định từ phiên High).
+  - **Tier 2A — `run_workflow` (`> 5` files / fan-out mặc định khi KHÔNG gõ `/swarm`)**: Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\run-workflow\SKILL.md`, chạy Python workflow (`parallel`/`pipeline`/`phase`) cho review nhiều góc, quét/sửa nhiều module độc lập, hoặc QA sweep tổng hợp — tránh tự bật `swarm` gây tốn quota ngoài lệnh.
+  - **Tier 2B — `Native Swarm` (chỉ khi User gõ `/swarm`, đang có active swarm, hoặc skill được gọi yêu cầu phối hợp Author $\leftrightarrow$ Verifier)**: Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` + `.agents/skills/orchestrate/SKILL.md`: gọi `swarm{action:"models"}` trước và pin `Gemini 4 Hydrogen (Low)` cho `monitor`/`narrator`/reader, `Gemini 4 Hydrogen (Medium)` cho `author`/`verifier` (`High`/`Neon` chỉ Coordinator/kiến trúc lõi); Contract-First Brief (`You own...`); `workspace:"share"` cho Author song song / `"inherit"` cho Reader & single `verifier` (chỉ `verifier` build/test cuối); `#seq`/`#channels`; bật `monitor` (`swarm_monitor`).
 
-- **Hard RoE Gate**: Trước mọi hoạt động chủ động lên mục tiêu web/API hoặc phân tích động runtime, bắt buộc tồn tại `.agents/state/RoE.md` (tạo bằng `/roe`) xác nhận rõ In-Scope, Out-of-Scope, Safe Harbor và tài khoản test riêng. Không tồn tại RoE → dừng ở phân tích tĩnh / phòng thủ thuần túy.
-- **Evidence Provenance (`re-constitution.md`)**: Mọi kết luận từ binary, mạng hoặc kiểm thử hộp đen phải gắn nhãn `Observed` (kèm bằng chứng tái lập), `Inferred` hoặc `Unknown`; tuyệt đối không bịa đặt phát hiện hay suy diễn lỗ hổng chưa kiểm chứng.
-- **Zero Impact & Hygiene**: Chỉ dừng ở PoC chứng minh tối thiểu tác động, ẩn sạch PII/JWT/Cookie trước khi viết báo cáo (`/bb-triage-validator`), cấm tuyệt đối DoS, persistence, post-exploitation hoặc chạm dữ liệu người dùng thật.
+## 4. AUTHORIZED SECURITY, BUG BOUNTY & RE GOVERNANCE (`security` Branch)
+- **Hard RoE Gate**: Trước mọi hoạt động chủ động lên mục tiêu web/API hoặc phân tích động runtime, bắt buộc tồn tại `.agents/state/RoE.md` (`/roe`) xác nhận rõ In-Scope, Out-of-Scope, Safe Harbor và tài khoản test riêng; không có RoE -> chỉ phân tích tĩnh / phòng thủ.
+- **Evidence Provenance (`re-constitution.md`)**: Mọi kết luận binary/mạng/hộp đen phải gắn nhãn `Observed` (kèm bằng chứng tái lập), `Inferred` hoặc `Unknown`; cấm bịa đặt phát hiện.
+- **Zero Impact & Hygiene**: Dừng ở PoC chứng minh tối thiểu tác động, ẩn sạch PII/JWT/Cookie (`/bb-triage-validator`); cấm DoS, persistence, post-exploitation hoặc chạm dữ liệu người dùng thật.

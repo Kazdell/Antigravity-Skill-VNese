@@ -1,9 +1,6 @@
 ---
 name: bb-report-writer
-description: >-
-  Soạn thảo báo cáo lỗ hổng bảo mật đạt chuẩn cho HackerOne, Bugcrowd (VRT),
-  Intigriti và Immunefi với văn phong trung thực, Impact-First, chấm điểm CVSS 3.1
-  nhất quán, bước tái hiện rõ ràng và khuyến nghị khắc phục cụ thể.
+description: "Soạn báo cáo Bug Bounty chuẩn HackerOne/Bugcrowd/Intigriti/Immunefi: Impact-First, CVSS 3.1, PoC & fix."
 ---
 
 # /bb-report-writer — Multi-Platform Disclosure Report Writer

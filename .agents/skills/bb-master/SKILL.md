@@ -1,9 +1,6 @@
 ---
 name: bb-master
-description: >-
-  Điều phối toàn bộ quy trình kiểm thử bảo mật Bug Bounty 6 pha phi tuyến
-  (Scope -> Recon -> Hunt -> Chain -> Validate -> Report) dựa trên tư duy
-  Evidence-First Black-Box, quy tắc xoay vòng 20 phút và kỷ luật kiểm chứng thực tế.
+description: "Điều phối Bug Bounty 6 pha (Scope -> Recon -> Hunt -> Chain -> Validate -> Report) Evidence-First, xoay vòng 20p."
 ---
 
 # /bb-master — Bug Bounty Master Orchestrator (6-Phase Non-Linear Workflow)

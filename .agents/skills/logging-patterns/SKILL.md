@@ -1,8 +1,6 @@
 ---
 name: logging-patterns
-description: >-
-  Chuẩn ghi log có cấu trúc (Structured Logging), truyền dẫn Correlation/Trace
-  ID xuyên suốt và che giấu dữ liệu nhạy cảm (Sensitive Data Masking).
+description: "Chuẩn Structured JSON Logging, truyền Correlation/Trace ID xuyên suốt & che dữ liệu nhạy cảm."
 ---
 
 # /logging-patterns — Structured Logging & Traceability

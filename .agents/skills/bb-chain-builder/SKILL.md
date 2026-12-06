@@ -1,9 +1,6 @@
 ---
 name: bb-chain-builder
-description: >-
-  Kỹ thuật phân tích mở rộng và ghép chuỗi lỗ hổng A -> B -> C (Cluster Hunting)
-  nhằm đánh giá đầy đủ tác động thực tế từ một tín hiệu nhỏ, với giới hạn thời gian
-  20 phút và tối đa 3 giả thuyết liên kết.
+description: "Ghép chuỗi lỗ hổng A -> B -> C (Cluster Hunting) tăng tác động thực tế; timebox 20 phút, tối đa 3 giả thuyết."
 ---
 
 # /bb-chain-builder — A -> B -> C Impact Chaining & Cluster Hunting

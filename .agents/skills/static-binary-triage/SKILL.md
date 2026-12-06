@@ -1,10 +1,6 @@
 ---
 name: static-binary-triage
-description: >-
-  Khảo sát nhanh và dịch ngược tĩnh (Execution-Free Static Triage) cho các tập tin
-  PE (.exe/.dll/.sys), ELF (.so/.ko/core), Mach-O, Android APK (.apk/.aab),
-  Electron/JS (.asar), UnityFS AssetBundle, .NET/IL2CPP, Bun/Deno, Go/Rust/Python/Erlang/WASM/EVM,
-  UEFI/Firmware, YARA, Binary Hardening và SQLite mà không cần chạy chương trình mục tiêu.
+description: "Dịch ngược tĩnh không chạy file (PE/ELF/Mach-O/APK/asar/UnityFS/IL2CPP/Go/Rust/WASM/Firmware/YARA/SQLite)."
 ---
 
 # /static-binary-triage — Execution-Free Static Binary & Package Triage (REA v7.0.0)

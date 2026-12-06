@@ -1,8 +1,6 @@
 ---
 name: log-error
-description: >-
-  Ghi nhận lỗi có hệ thống vào ERRORS.md (phân loại mức độ nghiêm trọng, nguyên
-  nhân gốc, giải pháp đã áp dụng và biện pháp phòng ngừa tái phát).
+description: "Ghi nhận lỗi & post-mortem có hệ thống vào ERRORS.md (mức độ, nguyên nhân gốc, giải pháp, phòng ngừa)."
 ---
 
 # /log-error — Systematic Error Logging & Prevention

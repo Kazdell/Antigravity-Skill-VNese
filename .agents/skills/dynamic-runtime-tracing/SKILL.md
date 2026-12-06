@@ -1,9 +1,6 @@
 ---
 name: dynamic-runtime-tracing
-description: >-
-  Quan sát hành vi lúc chạy (Runtime Observation), phân tích lưu lượng mạng
-  (.har/.saz/.pcap/qlog), gắn hook động (Frida/GDB/LLDB/Browser CDP/Electron) và
-  đóng gói môi trường giả lập AgentEnv từ ứng dụng thực tế.
+description: "Quan sát runtime, phân tích mạng (.har/.pcap/qlog), hook động (Frida/GDB/CDP/Electron) & tạo AgentEnv."
 ---
 
 # /dynamic-runtime-tracing — Runtime Observation, Network Captures & AgentEnv

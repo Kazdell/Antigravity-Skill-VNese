@@ -24,4 +24,6 @@ antigravity.db
 .vscode/
 .idea/
 Thumbs.db
+__pycache__/
+*.py[cod]
 /docs

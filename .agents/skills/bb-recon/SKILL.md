@@ -1,9 +1,6 @@
 ---
 name: bb-recon
-description: >-
-  Khảo sát bề mặt tấn công trong phạm vi được ủy quyền: phân tích Scope chương trình,
-  thu thập tài sản thụ động/chủ động, trích xuất endpoint/route từ JS, phát hiện tài nguyên
-  lộ cấu hình và xếp hạng mục tiêu theo mức độ rủi ro nghiệp vụ.
+description: "Khảo sát bề mặt tấn công theo Scope: thu thập asset, trích endpoint JS, dò cấu hình lộ & xếp hạng rủi ro."
 ---
 
 # /bb-recon — Authorized Scope Mapping & Attack Surface Discovery

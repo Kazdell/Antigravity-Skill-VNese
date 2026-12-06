@@ -36,6 +36,33 @@ function countPreservedLines(oldLines, newLines) {
   return matched;
 }
 
+function normalizePairCrlf(existingContent, usesCrlf, target, replacement) {
+  if (!usesCrlf || typeof target !== 'string' || existingContent.includes(target) || !target.includes('\n')) {
+    return null;
+  }
+  const crlfTarget = target.replace(/\r?\n/g, '\r\n');
+  let matchedTarget = existingContent.includes(crlfTarget) ? crlfTarget : null;
+  if (!matchedTarget) {
+    const escaped = target
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .map((line) => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('\\r?\\n');
+    const match = existingContent.match(new RegExp(escaped));
+    if (match) {
+      matchedTarget = match[0];
+    }
+  }
+  if (!matchedTarget) {
+    return null;
+  }
+  const crlfReplacement =
+    typeof replacement === 'string'
+      ? replacement.replace(/\r?\n/g, '\r\n')
+      : replacement;
+  return { Target: matchedTarget, Replacement: crlfReplacement };
+}
+
 process.stdin.on('end', () => {
   try {
     const payload = JSON.parse(rawInput || '{}');
@@ -43,12 +70,13 @@ process.stdin.on('end', () => {
     const args = (payload.toolCall && payload.toolCall.args) || {};
     const targetPath = args.Path || args.path || '';
 
-    if (!targetPath || !fs.existsSync(targetPath)) {
+    if (!targetPath) {
       process.stdout.write(JSON.stringify({ decision: 'allow' }));
       return;
     }
 
     const normalizedTarget = path.resolve(targetPath).toLowerCase().replace(/\\/g, '/');
+    const keepBom = /\.(?:ps1|psm1|psd1)$/.test(normalizedTarget);
     const artifactDir = (payload.artifactDirectoryPath || '').toLowerCase().replace(/\\/g, '/');
 
     if (
@@ -59,56 +87,83 @@ process.stdin.on('end', () => {
       return;
     }
 
-    const existingContent = fs.readFileSync(targetPath, 'utf8');
-    const usesCrlf = existingContent.includes('\r\n');
-
-    // 1. Handle edit_file: Auto-normalize CRLF (including mixed CRLF/LF files) in Target & Replacement
-    if (toolName === 'edit_file') {
-      const target = args.Target;
-      const replacement = args.Replacement;
-      if (usesCrlf && typeof target === 'string' && !existingContent.includes(target) && target.includes('\n')) {
-        const crlfTarget = target.replace(/\r?\n/g, '\r\n');
-        let matchedTarget = existingContent.includes(crlfTarget) ? crlfTarget : null;
-        if (!matchedTarget) {
-          const escaped = target
-            .replace(/\r\n/g, '\n')
-            .split('\n')
-            .map((line) => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-            .join('\\r?\\n');
-          const match = existingContent.match(new RegExp(escaped));
-          if (match) {
-            matchedTarget = match[0];
-          }
-        }
-        if (matchedTarget) {
-          const crlfReplacement =
-            typeof replacement === 'string'
-              ? replacement.replace(/\r?\n/g, '\r\n')
-              : replacement;
-          process.stdout.write(
-            JSON.stringify({
-              decision: 'allow',
-              overwrite: {
-                Target: matchedTarget,
-                Replacement: crlfReplacement
-              }
-            })
-          );
-          return;
-        }
+    // New file via write_file: strip leading UTF-8 BOM before creating (except .ps1/.psm1/.psd1)
+    if (!fs.existsSync(targetPath)) {
+      if (!keepBom && toolName === 'write_file' && typeof args.Content === 'string' && args.Content.charCodeAt(0) === 0xFEFF) {
+        process.stdout.write(
+          JSON.stringify({
+            decision: 'allow',
+            overwrite: { Content: args.Content.replace(/^\uFEFF+/, '') }
+          })
+        );
+        return;
       }
       process.stdout.write(JSON.stringify({ decision: 'allow' }));
       return;
     }
 
-    // 2. Handle write_file: Allow append, or allow surgical overwrite if >= 50% lines preserved & normalize CRLF
-    const isAppend = args.Append === true || args.append === true;
-    if (isAppend) {
+    const existingRaw = fs.readFileSync(targetPath, 'utf8');
+    const existingContent = keepBom ? existingRaw : existingRaw.replace(/^\uFEFF+/, '');
+    const usesCrlf = existingContent.includes('\r\n');
+
+    // 1. Handle edit_file: strip leading UTF-8 BOM from Replacements (unless PowerShell script) & auto-normalize CRLF
+    if (toolName === 'edit_file') {
+      if (Array.isArray(args.Edits)) {
+        let changed = false;
+        const normalizedEdits = args.Edits.map((edit) => {
+          if (!edit || typeof edit !== 'object') return edit;
+          let updated = edit;
+          if (!keepBom && typeof edit.Replacement === 'string' && edit.Replacement.charCodeAt(0) === 0xFEFF) {
+            updated = { ...updated, Replacement: edit.Replacement.replace(/^\uFEFF+/, '') };
+            changed = true;
+          }
+          const fixed = normalizePairCrlf(existingContent, usesCrlf, updated.Target, updated.Replacement);
+          if (fixed) {
+            changed = true;
+            return { ...updated, ...fixed };
+          }
+          return updated;
+        });
+        if (changed) {
+          process.stdout.write(JSON.stringify({ decision: 'allow', overwrite: { Edits: normalizedEdits } }));
+          return;
+        }
+      }
+      const cleanReplacement =
+        !keepBom && typeof args.Replacement === 'string' && args.Replacement.charCodeAt(0) === 0xFEFF
+          ? args.Replacement.replace(/^\uFEFF+/, '')
+          : args.Replacement;
+      const fixedSingle = normalizePairCrlf(existingContent, usesCrlf, args.Target, cleanReplacement);
+      if (fixedSingle) {
+        process.stdout.write(JSON.stringify({ decision: 'allow', overwrite: fixedSingle }));
+        return;
+      }
+      if (cleanReplacement !== args.Replacement) {
+        process.stdout.write(JSON.stringify({ decision: 'allow', overwrite: { Replacement: cleanReplacement } }));
+        return;
+      }
       process.stdout.write(JSON.stringify({ decision: 'allow' }));
       return;
     }
 
-    const newContent = typeof args.Content === 'string' ? args.Content : '';
+    // 2. Handle write_file: Allow append, or allow surgical overwrite if >= 50% lines preserved, strip BOM & normalize CRLF
+    const isAppend = args.Append === true || args.append === true;
+    if (isAppend) {
+      if (!keepBom && typeof args.Content === 'string' && args.Content.charCodeAt(0) === 0xFEFF) {
+        process.stdout.write(
+          JSON.stringify({
+            decision: 'allow',
+            overwrite: { Content: args.Content.replace(/^\uFEFF+/, '') }
+          })
+        );
+        return;
+      }
+      process.stdout.write(JSON.stringify({ decision: 'allow' }));
+      return;
+    }
+
+    const rawContent = typeof args.Content === 'string' ? args.Content : '';
+    const newContent = keepBom ? rawContent : rawContent.replace(/^\uFEFF+/, '');
     const oldLines = toLfLines(existingContent);
     const newLines = toLfLines(newContent);
 
@@ -135,7 +190,7 @@ process.stdin.on('end', () => {
       ? newContent.replace(/\r?\n/g, '\r\n')
       : newContent.replace(/\r\n/g, '\n');
 
-    if (normalizedContent !== newContent) {
+    if (normalizedContent !== rawContent) {
       process.stdout.write(
         JSON.stringify({
           decision: 'allow',

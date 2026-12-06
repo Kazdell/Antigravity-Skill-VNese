@@ -1,9 +1,6 @@
 ---
 name: bb-triage-validator
-description: >-
-  Cổng thẩm định phát hiện bảo mật trước khi viết báo cáo: 7-Question Gate, 4 Pre-Submission
-  Gates, Pre-Severity Gate, 4 quy tắc chống False Positive, danh sách Never-Submit và quy trình
-  Evidence Hygiene (che giấu PII, Cookie, JWT, làm sạch HAR).
+description: "Cổng thẩm định trước khi nộp (7-Question/Pre-Severity Gate, chống False Positive, che PII/JWT/HAR hygiene)."
 ---
 
 # /bb-triage-validator — Finding Triage, Validation Gates & Evidence Hygiene

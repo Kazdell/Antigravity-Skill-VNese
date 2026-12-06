@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "Static binary/package/artifact triage (PE/ELF/APK/asar/UnityFS/IL2CPP/Firmware/YARA/Ghidra/IDA)."
 ---
 
 # static-and-binary-analysis.md — Static Binary, Package & Artifact Rules

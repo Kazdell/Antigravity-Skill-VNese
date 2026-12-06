@@ -1,9 +1,6 @@
 ---
 name: roe
-description: >-
-  Khởi tạo tệp Rules of Engagement (.agents/state/RoE.md) chuẩn hóa cho các
-  nhiệm vụ kiểm thử bảo mật được ủy quyền: Authorized Bug Bounty, Web/API
-  Pentest (WAPT) và Security Reverse Engineering (Safe Harbor Scope).
+description: "Khởi tạo Rules of Engagement (.agents/state/RoE.md) xác nhận phạm vi hợp pháp cho RE/Modding/Security test."
 ---
 
 # /roe — Authorized Security & Bug Bounty Rules of Engagement (RoE)

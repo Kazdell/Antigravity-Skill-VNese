@@ -3,43 +3,22 @@ trigger: glob
 glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb}"
 ---
 
-# BACKEND.MD — Backend Clean Code, Idioms & Architecture Rules
+# BACKEND RULES
 
-> **Lưu ý cấu hình & Thứ tự ưu tiên `glob` (`*.ts`)**: Khi chuyên biệt hóa cho dự án cụ thể (qua `/customize-stack`), thu hẹp `glob` ở trên về đúng đuôi file của ngôn ngữ Backend (ví dụ `**/*.rs` cho Rust, `**/*.cs` cho .NET, `**/*.go` cho Go, `**/*.java` cho Java) và cập nhật mục **4. STACK-SPECIFIC IDIOMS** bên dưới. Khi cùng khớp `**/*.ts` với `frontend.md`: tệp thuộc mã nguồn Frontend (component, template, facade, UI state) **ưu tiên `frontend.md`** (bao gồm quy tắc không tự chạy `tsc`/build khi có live watcher); tệp thuộc dịch vụ Backend Node/TS (controller, service, repository, API) áp dụng **`backend.md`**.
+> **Ưu tiên `*.ts`**: Thu hẹp `glob` qua `/customize-stack`. Khi trùng `**/*.ts` với `frontend.md`, code Frontend ưu tiên `frontend.md`, Backend Node/TS áp dụng file này.
 
-## 1. CLEAN CODE & FLAT CONTROL FLOW
-1. **No Inline Fully-Qualified Names (FQCN / Deep Module Paths)**:
-   - Cấm viết đường dẫn module/namespace/package đầy đủ lặp đi lặp lại trong thân hàm hoặc test; bắt buộc khai báo `import` / `use` / `using` tường minh ở đầu file.
-2. **Guard Clauses & Flat Control Flow (No Pyramid of Doom)**:
-   - Kiểm tra điều kiện biên, quyền truy cập và trạng thái hợp lệ ngay đầu hàm (`if invalid { return/throw }`), giữ luồng xử lý chính (Happy Path) phẳng ở mức thụt lề tối thiểu.
-   - Cấm lồng ghép toán tử 3 ngôi (nested ternary) hoặc chuỗi `if-else` sâu; ưu tiên dùng combinators (`map`, `and_then`, `filter`, `coalesce`), pattern matching, hoặc tách thành helper method có tên rõ nghĩa.
-3. **Immutability & Exhaustive Branching**:
-   - Ưu tiên biến bất biến (`let`, `readonly`, `final`, `const`) và trả về collection rỗng thay vì `null`/`nil` khi danh sách không có phần tử.
-   - Không tự ý xóa nhánh xử lý mặc định (`default` / `_`) trong `switch` / `match` nếu hệ thống dùng để bảo vệ tương thích ngược đối với dữ liệu/enum ngoài.
-
-## 2. MANDATORY SHARED UTILITIES (DRY — REUSE OVER REINVENT)
-1. **Core & Shared Library First**:
-   - Luôn kiểm tra và tái sử dụng các module dùng chung của dự án cho: chuẩn hóa chuỗi, tra cứu Enum, xây dựng bộ lọc truy vấn động (query predicates/specifications), phân trang (`PagedData`), đóng gói response (`BaseResponse`), nén/xuất file, và lấy thông tin người dùng hiện tại (`CurrentUser` / `SecurityContext`).
-   - Đóng gói logic biến đổi/validate lặp lại giữa nhiều Service/Handler vào module `*Helper` hoặc domain utility dùng chung.
-2. **Constants, Precision & Timezone Discipline**:
-   - Tập trung các mã lỗi, message key lặp lại vào module hằng số dùng chung; không hardcode chuỗi phân tán.
-   - **Monetary Precision**: Mọi giá trị tiền tệ hoặc đại lượng tài chính bắt buộc dùng kiểu thập phân chính xác (`BigDecimal`, `Decimal`, `DECIMAL/NUMERIC`), **cấm tuyệt đối** `float`/`double`.
-   - **Injectable Clock & Timezone**: Mọi thao tác lấy thời gian hiện tại phải inject qua `Clock`/time provider với UTC hoặc múi giờ chuẩn của hệ thống (tránh gọi `now()` tĩnh không rõ timezone và khó unit test). Không khởi tạo lặp lại các đối tượng nặng (formatter, regex compiler, HTTP client) bên trong vòng lặp.
-3. **Data Integrity & Query Discipline**:
-   - **Migration Immutability**: Cấm sửa các file migration/changelog DB đã chạy; luôn tạo file migration mới có điều kiện an toàn và rollback.
-   - **Soft-Delete & Projection**: Với bảng xóa mềm, luôn lọc `deleted = false` và dùng conditional unique index (chỉ enforce unique trên bản ghi đang hoạt động). Cấm trả raw Entity trực tiếp ra API và cấm `fetch join` collection khi phân trang (dùng query projection + whitelist sort).
-
-## 3. BOUNDARY VALIDATION & STATIC ANALYSIS DISCIPLINE
-1. **Zero Defensive Redundancy**:
-   - Validate dữ liệu đầu vào ngay tại biên API (Request DTO / Schema Validator / Typed Extractor). Khi dữ liệu đã đi vào tầng Service/Domain với kiểu hợp lệ, không viết lại các câu lệnh kiểm tra `null`/rỗng dư thừa.
-   - Không truy vấn DB lặp lại ở tầng điều phối (Handler/Action) những gì tầng Domain Service bên dưới đã lock và kiểm tra.
-2. **Surgical Static Analysis / Linter Fixes**:
-   - Khi sửa cảnh báo từ trình biên dịch hoặc linter (`clippy`, `Roslyn/Sonar`, `golangci-lint`, `ruff`, `SonarQube`), chỉ sửa đúng vùng lỗi bằng `edit_file` (giữ nguyên `CRLF`).
-   - Khi hàm có quá nhiều tham số (>7), ưu tiên loại bỏ các tham số có thể suy diễn từ tham số khác trước, sau đó mới gom nhóm các trường cùng ngữ cảnh vào `struct` / `record` / `options object`.
-
-## 4. STACK-SPECIFIC IDIOMS (CẬP NHẬT THEO NGÔN NGỮ DỰ ÁN)
-- **Ngôn ngữ / Framework hiện tại**: `[Chưa chuyên biệt hóa — Chạy /customize-stack để điền chuẩn ngôn ngữ như Rust / .NET / Go / Python / Java]`
-- **Lệnh kiểm tra biên dịch nhanh (Lead Agent)**: `[Ví dụ: cargo check | dotnet build --no-restore | go build ./... | ./gradlew compileJava]`
-- **Quy ước đặc thù của ngôn ngữ**:
-  - *Quản lý lỗi*: Dùng cơ chế lỗi chuẩn của dự án (Domain Error / `Result<T, AppError>` / Custom Exception được Global Handler bắt tự động); tuyệt đối không nuốt lỗi im lặng hoặc dùng `unwrap()`/`panic!` trong code nghiệp vụ.
-  - *Truy cập dữ liệu & Transaction*: Tránh truy vấn N+1 trong vòng lặp; sử dụng batch query (`IN` / `JOIN`) và quản lý phạm vi transaction rõ ràng (chỉ đọc vs. ghi).
+1. **Clean Code & Control Flow**:
+   - Cấm inline FQCN/deep module paths trong thân hàm/test — dùng `import`/`use`/`using` đầu file.
+   - Guard clauses đầu hàm, happy path phẳng; cấm nested ternary hoặc `if-else` sâu (ưu tiên combinators, pattern matching, helper).
+   - Ưu tiên bất biến (`let`/`readonly`/`final`/`const`); trả collection rỗng thay `null`/`nil`; không tự xóa nhánh `default`/`_` của `switch`/`match` bảo vệ enum ngoài.
+2. **DRY, Precision & Data Discipline**:
+   - Tái sử dụng shared modules cho: normalize chuỗi, Enum lookup, query predicates, `PagedData`, `BaseResponse`, file export, `CurrentUser`/`SecurityContext`; gom logic biến đổi lặp vào `*Helper`/utility và gom constant/message key vào module hằng số.
+   - **Tiền tệ**: Bắt buộc `BigDecimal`/`Decimal`/`DECIMAL` — cấm `float`/`double`.
+   - **Clock & Reuse**: Inject `Clock`/time provider (UTC/timezone chuẩn, tránh `now()` tĩnh); không khởi tạo formatter/regex/HTTP client trong vòng lặp.
+   - **DB**: Cấm sửa migration/changelog đã chạy (luôn tạo migration mới có rollback); bảng soft-delete luôn lọc `deleted = false` + conditional unique index; cấm trả raw Entity ra API và cấm `fetch join` collection khi phân trang (dùng projection + whitelist sort).
+3. **Boundary Validation & Lint Fixes**:
+   - Validate 1 lần tại API biên (DTO/Schema); cấm check `null`/rỗng dư thừa ở Domain Service hay query DB lặp lại những gì Service đã lock/check.
+   - Sửa linter (`clippy`, `Roslyn/Sonar`, `golangci-lint`, `ruff`) chỉ chạm đúng vùng lỗi bằng `edit_file` (`CRLF` safe). Hàm `> 7` tham số: bỏ tham số suy diễn được trước rồi mới gom `struct`/`record`/options.
+4. **Stack Idioms (`/customize-stack` để điền)**:
+   - Ngôn ngữ: `[Chưa chuyên biệt hóa]` | Compile nhanh (Lead/`verifier`): `[VD: cargo check | dotnet build --no-restore | go build ./... | ./gradlew compileJava]`
+   - Lỗi: dùng Domain Error / `Result` / Global Handler (cấm nuốt lỗi hay `unwrap()`/`panic!` nghiệp vụ). DB: tránh N+1, dùng batch `IN`/`JOIN`, rõ phạm vi transaction (read vs write).

@@ -1,10 +1,6 @@
 ---
 name: bb-web-api-hunt
-description: >-
-  Cẩm nang kiểm định bảo mật ứng dụng Web, API, Cloud và AI/LLM theo chuẩn OWASP
-  (Hub-and-Spoke): điều phối 9 nhóm kiểm tra cốt lõi gồm Access Control/IDOR, Auth/OAuth/JWT,
-  Input Validation/Injection, Client-Side, SSRF/Cache, Business Logic/Concurrency,
-  Cloud/CI-CD, LLM/Agentic AI và Source Code Audit.
+description: "Săn lỗ hổng Web/API/Cloud/LLM chuẩn OWASP (9 nhóm: IDOR/Auth/Injection/XSS/SSRF/Logic/Cloud/LLM/Source)."
 ---
 
 # /bb-web-api-hunt — Web, API, Cloud & AI Security Verification Hub

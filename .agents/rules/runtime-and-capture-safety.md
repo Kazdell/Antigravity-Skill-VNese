@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: "Live runtime observation, Frida/GDB/Rizin instrumentation, browser/Electron capture & AgentEnv cleanup."
 ---
 
 # runtime-and-capture-safety.md — Dynamic Observation, Instrumentation & Cleanup Rules

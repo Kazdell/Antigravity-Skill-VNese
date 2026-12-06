@@ -1,9 +1,6 @@
 ---
 name: handover
-description: >-
-  Đóng gói trạng thái phiên làm việc hiện tại (Git status đa repo, các module đã
-  sửa/kiểm chứng, quyết định kiến trúc và hàng đợi kế tiếp) thành tài liệu bàn
-  giao chuẩn kèm prompt khởi tạo phiên chat mới sạch ngữ cảnh.
+description: "Đóng gói bàn giao phiên (git status đa repo, tiến độ, ADR, hàng đợi) + prompt mở phiên mới."
 ---
 
 # /handover — Universal Session Handover & Clean-Context Continuity
