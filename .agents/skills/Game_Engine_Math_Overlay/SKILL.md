@@ -1,6 +1,6 @@
 ---
 name: Game Engine Architecture & Overlay Mathematics
-description: Track A (External) architecture — External Performance Guardrails (Batch-Read RPM, Decoupled Threading & VSync), Unity/UE lifecycles, Row/Column-Major W2S math, and GLFW transparent click-through overlay.
+description: "Track A External Modding: Batch-Read RPM, Unity/UE lifecycle, W2S math & GLFW click-through overlay."
 ---
 
 # GAME ENGINE ARCHITECTURE & OVERLAY MATHEMATICS (EXTERNAL)

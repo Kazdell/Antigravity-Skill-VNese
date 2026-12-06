@@ -1,9 +1,6 @@
 ---
 name: handover
-description: >-
-  Đóng gói trạng thái phiên làm việc hiện tại (Git status đa repo, các module đã
-  sửa/kiểm chứng, quyết định kiến trúc hoặc sổ cái Offset/Evidence RE) thành tài
-  liệu bàn giao chuẩn kèm prompt khởi tạo phiên chat mới sạch ngữ cảnh.
+description: "Đóng gói bàn giao phiên (git status đa repo, tiến độ, ADR, hàng đợi) + prompt mở phiên mới."
 ---
 
 # /handover — Universal Session Handover & Clean-Context Continuity
@@ -16,7 +13,7 @@ description: >-
 
 1. **Thu Thập Trạng Thái Thực Tế (Batch 1 Lượt)**:
    - Kiểm tra `git status --short` và nhánh hiện tại của repo (hoặc từng sub-repo đã chạm vào nếu là workspace đa repo).
-   - Nếu đang ở phiên Dịch ngược / Modding: đóng sạch các kết nối phân tích đang mở và đối chiếu `OFFSETS_DICTIONARY.md` / `evidence_id` đã xác minh.
+   - Xác nhận trạng thái build / lint / scoped test gần nhất.
 2. **Ghi Tài Liệu `handover-YYYY-MM-DD.md`**:
    - Ghi vào thư mục Artifact của phiên hiện tại (hoặc `docs/handover/handover-YYYY-MM-DD.md` nếu dự án có sẵn quy ước lưu nội bộ).
 3. **Xuất Prompt Khởi Tạo Phiên Mới**:
@@ -31,11 +28,11 @@ description: >-
 
 ## 1. Bối Cảnh & Trạng Thái Môi Trường
 - **Workspace / Sub-repos tác động**: `[đường dẫn + tên nhánh Git]`
-- **Trạng thái Build / Test gần nhất**: `[PASS / Đang dở tại ...]`
+- **Trạng thái Build / Lint / Test gần nhất**: `[PASS / Đang dở tại ...]`
 
 ## 2. Hạng Mục Đã Hoàn Thành & Quyết Định Kiến Trúc
 - `[File / API / Module]`: Tóm tắt thay đổi chính & hợp đồng dữ liệu đã chốt.
-- *(Nếu là RE / Modding)* **Verified Evidence / Offsets**: `Track`, `VA/RVA`, `AOB Signature`, phân loại `Observed` vs `Inferred`.
+- **Ràng buộc & Vùng đóng băng đã tuân thủ**: [Liệt kê nếu có]
 
 ## 3. Việc Đang Dở & Hàng Đợi Tiếp Theo (Next Steps Queue)
 1. **[ƯU TIÊN 1]** [Bước cụ thể cần làm ngay khi mở phiên mới + file:line]

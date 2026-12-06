@@ -1,6 +1,6 @@
 ---
 name: Java Swing & Javassist Modding
-description: Hướng dẫn kỹ thuật dịch ngược, đóng gói, vá class Java Swing an toàn và thiết kế overlay menu.
+description: "Dịch ngược, đóng gói, vá class Java Swing bằng Javassist an toàn & thiết kế overlay menu."
 ---
 
 # KỸ THUẬT MODDING GAME JAVA SWING & JAVASSIST

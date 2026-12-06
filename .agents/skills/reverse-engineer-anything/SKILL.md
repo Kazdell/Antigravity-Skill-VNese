@@ -1,6 +1,6 @@
 ---
 name: reverse-engineer-anything
-description: Reverse engineer native, managed, Electron/JavaScript, packaged, firmware, Android, UnityFS, and browser targets with REA v7.0.0, and build agent environments (AgentEnv bundles) of web and Linux desktop applications. Use shipped-artifact or requested runtime evidence to explain features, compare versions, decompile code, or guide a reconstruction. Skip REA for ordinary source-repository architecture analysis.
+description: "Dịch ngược binary/Electron/APK/UnityFS/firmware/web với REA v7 & đóng gói AgentEnv (bỏ qua source repo thường)."
 metadata:
   version: "7.0.0"
 ---

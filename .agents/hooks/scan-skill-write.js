@@ -3,8 +3,8 @@
  * Selective PreToolUse Hook for Skill Supply-Chain Safety:
  * - Fast-exits immediately (allow) for EVERY path outside `.agents/skills/`
  *   so regular code edits and user chat incur zero inspection overhead.
- * - Only when `write_file` targets a file inside `.agents/skills/`, scans the
- *   written content for high-confidence static injection / exfiltration /
+ * - Only when `write_file` or `edit_file` targets a file inside `.agents/skills/`, scans the
+ *   written/edited content for high-confidence static injection / exfiltration /
  *   download-and-run lures before allowing installation.
  */
 const path = require('path');
@@ -66,7 +66,7 @@ process.stdin.on('end', () => {
   try {
     const payload = JSON.parse(rawInput || '{}');
     const toolName = (payload.toolCall && payload.toolCall.name) || '';
-    if (toolName !== 'write_file') {
+    if (toolName !== 'write_file' && toolName !== 'edit_file') {
       allow();
       return;
     }
@@ -94,7 +94,19 @@ process.stdin.on('end', () => {
       return;
     }
 
-    const content = typeof args.Content === 'string' ? args.Content : (typeof args.content === 'string' ? args.content : '');
+    let content = '';
+    if (toolName === 'write_file') {
+      content = typeof args.Content === 'string' ? args.Content : (typeof args.content === 'string' ? args.content : '');
+    } else {
+      const parts = [];
+      if (typeof args.Replacement === 'string') parts.push(args.Replacement);
+      if (Array.isArray(args.Edits)) {
+        for (const edit of args.Edits) {
+          if (edit && typeof edit.Replacement === 'string') parts.push(edit.Replacement);
+        }
+      }
+      content = parts.join('\n');
+    }
     if (!content) {
       allow();
       return;

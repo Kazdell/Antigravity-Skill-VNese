@@ -1,9 +1,6 @@
 ---
 name: mod-create
-description: >-
-  Hiện thực hóa mã nguồn Mod/Trainer theo đúng Track đã chốt: Track A (External
-  Rust/C++ Overlay), Track B (Internal DLL MinHook/DX ImGui), Track C (Source
-  Patch Godot/Mono/Java) và Track D (Kernel/BYOVD).
+description: "Code Mod/Trainer theo Track đã chốt: External Rust/C++ (A), Internal DLL/ImGui (B), Source Patch (C), Kernel (D)."
 ---
 
 # /mod-create — Performance-First & Track-Driven Mod Implementation

@@ -1,9 +1,6 @@
 ---
 name: api-patterns
-description: >-
-  Thiết kế API RESTful / RPC chuẩn cho dự án — quy ước URI, HTTP status codes,
-  Boundary Validation, phân trang PagedData, chuẩn hóa lỗi và tạo tài liệu
-  cURL / Postman test.
+description: "Thiết kế API REST/RPC chuẩn: URI, HTTP status, Boundary Validation, PagedData, chuẩn lỗi & cURL/Postman."
 ---
 
 # /api-patterns — REST & API Contract Standards

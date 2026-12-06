@@ -1,9 +1,6 @@
 ---
 name: mod-test
-description: >-
-  Kiểm thử cô lập theo từng giai đoạn (Phased Isolation Testing: Silent Read ->
-  Overlay -> Memory Write -> Hook/DLL -> Behavioral Baseline) trên tài khoản phụ
-  hoặc VM để phát hiện sớm vector Anti-Cheat.
+description: "Kiểm thử cô lập 5 pha (Silent Read -> Overlay -> Write -> Hook -> Baseline) trên VM/acc phụ tránh Anti-Cheat."
 ---
 
 # /mod-test — Performance, Stability & Anti-Cheat Isolation Testing

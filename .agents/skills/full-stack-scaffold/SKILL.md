@@ -1,9 +1,6 @@
 ---
 name: full-stack-scaffold
-description: >
-  Unified project scaffolding for Node.js, Python, Rust, and Mobile. 
-  Generates production-grade folder structures, CI/CD configs, and boilerplate code 
-  with strict typing and best practices.
+description: "Scaffold dự án đa stack (Node.js, Python, Rust, Mobile) kèm cấu trúc thư mục, CI/CD & strict typing."
 ---
 
 # 🏗️ Full-Stack Scaffolding Master Kit

@@ -1,10 +1,6 @@
 ---
 name: mod-master
-description: >-
-  Siêu kỹ năng đường ống khép kín đầu-cuối cho Game Modding (End-to-End Modding
-  Pipeline): Ghim chặt 5 pha tuần tự (/mod-plan -> /mod-dump + Phase-0 Probe ->
-  /mod-create -> /mod-test -> /mod-debug) tối ưu chạy 1 lèo với /goal và tương
-  thích Unified 3-Tier Native Swarm, Zero-Drift Offset & Performance-First.
+description: "Đường ống Modding 5 pha: /mod-plan -> /mod-dump -> /mod-create -> /mod-test -> /mod-debug (hỗ trợ /goal & Swarm)."
 ---
 
 # /mod-master — Unified End-to-End Game Modding Pipeline (`/goal` + Native Swarm)

@@ -1,9 +1,6 @@
 ---
 name: mod-debug
-description: >-
-  Phân tích lỗi crash (0xC0000005 Access Violation, lệch struct alignment, lỗi
-  DLL injection/hook/BSOD) và khôi phục nhanh Offset qua AOB Signature sau khi
-  game cập nhật.
+description: "Sửa crash 0xC0000005, lệch struct, lỗi DLL hook/BSOD & khôi phục nhanh Offset qua AOB sau game patch."
 ---
 
 # /mod-debug — Offset Drift, Performance & Crash Diagnostics

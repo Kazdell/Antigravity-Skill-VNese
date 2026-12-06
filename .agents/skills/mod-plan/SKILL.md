@@ -1,9 +1,6 @@
 ---
 name: mod-plan
-description: >-
-  Phân tích cấu trúc game (Engine Fingerprinting), nhận diện Anti-Cheat, đánh giá
-  nhánh kiến trúc (Track A/B/C/D qua AC_Bypass_Strategy) và lập kế hoạch quét AOB
-  Signature (chưa viết code).
+description: "Engine Fingerprinting, nhận diện Anti-Cheat, chọn Track A/B/C/D & lập kế hoạch AOB (chỉ đọc, chưa viết code)."
 ---
 
 # /mod-plan — Game Modding Architecture, Recon & Performance Planning

@@ -1,6 +1,6 @@
 ---
 name: Code Injection & Internal Modding Guidelines
-description: Performance-First Internal Modding (Track B) — Minimal Native DLL vs Framework trade-offs (BepInEx/UE4SS), Zero-Lookup Hot Paths, DLL Injection (Standard/Proxy/Manual Map), MinHook & VMT Hooking, DirectX ImGui overlay, and Anti-Cheat hygiene.
+description: "Track B Internal Modding: Native DLL/BepInEx/UE4SS, DLL Injection, MinHook/VMT Hook, DirectX ImGui & AC hygiene."
 ---
 
 # CODE INJECTION & INTERNAL MODDING GUIDELINES

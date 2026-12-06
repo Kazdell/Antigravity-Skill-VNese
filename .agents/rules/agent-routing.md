@@ -9,23 +9,13 @@ description: "When routing code generation, architecture, security, or game modd
 
 ## 1. Streamlined Routing Workflow
 
-Before mutating code or analyzing binaries, execute in order:
-
-1. **INTENT TRANSPARENCY & RISK ASSESSMENT:**
-   - Locate the task within **Goal -> Analyze -> Act -> Observe**.
-   - If High-Risk / Irreversible (DB schema migration, public API break, binary patching, kernel driver, file deletion), **HALT AND PROMPT FOR HUMAN APPROVAL GATE** before touching files.
-
-2. **TEAMWORK TIER & ROLE SELECTION:**
-   - `<= 5` files (single domain): Execute directly (Tier 0 — Direct Scalpel).
-   - `2–3` independent read-only lookups (large input -> small answer only): Use `invoke_subagent` scouts (Tier 1).
-   - `> 5` files, multi-domain, multi-layer RE/modding, or Author <-> Verifier workflow: Read `.agents/skills/orchestrate/SKILL.md` and `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md`, then **explicitly invoke the `swarm` tool** (do NOT fall back to `invoke_subagent`) with job-named workers (`re-static`, `re-dynamic`, `mod-author`, `overlay`, `backend`, `frontend`, `verifier`, `monitor`).
-
-3. **DNA & SKILL LOADING (ON-DEMAND ONLY):**
-   - Query `.agents/.shared/SHARED_INDEX.md` and `.agents/skills/SKILL_INDEX.md` to locate only the exact standard/skill needed.
-   - Read `.agents/skills/<skill-name>/SKILL.md` directly. **Never scan the entire `skills/` directory.**
-
-4. **AUDITABILITY:**
-   - Upon completing code/RE mutations, output a concise Audit Trail summary distinguishing `Observed` vs `Inferred` vs `Unknown` (with `evidence_id` / offset verification / compile status).
+1. **Risk Gate**: Với thay đổi rủi ro cao / khó đảo ngược (DB migration, breaking API, binary patching, kernel driver, xóa file), **dừng xin duyệt trước** khi sửa.
+2. **3-Tier Selection**:
+   - `<= 5` files (1 domain): Làm trực tiếp (Tier 0 — Direct Scalpel).
+   - `2–3` read-only lookups (input lớn -> answer nhỏ): `invoke_subagent` (`Model: "flash"` / `"flash_lite"`, Tier 1).
+   - `> 5` files / multi-domain / RE đa tầng: mặc định đọc `run-workflow/SKILL.md` dùng `run_workflow` (`parallel`/`pipeline`) khi fan-out độc lập mà không có `/swarm`; khi có `/swarm` hoặc cần phối hợp board Author<->Verifier đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` gọi `swarm` (`re-static`, `re-dynamic`, `mod-author`, `overlay`, `backend`, `frontend`, `verifier`, `monitor`).
+3. **On-Demand Lookup**: Tra `.agents/.shared/SHARED_INDEX.md` (nếu có) & `.agents/skills/SKILL_INDEX.md` -> đọc thẳng `.agents/skills/<skill>/SKILL.md` (cấm quét cả `skills/`). Cần recall ADR/gotcha hoặc `file:line` -> `mem0-brain` / `code-index`.
+4. **Audit Trail**: Kết thúc kèm tóm tắt trạng thái biên dịch/offset và phân định `Observed` vs `Inferred` vs `Unknown` (`evidence_id`). Không suy đoán business rules hay protocol offsets.
 
 ---
 
@@ -47,8 +37,9 @@ Before mutating code or analyzing binaries, execute in order:
 
 - **No Guessing**: Never infer hidden business rules or protocol offsets; verify in codebase/binaries (`OFFSETS_DICTIONARY.md` / REA tools) or ask the User.
 - **CoT & ToT Reasoning**:
-  - **CoT (Bug Fixes / `/debug` / `/mod-debug`)**: Symptom -> 2+ Hypotheses -> Evidence Elimination -> Root-Cause Fix.
-  - **ToT (Architecture / `/plan` / `/mod-plan`)**: Evaluate 2–3 candidate approaches (Source Patch Track C vs Internal Hook Track B vs External Overlay Track A) against Stealth/AC Risk, Technical Complexity, and Maintenance Overhead; prune suboptimal paths before coding.
+  - **CoT (`/debug` / `/mod-debug`)**: Symptom -> 2+ giả thuyết -> loại trừ bằng chứng -> sửa gốc.
+  - **ToT (`/plan` / `/mod-plan`)**: So 2–3 phương án (Source Patch Track C vs Internal Hook Track B vs External Overlay Track A) theo Stealth/AC Risk, Complexity và Maintenance trước khi code.
+  - **Playwright-First Web QA**: Quét `>= 3` màn hình, trang trắng, console/HTTP `>= 400` trên web local/DEV -> chạy `/qa-live-testing` (`sweep`) trước khi gọi `browser` subagent.
 
 ---
 

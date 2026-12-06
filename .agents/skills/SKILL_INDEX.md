@@ -16,6 +16,7 @@
 | `debug` | Debugging, root cause analysis, fix errors | Bug fix, error investigation |
 | `test` | Test writing: unit, integration, E2E | Write tests, TDD, test coverage |
 | `audit` | Unified 4-mode gate with Mode Lock: `/audit` (diff+Frozen DS+RE Evidence Provenance), `/audit mr [lite\|deep]` (Read-Only Git, blame, conflict-loss, `pr_analyzer.py`), `/audit security` (OWASP Top 10:2025 + CWE), `/audit fix\|clean` (Deep Modules, Ponytail Ladder, Comment Hygiene) | Code/PR review, release gate, OWASP security scan, RE provenance check, surgical refactor |
+| `shrink` | Test-gated codebase pruning (`scan` Read-Only, `cut`/`fix` Batch-then-Bisect + Cascade + Duplicate merge, `weigh` build/source-map audit; CLI/MCP `shrink-anything` or Pure-Agent Mode) | Prune dead code/files/deps/assets, merge code clones, check build weight |
 | `qa-live-testing` | 6-step live DEV/Staging QA SOP with Hybrid Swarm + Browser subagents, 4-bucket triage & Single-Writer | Live UAT/QA testing, bug logging to sheets/trackers |
 | `code-index` | Zero-daemon semantic code indexing, Multi-Repo Atlas & search (`mem0-v2` + `semble`) | Locate code across large multi-service / monorepo projects |
 | `mem0-brain` | Local Hybrid AST+FTS5+Vector code indexer & structured project brain (ADR, gotchas, staleness check) | Recall project memory, index/search code via Mem0 v2 MCP or CLI |
@@ -31,6 +32,7 @@
 | `handover` | Context handover between sessions/agents | End of session, agent switch |
 | `document` | Technical documentation synchronized 100% with code + universal 10-section README Blueprint auto-discovery | Write docs, README, API docs |
 | `workflow-simplified` | Simplified workflow reference | Quick workflow lookup |
+| `repomix-pack` | Selective secret-clean code packing via Repomix for external Web LLMs (export-only, never replaces `code-index`/`mem0`) | User asks to pack/export code to paste outside IDE |
 | `customize-stack` | Customize toolchain & agent environment (Java Spring Modulith, Angular Signals, Rust Backend Production, .NET, Go, Python/FastAPI Production) | Setup environment, configure stack per language/framework |
 
 ---

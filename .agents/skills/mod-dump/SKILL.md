@@ -1,9 +1,6 @@
 ---
 name: mod-dump
-description: >-
-  Thực thi trích xuất SDK / mã nguồn game (Dumper-7 cho UE, Il2CppDumper/Cpp2IL
-  cho Unity IL2CPP, dnSpy/de4dot cho Mono, GDRE cho Godot, jadx cho Java), xác
-  minh offset thực tế và lưu vào OFFSETS_DICTIONARY.md.
+description: "Trích xuất SDK/mã nguồn (Dumper-7/Il2CppDumper/dnSpy/GDRE/jadx), kiểm chứng offset & ghi OFFSETS_DICTIONARY.md."
 ---
 
 # /mod-dump — SDK Extraction & 3-Layer Zero-Drift Offset Lock

@@ -1,6 +1,6 @@
 ---
 name: AC_Bypass_Strategy
-description: Single Source of Truth for Anti-Cheat identification, Track (A/B/C/D) and Stealth Level (L1-L7) selection, modern stealth memory access (Indirect Syscall, Kernel/HVCI, DMA), Behavioral Evasion, and Anti-Pasta Freshness Gate. Load after AC identification in /mod-plan (§3) or /mod-master (Pha 1).
+description: "Nhận diện Anti-Cheat, chọn Track A/B/C/D & Stealth L1-L7 (Syscall/Kernel/DMA/Evasion); nạp sau /mod-plan."
 ---
 
 # ANTI-CHEAT BYPASS & STEALTH MEMORY STRATEGY — Unified Playbook

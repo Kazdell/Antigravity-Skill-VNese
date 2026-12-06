@@ -1,6 +1,6 @@
 ---
 name: Project Architecture Scaffold
-description: Chuẩn hóa kiến trúc thư mục cho bất kỳ game modding project nào. Áp dụng khi khởi tạo project mới hoặc refactor project cũ. Bao gồm cấu trúc module, naming convention, quy tắc tách biệt trainer/save editor, và quản lý 3rd-party libraries.
+description: "Chuẩn hóa cấu trúc thư mục game modding: tách module trainer/save editor, naming & quản lý thư viện."
 ---
 
 # PROJECT ARCHITECTURE SCAFFOLD — Game Modding Standard

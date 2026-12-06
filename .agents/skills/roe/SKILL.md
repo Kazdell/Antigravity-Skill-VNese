@@ -1,9 +1,6 @@
 ---
 name: roe
-description: >-
-  Khởi tạo tệp Rules of Engagement (.agents/state/RoE.md) xác nhận phạm vi hợp
-  pháp cho tác vụ Game Modding và Reverse Engineering cục bộ (Single-Player,
-  private/offline test environment, quyền sở hữu bản dựng).
+description: "Khởi tạo Rules of Engagement (.agents/state/RoE.md) xác nhận phạm vi hợp pháp cho RE/Modding/Security test."
 ---
 
 # /roe — Game Modding & Local RE Scope Initialization

@@ -1,9 +1,6 @@
 ---
 name: feature-reconstruction
-description: >-
-  Dịch ngược một tính năng từ ứng dụng mẫu (Web, Electron/JS, Desktop, Mobile APK,
-  hoặc Binary), lập hồ sơ bằng chứng (Evidence & Obligation Ledger) và xây dựng
-  lại tính năng tương đương cho dự án đích.
+description: "Dịch ngược tính năng từ app mẫu (Web/Electron/APK/Binary), lập Evidence Ledger & tái tạo cho dự án đích."
 ---
 
 # /feature-reconstruction — Evidence-Driven Feature Reconstruction

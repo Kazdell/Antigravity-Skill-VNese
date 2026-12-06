@@ -1,6 +1,6 @@
 ---
 name: Reverse_Engineering_Offsets
-description: Zero-Drift Offset Engineering — Engine ABI struct layout cheat sheet (Unity IL2CPP/Mono, UE4/5, Native x64), Resolve-Once at Init, static_assert compile-time locking, Phase-0 Live Memory Probe, Ghidra/x64dbg/ReClass analysis, AOB scanning, and automated SDK dumping.
+description: "Zero-Drift Offset: Unity IL2CPP/Mono, UE4/5, Native x64 ABI, Phase-0 Probe, AOB scan, Ghidra/ReClass & SDK dump."
 ---
 
 # REVERSE ENGINEERING & ZERO-DRIFT OFFSETS MANAGEMENT

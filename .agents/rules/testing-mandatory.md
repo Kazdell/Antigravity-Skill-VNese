@@ -1,19 +1,11 @@
 ---
 trigger: model_decision
-description: "When running builds, typechecks, unit/integration tests, or writing test mocks"
+description: "Run builds, typechecks, unit/integration tests, or write test mocks."
 ---
 
-# ON-DEMAND & SCOPED TESTING RULE (ZERO-WASTE)
+# ON-DEMAND & SCOPED TESTING
 
-1. **On-Demand Testing & Single-Verifier Build Ownership**:
-   - **FORBIDDEN**: Do NOT automatically write unit tests or run full test suites (`cargo test`, `dotnet test`, `go test ./...`, `pytest`, `mvnw test`, `gradlew test`, or `npx.cmd tsc`) unless explicitly requested by the user.
-   - Only the Lead agent (or the single designated `verifier` in Native Swarm after all authors finish) navigates to the modified Backend service directory and runs the fast compile/test command **once** at the very end. Authors and read-only scouts are strictly forbidden from running concurrent builds/tests (prevents `target/` locks and redundant Cold-JVM startups).
-2. **Strictly Scoped Execution & Single Cold-JVM Rule**:
-   - When asked to test, navigate to the target service directory and run **ONLY** the target test module, class, or function using the runner's filter flag (e.g., `cargo test <test_name>`, `dotnet test --filter <TestName>`, `go test -run <TestName>`, `pytest -k <test_name>`, `.\mvnw.cmd test "-Dtest=ModularityTest,*I18nKeysTest,<TargetTest>"`, `gradlew test --tests *TargetTestClass`).
-   - **Single Cold-JVM Invocation**: On JVM/Windows projects (Maven/Gradle), NEVER run `test-compile` separately before running `test` (since `test` already includes `test-compile`); combine architecture, i18n, and scoped feature tests into **one single command** at the end.
-   - **FORBIDDEN**: Running the entire project's test suite unless explicitly requested by the user.
-3. **Realistic Mocks & Test-First Diagnosis**:
-   - Mock realistic domain contracts (return proper domain errors/exceptions instead of unrealistic `null` where the contract forbids it). If a test fails after refactoring, fix the flawed test mock/input first—never add defensive clutter to production code just to appease an outdated test.
-4. **Cache-Safe Timeouts & Head-Tail Error Output**:
-   - Keep mid-session compile/scoped test checks **`<= 45s`** (defer `> 60s` full suites to phase end) so inter-turn gaps stay under Antigravity's `60s` Prompt Cache TTL threshold.
-   - Cap inline test/build output to **`<= 8.8 KB` UTF-8** using **Head-Tail folding** (initial root-cause failure + final summary/stack tail) or redirect huge logs to `scratch/` to prevent `output.txt` disk spills.
+1. **On-Demand & Single-Verifier**: Cấm tự viết/chạy unit test hoặc full test suite (`cargo test`, `dotnet test`, `go test ./...`, `pytest`, `mvnw test`, `gradlew test`, `tsc`) khi chưa được yêu cầu. Chỉ Lead (hoặc duy nhất `verifier` trong Swarm sau khi authors xong) vào thư mục BE vừa sửa chạy compile/test **1 lần ở cuối** (cấm authors/scouts build/test song song).
+2. **Scoped & Single Cold-JVM**: Khi được yêu cầu test, chạy đúng module/class/hàm mục tiêu (`cargo test <name>`, `dotnet test --filter <Name>`, `go test -run <Name>`, `pytest -k <name>`, `.\mvnw.cmd test "-Dtest=..."`, `gradlew test --tests *...`). Trên Maven/Gradle Windows, gộp architecture/i18n/feature test vào **1 lệnh duy nhất** (không chạy `test-compile` riêng).
+3. **Realistic Mocks**: Mock đúng hợp đồng domain (trả domain error chuẩn, không trả `null` sai contract); sửa mock/input sai thay vì thêm check phòng thủ vào production code.
+4. **Cache & Log Cap**: Giữ kiểm tra giữa phiên `<= 45s` (tránh rớt Prompt Cache `60s`), bản đầy đủ để cuối phase; giới hạn output `<= 8.8 KB` UTF-8 (Head-Tail hoặc ghi `scratch/`).
