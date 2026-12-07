@@ -20,5 +20,5 @@ Biến một ý tưởng ngắn hoặc yêu cầu còn mơ hồ thành đặc t�
 3. **Hỏi Làm Rõ Ngắn Gọn (2–4 Câu Trực Diện)** nếu thông tin quyết định chưa tồn tại trong codebase.
 4. **Xuất Sandwich Technical Prompt & Đề Xuất Chế Độ Chạy**:
    - **Top (Guardrails & Strictness)**: Mức độ chặt chẽ (`Ultra-Strict` cho DB migration/security/binary offset; `Baseline` cho tính năng chuẩn; `Creative` cho mẫu giao diện) + các file cấm chạm vào.
-   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song từ Data/Contract -> Core Logic -> Integration/Verify, kèm gợi ý tầng điều phối (`Direct Scalpel`, `run_workflow` hay `/swarm`).
+   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song từ Data/Contract -> Core Logic -> Integration/Verify, kèm gợi ý tầng điều phối (`Direct Scalpel`, `Swarm Scouts (Low)` hay `Native Swarm`).
    - **Bottom (Safety & Verification Gate)**: Điều kiện nghiệm thu biên dịch/test ngắn gọn trước khi hoàn tất.

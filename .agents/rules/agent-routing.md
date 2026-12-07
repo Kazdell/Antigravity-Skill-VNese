@@ -10,10 +10,9 @@ description: "When routing code generation, architecture, security, or game modd
 ## 1. Streamlined Routing Workflow
 
 1. **Risk Gate**: Với thay đổi rủi ro cao / khó đảo ngược (DB migration, breaking API, binary patching, kernel driver, xóa file), **dừng xin duyệt trước** khi sửa.
-2. **3-Tier Selection**:
+2. **3-Tier Selection (`Swarm-Only`)**:
    - `<= 5` files (1 domain): Làm trực tiếp (Tier 0 — Direct Scalpel).
-   - `2–3` read-only lookups (input lớn -> answer nhỏ): `invoke_subagent` (`Model: "flash"` / `"flash_lite"`, Tier 1).
-   - `> 5` files / multi-domain / RE đa tầng: mặc định đọc `run-workflow/SKILL.md` dùng `run_workflow` (`parallel`/`pipeline`) khi fan-out độc lập mà không có `/swarm`; khi có `/swarm` hoặc cần phối hợp board Author<->Verifier đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` gọi `swarm` (`re-static`, `re-dynamic`, `mod-author`, `overlay`, `backend`, `frontend`, `verifier`, `monitor`).
+   - Cần ủy quyền (Tier 1: `2–3` read-only lookups hoặc Tier 2: `> 5` files / multi-domain / RE đa tầng): **Cấm** dùng `invoke_subagent` (`research`/`self`) và `run_workflow`. Bắt buộc đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` để gọi `swarm` (`re-static`, `re-dynamic`, `mod-author`, `overlay`, `backend`, `frontend`, `verifier`, `monitor`) với model được pin (`Gemini 4 Hydrogen (Low)` cho readers/scouts/monitor, `Gemini 4 Hydrogen (Medium)` cho authors/verifier). Ngoại lệ duy nhất: `browser` subagent cho tương tác webview UI mà Playwright CLI không thay thế được.
 3. **On-Demand Lookup**: Tra `.agents/.shared/SHARED_INDEX.md` (nếu có) & `.agents/skills/SKILL_INDEX.md` -> đọc thẳng `.agents/skills/<skill>/SKILL.md` (cấm quét cả `skills/`). Cần recall ADR/gotcha hoặc `file:line` -> `mem0-brain` / `code-index`.
 4. **Audit Trail**: Kết thúc kèm tóm tắt trạng thái biên dịch/offset và phân định `Observed` vs `Inferred` vs `Unknown` (`evidence_id`). Không suy đoán business rules hay protocol offsets.
 
