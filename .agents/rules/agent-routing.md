@@ -6,10 +6,9 @@ description: "Route coding, architecture, security, or multi-domain tasks to dom
 # AGENT & SKILL ROUTING
 
 1. **Risk Gate**: Với thay đổi rủi ro cao / khó đảo ngược (DB migration, breaking API, đổi Design System, xóa file), **dừng xin duyệt trước** khi sửa.
-2. **3-Tier Selection**:
+2. **3-Tier Selection (`Swarm-Only`)**:
    - `<= 5` files (1 domain): Làm trực tiếp (Tier 0).
-   - `2–3` read-only lookups (input lớn -> answer nhỏ): `invoke_subagent` (`Model: "flash"` / `"flash_lite"`, Tier 1).
-   - `> 5` files / multi-domain: mặc định đọc `run-workflow/SKILL.md` dùng `run_workflow` (`parallel`/`pipeline`) khi fan-out độc lập mà không có `/swarm`; khi có `/swarm` hoặc cần phối hợp board Author<->Verifier đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` gọi `swarm` (`backend`, `frontend`, `qa-analyst`, `verifier`, `monitor`).
+   - Cần ủy quyền (Tier 1: `2–3` read-only lookups hoặc Tier 2: `> 5` files / multi-domain): **Cấm** dùng `invoke_subagent` (`research`/`self`) và `run_workflow`. Bắt buộc đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` để gọi `swarm` và pin model rõ ràng (`Gemini 4 Hydrogen (Low)` cho `scout`/`qa-analyst`/`monitor`, `Gemini 4 Hydrogen (Medium)` cho `backend`/`frontend`/`verifier`). Ngoại lệ duy nhất: `browser` subagent cho tương tác webview UI mà Playwright CLI không thay thế được.
 3. **On-Demand Lookup**: Tra `.agents/.shared/SHARED_INDEX.md` (nếu có) & `.agents/skills/SKILL_INDEX.md` -> đọc thẳng `.agents/skills/<skill>/SKILL.md` (cấm quét cả `skills/`). Cần recall ADR/gotcha hoặc tra `file:line` -> dùng `mem0-brain` / `code-index`.
 4. **Reasoning & Web QA**:
    - **CoT (`/debug`)**: Symptom -> 2+ giả thuyết -> loại trừ bằng chứng -> sửa gốc.

@@ -16,7 +16,7 @@ description: "[mr [lite|deep] | security | fix | clean] Review diff/MR, quét OW
 | `/audit fix` \| `/audit clean` | `edit_file` | [references/clean-code-standards.md](./references/clean-code-standards.md) + 1 lệnh compile/lint cuối. |
 
 ## 2. `/audit` Mặc Định (4 Bước)
-1. **Khoanh vùng**: `git status --short` & `git diff --stat` tại sub-repo -> `read_file` các file đổi. Đảm bảo không chạm `shared/ui/`, `shared/utils/`, `core/`, `src/scss/` hay migration đã chạy. Nếu `> 5` files nhiều mảng -> fan-out theo `../orchestrate/SKILL.md` (`run_workflow` nhiều góc review song song; chỉ dùng `swarm` nếu đang trong `/swarm`).
+1. **Khoanh vùng**: `git status --short` & `git diff --stat` tại sub-repo -> `read_file` các file đổi. Đảm bảo không chạm `shared/ui/`, `shared/utils/`, `core/`, `src/scss/` hay migration đã chạy. Nếu `> 5` files nhiều mảng -> fan-out qua `swarm` theo `../orchestrate/SKILL.md` (pin `Gemini 4 Hydrogen (Low)` cho readers, `Medium` cho verifier; cấm `invoke_subagent`/`run_workflow`).
 2. **Kiểm tra**: Zero Defensive Redundancy (chỉ validate tại boundary, không abstraction thừa, `catch` rỗng phải comment lý do, không `console.log`/dead code); AppSec (no secrets, parameterized SQL, anti-XSS, `BigDecimal`/`Decimal`); Architecture (`MockApi`/`HttpApi`, anti double-toast, i18n).
 3. **Verify 1x cuối**: 1 lệnh tại service root (`cargo check`, `dotnet build --no-restore`, `.\mvnw.cmd test "-Dtest=..."`, `pnpm lint`, `go vet ./...`) -> `0 errors`.
 4. **Báo cáo**: `[Blocker]` $\rightarrow$ `[Warning]` $\rightarrow$ `[Suggestion]` kèm `file:dòng`.
