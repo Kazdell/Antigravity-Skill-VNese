@@ -1,18 +1,19 @@
 ---
 name: orchestrate
-description: "Điều phối 3 tầng: Direct -> Scouts (flash) -> run_workflow mặc định hoặc Native Swarm khi có /swarm."
+description: "Điều phối 3 tầng qua Native Swarm: Direct -> Swarm Scouts (Hydrogen Low) -> Swarm Authors/Verifier (Hydrogen Medium)."
 ---
 
 # /orchestrate — 3-Tier & Native Swarm Orchestration
 
+> **BẮT BUỘC GỌI `swarm`**: Skill này chỉ thị trực tiếp việc dùng công cụ `swarm` (`Native Swarm`) cho mọi tác vụ cần gọi subagent (Tier 1 & Tier 2) để kiểm soát và pin đúng tầng model. **CẤM** dùng `invoke_subagent` (`research`/`self`) hay `run_workflow` vì không cấu hình/áp dụng được model mong muốn (ngoại lệ duy nhất: `browser` subagent cho webview UI trực quan không chạy được Playwright CLI).
+
 ## 1. 3-Tier Triage Gate
-- **Tier 0 (`<= 5` files, 1 domain)**: Làm trực tiếp (`0` subagent/`run_workflow`/swarm).
-- **Tier 1 (2–3 read-only lookups, Input lớn -> Answer nhỏ)**: `invoke_subagent` (`research`/`self`), bắt buộc `Model: "flash"` (hoặc `"flash_lite"`, cấm `"inherit"` từ phiên High).
-- **Tier 2A (`> 5` files / đa phân hệ KHÔNG có `/swarm`)**: Dùng **Dynamic Workflows** (`run_workflow`, đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\run-workflow\SKILL.md`) viết script Python (`agent`, `parallel`, `pipeline`, `phase`, `Args`) để fan-out đọc/sửa/review độc lập rồi tổng hợp — tiết kiệm quota và đúng chuẩn Antigravity App `v2.32+` (không tự mở swarm khi user không gọi `/swarm`).
-- **Tier 2B (`Native Swarm` khi User gọi `/swarm`, đang có active swarm, hoặc Author <-> Verifier cần board thảo luận chéo)**: Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` và gọi `swarm` theo Playbook mục 2 (nếu cần board mà chưa có `/swarm`, đề xuất User bật `/swarm` hoặc chạy `run_workflow`).
+- **Tier 0 (`<= 5` files, 1 domain)**: Làm trực tiếp (`0` worker/swarm).
+- **Tier 1 (2–3 read-only lookups, Input lớn -> Answer nhỏ)**: Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md`, gọi `swarm{action:"models"}` rồi spawn `1–2` read-only scout workers (`workspace: "inherit"`, `model: "Gemini 4 Hydrogen (Low)"`) thu thập tóm tắt và `kill` sau khi xong.
+- **Tier 2 (`> 5` files / đa phân hệ / review nhiều góc / Author <-> Verifier)**: Đọc `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md` và gọi `swarm` theo Playbook mục 2 (`Gemini 4 Hydrogen (Low)` cho `monitor`/`narrator`/readers, `Gemini 4 Hydrogen (Medium)` cho `author`/`verifier`). *(Nếu user gọi `/swarm`, đọc thêm `C:\Users\ACER\.gemini\antigravity\builtin\skills\swarm_pane\SKILL.md`.)*
 
 ## 2. Native Swarm Playbook (4 Bước)
-1. **Contract & File Partition**: Tách mảnh độc lập không đụng chung file (hot shared files chỉ sửa additive). Chốt trước **Boundary Contract** (API/DTO/Schema/ErrorCode). *(Nếu user gọi `/swarm`, đọc thêm `C:\Users\ACER\.gemini\antigravity\builtin\skills\swarm_pane\SKILL.md`.)*
+1. **Contract & File Partition**: Tách mảnh độc lập không đụng chung file (hot shared files chỉ sửa additive). Chốt trước **Boundary Contract** (API/DTO/Schema/ErrorCode).
 2. **Start Turn (1 lượt)**:
    - `swarm{action:"title"}` + `swarm{action:"models"}`; nếu `> 6` workers tạo `#channels` riêng.
    - **Model Pinning**: `Gemini 4 Hydrogen (Low)` cho `monitor`, `narrator`, readers (`scout`/`qa-analyst`); `Gemini 4 Hydrogen (Medium)` cho `author` và `verifier` (`High` / `Gemini 4 Neon` chỉ Coordinator hoặc 1 core-arch worker khi thật sự cần).

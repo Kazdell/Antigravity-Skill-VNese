@@ -41,7 +41,7 @@ trigger: always_on
 3. **Change Policy & Unified 3-Tier Swarm (`<= 5` Files = Direct; `> 5` Files / Đa Tầng = Native Swarm)**:
    - **Approval Gates**: Xin phép người dùng trước khi patch binary gốc, thay đổi kiến trúc dự án tái tạo, hoặc sửa hàng loạt file.
    - **Tầng 0 — Direct Scalpel (`<= 5` Files / `<= 2` Binaries)**: Jarvis trực tiếp thực thi, **CẤM** gọi Subagent hay Swarm.
-   - **Tầng 1 — Parallel Scouts (`invoke_subagent`)**: Chỉ dùng cho 2–3 nhánh khảo sát Read-Only độc lập một chiều.
+   - **Tầng 1 — Swarm Scouts (`Gemini 4 Hydrogen (Low)`)**: Dùng `swarm` qua `/orchestrate` cho 2–3 nhánh khảo sát Read-Only độc lập một chiều (cấm `invoke_subagent`/`run_workflow`).
    - **Tầng 2 — Native Swarm (`> 5` Files hoặc Dịch ngược/Tái tạo đa tầng: Native Binary + JS/Managed + Network Capture)**: Kích hoạt built-in `swarm` (`native_swarm` / `/orchestrate`):
      - Khóa rõ `Boundary Contract` / `OFFSETS_DICTIONARY.md` / `evidence_id` trong brief; cấp `workspace: "share"` cho các Author sửa code/build đồng thời và giữ `workspace: "inherit"` cho Reader/RE và `verifier`.
      - Giao tiếp bằng mã bài `#seq` trên bảng tin; gắn `1 verifier` cho mỗi `2–4 authors` để kiểm tra chéo `evidence_id` và Clean Code; luôn thêm `monitor` (`swarm_monitor`) tự động canh kẹt ngầm (không dùng timer `schedule` ETA thủ công).

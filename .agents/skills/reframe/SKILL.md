@@ -22,5 +22,5 @@ Biến một ý tưởng ngắn hoặc yêu cầu kiểm thử/phát triển cò
 3. **Hỏi Làm Rõ Ngắn Gọn (2–4 Câu Trực Diện)** nếu thông tin quyết định (đặc biệt là In-Scope / tài khoản test / môi trường) chưa có.
 4. **Xuất Sandwich Technical Prompt & Đề Xuất Chế Độ Chạy**:
    - **Top (Guardrails, RoE & Strictness)**: Mức độ chặt chẽ (`Ultra-Strict` cho security/DB migration/public API contract; `Baseline` cho dev chuẩn; `Creative` cho mẫu giao diện) + ranh giới In-Scope/Out-of-Scope & file đóng băng.
-   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song (`RoE -> Recon/Triage -> Hunt/Audit -> Validate -> Report` hoặc `Contract -> Core -> Verify`), kèm gợi ý tầng điều phối (`Direct Scalpel`, `run_workflow` hay `/swarm`).
+   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song (`RoE -> Recon/Triage -> Hunt/Audit -> Validate -> Report` hoặc `Contract -> Core -> Verify`), kèm gợi ý tầng điều phối (`Direct Scalpel`, `Swarm Scouts (Low)` hay `Native Swarm`).
    - **Bottom (Safety & Verification Gate)**: Điều kiện nghiệm thu (Evidence Provenance, Redaction, 7-Question Gate hoặc compile/lint/test) trước khi kết thúc.
