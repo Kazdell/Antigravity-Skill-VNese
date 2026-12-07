@@ -13,7 +13,7 @@ description: "Đường ống đầu-cuối: /code-index + /reframe + /grill-me 
    - Theo [plan](../plan/SKILL.md): Blast Radius, tách quyền sở hữu file (không đè file), chốt Boundary Contract + bảng file dùng chung + `OOS`, chọn tầng (**Tầng 0** `<= 5` files, **Tầng 1** Read-Only scouts, **Tầng 2** `> 5` files / đa phân hệ -> bắt buộc `swarm` tool). Chờ User duyệt trừ khi `[auto]`.
 3. **Pha 3 — Orchestrate + Create + Goal**:
    - Theo [orchestrate](../orchestrate/SKILL.md) + [create](../create/SKILL.md) + Domain Skills.
-   - Tầng 2A (mặc định không `/swarm`): chạy `run_workflow` (`run-workflow/SKILL.md`) fan-out song song; Tầng 2B (khi có `/swarm` hoặc cần Author<->Verifier trên board): gọi `swarm` (`native_swarm/SKILL.md`), pin **`Hydrogen Low`** (`monitor`/`scout`) & **`Hydrogen Medium`** (`author`/`verifier`), `workspace: "share"` cho Author song song / `"inherit"` cho Reader & Verifier, nhúng context Pha 1 + Contract Pha 2 vào `brief`, in `open_board`, giữ `<GOAL>` 100% pass.
+   - Tầng 1 & Tầng 2 (luôn qua `swarm` theo `orchestrate/SKILL.md` + `native_swarm/SKILL.md`; cấm `invoke_subagent`/`run_workflow`): gọi `swarm{action:"models"}`, pin **`Gemini 4 Hydrogen (Low)`** (`monitor`/`narrator`/`scout`) & **`Gemini 4 Hydrogen (Medium)`** (`author`/`verifier`), `workspace: "share"` cho Author song song / `"inherit"` cho Reader & Verifier, nhúng context Pha 1 + Contract Pha 2 vào `brief`, in `open_board`, giữ `<GOAL>` 100% pass.
 4. **Pha 4 — Audit, Land Work & Verify**:
    - Thẩm định diff theo [audit](../audit/SKILL.md) (`/audit` / `/audit mr`).
    - Gộp `workspace: "share"` về nhánh chính trước khi `[done]`; cập nhật `SERVICE_INDEX.md` nếu thêm module/route lớn; chạy **1 lệnh compile/lint/scoped test cuối** trước khi báo cáo kèm link file.

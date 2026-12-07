@@ -10,7 +10,7 @@ Lập kế hoạch kỹ thuật rõ ràng trước khi sửa code lớn hoặc r
 ## Nguyên Tắc Cốt Lõi
 1. **No Code Mutation During Planning**: Chỉ đọc khảo sát mã nguồn (`read_file`, grep), tuyệt đối chưa sửa file dự án cho đến khi User duyệt kế hoạch.
 2. **Socratic Gate**: Nếu yêu cầu còn điểm mơ hồ về kiến trúc hoặc ràng buộc, hỏi tối đa 2–3 câu ngắn gọn trước khi chốt.
-3. **3-Tier Teamwork Allocation**: Xác định rõ kế hoạch sẽ chạy ở Tầng 0 (Direct), Tầng 1 (Scouts), Tầng 2A (`run_workflow`) hay Tầng 2B (`/swarm` với danh sách workers dự kiến).
+3. **3-Tier Teamwork Allocation**: Xác định rõ kế hoạch chạy ở Tầng 0 (Direct), Tầng 1 (Swarm Scouts `Hydrogen Low`) hay Tầng 2 (Native Swarm `Hydrogen Low/Medium` với danh sách workers dự kiến; cấm `invoke_subagent`/`run_workflow`).
 4. **Read-Proof & Conflict Clarity**: Không ghi "đã đọc" với tài liệu chưa đọc hết; khi có cả Spec/SRS và Prototype UI, áp dụng ma trận ưu tiên (*Bố cục/kiểu thành phần* $\rightarrow$ Prototype chốt; *Dữ liệu/Validation/Quyền* $\rightarrow$ Spec; *Component/Token* $\rightarrow$ Design System repo).
 
 ## Cấu Trúc Kế Hoạch Chuẩn (Ghi Vào Artifact `implementation_plan.md`)
@@ -21,7 +21,7 @@ Lập kế hoạch kỹ thuật rõ ràng trước khi sửa code lớn hoặc r
 ## 1. Phạm Vi Ảnh Hưởng & Kiến Trúc (Blast Radius)
 - **Phân hệ & Files bị tác động**: [Danh sách kèm link file]
 - **Schema / API / Boundary Contract**: [Các thay đổi giao diện giao tiếp]
-- **Phương án Điều phối**: [Direct / Scouts / run_workflow / Native Swarm]
+- **Phương án Điều phối**: [Direct / Swarm Scouts (Low) / Native Swarm (Low+Medium)]
 - **Rào chắn Ngoài phạm vi (`Out-of-Scope / OOS`)**: [Những gì cố ý KHÔNG làm]
 
 ## 2. Phạm Vi File Dùng Chung (Shared-File Contention — nếu có)
