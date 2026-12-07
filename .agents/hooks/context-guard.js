@@ -2,7 +2,7 @@
 /**
  * Context Guard Hook (0-token local transcript inspector):
  * - Separates Main User Sessions from Swarm Workers / Subagents via cached ~8 KB head check.
- * - Main Session (!isWorker): >100k show ctx / 150k soft warn / 250k hard-stop (`terminate`) & `run_command` `ask`.
+ * - Main Session (!isWorker): silent pass-through (usage-monitor HUD handles main context visibility).
  * - Worker / Subagent (isWorker):
  *     - Default/Gemini 4 workers: 200k Diet -> 260k Wrap-up -> 300k Grace (2 turns) -> 350k Kill;
  *       explicit 200k-capped models (`claude`): 145k Diet -> 165k Wrap-up -> 180k Grace -> 210k Kill.
@@ -15,11 +15,6 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-
-const MAIN_SHOW_CONTEXT_TOKENS = 100000;
-const MAIN_WARN_TOKENS = 150000;
-const MAIN_HARD_STOP_TOKENS = 250000;
-const MAIN_RESET_UNDER_TOKENS = 135000;
 
 const WORKER_MAX_GRACE_TURNS = 2;
 const WORKER_DEFAULT_MAX_READ_LINES = 800;
@@ -34,8 +29,6 @@ const TAIL_BYTES = 32 * 1024;
 const TAIL_FALLBACK_BYTES = 256 * 1024;
 
 const BYPASS_PROMPT_RE = /^\s*\/(compact|handover|status)\b/i;
-const DEBUG_INTENT_RE = /\b(debug|fix|lỗi|error|bug|test|kiểm\s*thử|troubleshoot|trace|clippy|sonar|e2e|sửa\s*lỗi)\b/i;
-const HEAVY_CMD_RE = /\b(cargo|clippy|rustc|pnpm|npm|yarn|npx|node|python|pytest|dotnet|go\s+(?:test|build|run)|mvn|gradlew|playwright|sonar|docker|tsc|vite|ctest|jest)\b/i;
 const MODEL_200K_CAP_RE = /claude/i;
 const NON_TEXT_EXT_RE = /\.(png|jpe?g|webp|gif|bmp|pdf|mp3|wav|mp4|webm)$/i;
 const SWARM_HEAD_RE = /\[swarm\]|board message|post_message|read_board/i;
@@ -176,11 +169,11 @@ function detectWorkerProfileFromHead(transcriptPath) {
 function getThresholds(isWorker, modelName) {
   if (!isWorker) {
     return {
-      dietWarnTokens: MAIN_WARN_TOKENS,
+      dietWarnTokens: null,
       wrapUpTokens: null,
-      hardStopTokens: MAIN_HARD_STOP_TOKENS,
-      absoluteKillTokens: MAIN_HARD_STOP_TOKENS,
-      resetUnderTokens: MAIN_RESET_UNDER_TOKENS,
+      hardStopTokens: null,
+      absoluteKillTokens: null,
+      resetUnderTokens: 0,
     };
   }
   if (MODEL_200K_CAP_RE.test(String(modelName || ''))) {
@@ -211,9 +204,6 @@ function createFreshCounters(stepIdx, isWorker, workerKind) {
     lastSeenStep: stepIdx,
     isWorker: typeof isWorker === 'boolean' ? isWorker : null,
     workerKind: workerKind || null,
-    uiNotified150: false,
-    agentNotifiedDebug150: false,
-    askedDebug150: false,
     dietNotified: false,
     wrapUpNotified: false,
     graceTurnsUsed: 0,
@@ -312,63 +302,6 @@ function buildTerminateResult(usage, state, statePath, turnKey, lastUserInput, u
   };
 }
 
-function handleMainPreInvocation(payload, usage, state, statePath, limits, turnKey) {
-  const kLabel = formatK(usage.total);
-  const lastUserInput = String(payload.lastUserInput || '');
-  const isDebugPrompt = DEBUG_INTENT_RE.test(lastUserInput);
-
-  if (usage.total >= limits.hardStopTokens) {
-    return buildTerminateResult(
-      usage,
-      state,
-      statePath,
-      turnKey,
-      lastUserInput,
-      `🛑 Context ${kLabel} (≥ ${formatK(limits.hardStopTokens)}) — need /compact or /handover.`
-    );
-  }
-
-  if (turnKey && state.lastPreInvocationKey === turnKey) {
-    return {};
-  }
-
-  const usedTokens = usage.total > 0 ? usage.total + (usage.output || 0) : 0;
-  if (usedTokens <= MAIN_SHOW_CONTEXT_TOKENS && usage.total <= MAIN_SHOW_CONTEXT_TOKENS) {
-    if (turnKey) {
-      state.lastPreInvocationKey = turnKey;
-    }
-    saveState(statePath, state);
-    return {};
-  }
-
-  const usedK = formatK(usedTokens);
-  const needWarn = usedTokens >= limits.dietWarnTokens || usage.total >= limits.dietWarnTokens;
-  const notifyModelDebug =
-    usage.total >= limits.dietWarnTokens && isDebugPrompt && !state.agentNotifiedDebug150;
-  const footerText = needWarn
-    ? `context used: ${usedK} — need compact or handover`
-    : `context used: ${usedK}`;
-  const ctxTag = needWarn
-    ? notifyModelDebug
-      ? `[ctx:${usedK}|warn | end final reply with: ${footerText}] Recommend /compact or /handover before debugging.`
-      : `[ctx:${usedK}|warn | end final reply with: ${footerText}]`
-    : `[ctx:${usedK} | end final reply with: ${footerText}]`;
-
-  if (usage.total >= limits.dietWarnTokens) {
-    state.uiNotified150 = true;
-    if (isDebugPrompt) {
-      state.agentNotifiedDebug150 = true;
-    }
-  }
-  if (turnKey) {
-    state.lastPreInvocationKey = turnKey;
-  }
-  saveState(statePath, state);
-  return {
-    injectSteps: [makeSystemStep(ctxTag)],
-  };
-}
-
 function getWorkerHandoverChannelText(workerKind) {
   if (workerKind === 'subagent') {
     return 'send_message to your parent agent with a concise final report / [handover] (files edited, exact remaining step + file:line)';
@@ -444,14 +377,17 @@ function handleWorkerPreInvocation(payload, usage, state, statePath, limits, tur
 }
 
 function handlePreInvocation(payload, usage, state, statePath, limits) {
-  const turnKey = getPreInvocationTurnKey(payload, usage);
-  if (state.isWorker) {
-    if (Number(payload.invocationNum || 1) !== 1) {
-      return {};
+  if (!state.isWorker) {
+    if (typeof state.isWorker === 'boolean' && !fs.existsSync(statePath)) {
+      saveState(statePath, state);
     }
-    return handleWorkerPreInvocation(payload, usage, state, statePath, limits, turnKey);
+    return {};
   }
-  return handleMainPreInvocation(payload, usage, state, statePath, limits, turnKey);
+  if (Number(payload.invocationNum || 1) !== 1) {
+    return {};
+  }
+  const turnKey = getPreInvocationTurnKey(payload, usage);
+  return handleWorkerPreInvocation(payload, usage, state, statePath, limits, turnKey);
 }
 
 function checkWorkerReadBudget(args, usage) {
@@ -513,26 +449,33 @@ function handlePreToolUse(payload, usage, state, statePath, limits) {
     return { decision: 'allow' };
   }
 
-  if (toolName !== 'run_command') {
-    return { decision: 'allow' };
-  }
-
-  const cmd = String((toolCall.args && toolCall.args.CommandLine) || '');
-  if (!HEAVY_CMD_RE.test(cmd)) {
-    return { decision: 'allow' };
-  }
-
-  if (usage.total >= limits.dietWarnTokens && !state.askedDebug150) {
-    state.askedDebug150 = true;
-    saveState(statePath, state);
-    const kLabel = formatK(usage.total);
-    return {
-      decision: 'ask',
-      reason: `⚠️ Context ${kLabel} (≥ 150k) — need /compact or /handover (Allow to continue).`,
-    };
-  }
-
   return { decision: 'allow' };
+}
+
+function isWorkspaceDisabled(payload) {
+  const candidates = [];
+  if (Array.isArray(payload.workspacePaths)) {
+    for (const p of payload.workspacePaths) {
+      if (p) candidates.push(String(p));
+    }
+  }
+  if (payload.cwd) {
+    candidates.push(String(payload.cwd));
+  }
+  const seen = new Set();
+  for (const startPath of candidates) {
+    let dir = path.resolve(startPath);
+    for (let depth = 0; depth < 6 && dir && !seen.has(dir); depth++) {
+      seen.add(dir);
+      if (fs.existsSync(path.join(dir, '.agents', '.context-guard-disabled'))) {
+        return true;
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  }
+  return false;
 }
 
 process.stdin.on('end', () => {
@@ -541,7 +484,7 @@ process.stdin.on('end', () => {
     const eventName = payload.hookEventName || '';
     const lastUserInput = String(payload.lastUserInput || '');
 
-    if (BYPASS_PROMPT_RE.test(lastUserInput)) {
+    if (BYPASS_PROMPT_RE.test(lastUserInput) || isWorkspaceDisabled(payload)) {
       process.stdout.write(JSON.stringify(eventName === 'PreToolUse' ? { decision: 'allow' } : {}));
       return;
     }
