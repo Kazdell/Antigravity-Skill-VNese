@@ -1,12 +1,12 @@
 ---
 name: shrink
-description: "[scan | cut | fix | weigh] Quét & tỉa dead code, dead file, unused dep, dead asset, code clone & cân build (khóa số lượng test)."
+description: "[scan|cut|fix|weigh] Prune dead code/files/deps/clones & weigh build. T: dọn code thừa."
 ---
 
 # /shrink — Thu Nhỏ Codebase An Toàn (Test-Gated Pruning)
 
 > **Mode Lock**: Mặc định `/shrink` (`scan`) và `/shrink weigh` là **100% Read-Only**. Chỉ `/shrink cut` | `/shrink fix` mới được sửa/xóa file.
-> **Thứ tự khi đi kèm `/audit`**: Nếu cùng 1 lượt gọi cả `/shrink` và `/audit` (bất kể thứ tự gõ), **LUÔN chạy `/shrink` trước $\rightarrow$ `/audit` sau** để không tốn công refactor code sắp bị xóa.
+> **Thứ tự khi đi kèm `/audit` / `/quality-gate`**: Nếu cùng 1 lượt tổng kiểm tra hoặc gọi cả `/shrink` và `/audit`, **LUÔN chạy `/shrink` trước $\rightarrow$ `/audit` sau** (xem `/quality-gate`).
 
 ## 1. Bảng Chế Độ
 | Lệnh | Quyền sửa | Chức năng |

@@ -1,6 +1,6 @@
 ---
 name: rust-backend-patterns
-description: "Rust Backend production (Axum + Tower, Actix-web 4, SQLx/SeaORM, utoipa OpenAPI) & tích hợp FE TS."
+description: "Rust prod backend (Axum/Actix, SQLx, utoipa) & TS bridge. T: code Rust backend, Axum."
 ---
 
 # Rust Backend Patterns (Axum, Actix-web & JS/TS Web Bridge)

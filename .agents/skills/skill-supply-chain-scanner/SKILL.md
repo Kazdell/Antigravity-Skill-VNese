@@ -1,6 +1,6 @@
 ---
 name: skill-supply-chain-scanner
-description: "Quét tĩnh bảo mật skills/plugins/.agents/MCP/.zip trước khi cài (exfiltration, injection, persistence)."
+description: "Static security scan external skills/plugins/MCP before install. T: quét skill ngoài."
 ---
 
 # /skill-supply-chain-scanner — Thẩm Định Chuỗi Cung Ứng Skill & Plugin

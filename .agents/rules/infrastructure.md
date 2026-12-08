@@ -5,5 +5,5 @@ glob: "**/*.{yaml,yml,dockerfile,tf,sh,ps1,bat,ini,conf,toml}"
 
 # INFRASTRUCTURE & DOCKER
 
-- **IaC & Scripts**: Định nghĩa hạ tầng bằng code (Terraform/YAML); truyền secrets qua env vars (cấm hardcode DB password/credentials); scripts (`sh`/`ps1`) tránh hardcode path tuyệt đối.
-- **Docker**: Multi-stage builds (tách build vs runtime), Alpine/distroless base images, chạy container bằng `non-root` user.
+- **IaC/Scripts**: Define infra as code (Terraform/YAML); pass secrets via env vars (never hardcode credentials); avoid absolute paths in `sh`/`ps1`.
+- **Docker**: Multi-stage builds (build vs runtime), Alpine/distroless base, run as `non-root` user.

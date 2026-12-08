@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: "Điều phối 3 tầng qua Native Swarm: Direct -> Swarm Scouts (Hydrogen Low) -> Swarm Authors/Verifier (Hydrogen Medium)."
+description: "3-Tier Native Swarm dispatch (pin Hydrogen Low/Med). T: chia team, đa phân hệ, >5 file."
 ---
 
 # /orchestrate — 3-Tier & Native Swarm Orchestration
