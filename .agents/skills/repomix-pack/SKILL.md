@@ -1,6 +1,6 @@
 ---
 name: repomix-pack
-description: "Đóng gói code chọn lọc sạch secret bằng Repomix gửi Gemini Web/LLM ngoài (chỉ chạy khi User yêu cầu)."
+description: "Pack secret-safe code via Repomix for external LLMs. T: đóng gói repomix, pack code."
 ---
 
 # /repomix-pack — Đóng Gói Ngữ Cảnh Cho Gemini Web App (`pwsh` + Repomix)

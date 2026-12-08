@@ -1,6 +1,6 @@
 ---
 name: customize-stack
-description: "Chuyên biệt hóa .agents (rules, build/test) theo stack (Java, Angular, Rust, .NET, Go, Python); 'init stack'."
+description: "Specialize .agents for stack (Java/Angular/Rust/.NET/Go/Py). T: init stack, setup rule."
 ---
 
 # /customize-stack — Target Stack Specialization

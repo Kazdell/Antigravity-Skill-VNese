@@ -1,6 +1,6 @@
 ---
 name: status
-description: "Kiểm tra nhanh toàn cảnh workspace: nhánh Git, diff chưa commit, Swarm/Background Tasks & bước tiếp."
+description: "Quick workspace status (git, diff, swarm, task). T: status, tiến độ hiện tại."
 ---
 
 # /status — Workspace, Swarm & Session Status

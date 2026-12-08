@@ -1,43 +1,21 @@
 ---
-version: 4.1.0-fractal
 name: dotnet-backend-patterns
-description: "C#/.NET backend patterns (APIs, MCP servers, async/await, DI, EF Core, Dapper, caching, xUnit testing)."
+description: "C#/.NET backend (ASP.NET, EF Core, Dapper, DI, IOptions, xUnit). T: code C#, .NET, ASP.NET."
 ---
 
-# .NET Backend Development Patterns
+# /dotnet-backend-patterns — Production C# / .NET Backend
 
-Master C#/.NET patterns for building production-grade APIs, MCP servers, and enterprise backends with modern best practices (2024/2025).
+## 1. Architecture, DI & Config
+- Clean layering: `Endpoints/Controllers -> Application Services -> Repositories/DbContext`. Use Minimal APIs or thin Controllers with `ProblemDetails` (RFC 7807) via `IExceptionHandler`.
+- DI lifetimes: NEVER inject `Scoped` (e.g. `DbContext`) into `Singleton` (captive dependency); use `IServiceScopeFactory` in `BackgroundService`.
+- Config: Strongly typed `IOptions<T>` / `IOptionsMonitor<T>` with `.ValidateDataAnnotations().ValidateOnStart()`.
+- HTTP: Use `IHttpClientFactory` + `Microsoft.Extensions.Http.Resilience` (Polly retries/circuit-breaker/timeouts) — NEVER `new HttpClient()` in loops.
 
-## Use this skill when
+## 2. Data Access (EF Core & Dapper)
+- **EF Core**: `.AsNoTracking()` on reads; project directly to DTOs (`.Select(...)`) — never return raw Entities; avoid N+1 (`.Include()` / `.AsSplitQuery()`); pass `CancellationToken` on every async call.
+- **Dapper**: Parameterized SQL only (`new { Id = id }`); use for hot read paths/complex reporting; wrap multi-statement writes in explicit transactions.
+- Deep refs (on-demand): [ef-core-best-practices.md](./references/ef-core-best-practices.md) | [dapper-patterns.md](./references/dapper-patterns.md).
 
-- Developing new .NET Web APIs or MCP servers
-- Reviewing C# code for quality and performance
-- Designing service architectures with dependency injection
-- Implementing caching strategies with Redis
-- Writing unit and integration tests
-- Optimizing database access with EF Core or Dapper
-- Configuring applications with IOptions pattern
-- Handling errors and implementing resilience patterns
-
-## Do not use this skill when
-
-- The project is not using .NET or C#
-- You only need frontend or client guidance
-- The task is unrelated to backend architecture
-
-## Instructions
-
-- Define architecture boundaries, modules, and layering.
-- Apply DI, async patterns, and resilience strategies.
-- Validate data access performance and caching.
-- Add tests and observability for critical flows.
-- If detailed patterns are required, open `resources/implementation-playbook.md`.
-
-## Resources
-
-- `resources/implementation-playbook.md` for detailed .NET patterns and examples.
-
-
-## 🧠 Knowledge Modules (Fractal Skills)
-
-### 1. [implementation-playbook](./sub-skills/implementation-playbook.md)
+## 3. Async, Precision & Verification
+- Always `async`/`await` end-to-end (ban `.Result`/`.Wait()` deadlocks); use `decimal` for money; `TimeProvider` over `DateTime.UtcNow`.
+- Verify 1x at service root: `dotnet build --no-restore` (`dotnet test --filter <Name>` only on request).

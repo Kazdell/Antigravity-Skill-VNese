@@ -1,6 +1,6 @@
 ---
 name: fullstack-api-bridge
-description: "Khớp nối hợp đồng REST BE-FE (wrapper, pagination, ErrorCode, file) & cắt MockApi -> HttpApi không chạm UI."
+description: "Align BE-FE REST contract & cut MockApi->HttpApi. T: nối API BE-FE, bỏ mock."
 ---
 
 # /fullstack-api-bridge — Fullstack BE ↔ FE Contract & Cutover

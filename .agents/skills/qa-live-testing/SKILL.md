@@ -1,6 +1,6 @@
 ---
 name: qa-live-testing
-description: "[sweep | uat] QA/UAT web thực chiến: Playwright CLI Sweep song song (> 3 routes) & Hybrid Swarm UAT."
+description: "[sweep|uat] Live web QA (Playwright sweep & Swarm UAT). T: test web, quét màn hình."
 ---
 
 # /qa-live-testing — Playwright CLI Sweep & Live QA/UAT
