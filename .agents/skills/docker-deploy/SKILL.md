@@ -1,6 +1,6 @@
 ---
 name: docker-deploy
-description: "Đóng gói và chạy local bằng Docker / Docker Compose (multi-stage Dockerfile, DB/Cache/Secret Store, healthcheck)."
+description: "Docker/Compose (multi-stage, healthcheck, non-root). T: Dockerfile, dockerize."
 ---
 
 # /docker-deploy — Containerization & Local Stack Deployment

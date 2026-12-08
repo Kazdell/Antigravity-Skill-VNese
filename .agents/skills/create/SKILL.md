@@ -1,6 +1,6 @@
 ---
 name: create
-description: "Xây dựng tính năng mới/tái tạo module phân tầng sạch (Data -> Repo -> DTO -> Service -> Handler/UI) kèm verify biên dịch."
+description: "Implement layered feature/module + build verify. T: tạo feature, thêm module, code mới."
 ---
 
 # /create — Clean-Room Feature & Module Implementation

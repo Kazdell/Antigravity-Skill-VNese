@@ -1,6 +1,6 @@
 ---
 name: humanize-writing
-description: "[pasted | file | embedded] Khử văn phong AI thành tự nhiên (5 voices, lọc AI-tells Việt-Anh, giữ 100% số liệu)."
+description: "[pasted|file|embedded] Strip AI prose tells, keep facts. T: viết tự nhiên, bỏ giọng AI."
 ---
 
 # /humanize-writing — Biên Tập Khử Văn Phong AI

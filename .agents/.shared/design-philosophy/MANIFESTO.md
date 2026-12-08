@@ -2,7 +2,7 @@
 
 > *"Giao diện không phải lớp trang trí phủ lên sản phẩm; mỗi quyết định thị giác phải phục vụ cấu trúc, sự rõ ràng và trải nghiệm sử dụng thật."*
 
-Tài liệu này quy định những **Nguyên tắc Cốt lõi (Core Principles)** giúp giao diện đạt chuẩn tinh gọn, có chủ đích và dễ tiếp cận, đồng thời tôn trọng tuyệt đối thứ tự ưu tiên **Frozen Design System > `DESIGN.md` > `/anti-slop-design`**.
+Tài liệu này quy định những **Nguyên tắc Cốt lõi (Core Principles)** giúp giao diện đạt chuẩn tinh gọn, có chủ đích và dễ tiếp cận, đồng thời tôn trọng tuyệt đối thứ tự ưu tiên **Frozen Design System > `DESIGN.md` > `/ui-design`**.
 
 ---
 
@@ -48,4 +48,4 @@ Tài liệu này quy định những **Nguyên tắc Cốt lõi (Core Principles
 1. **Xác định ranh giới:** Kiểm tra dự án có Frozen Design System hay `DESIGN.md` tại gốc trước khi viết dòng CSS đầu tiên.
 2. **Dựng cấu trúc theo nội dung:** Sắp xếp thứ tự khối và thông tin theo quyết định mà người dùng cần thực hiện.
 3. **Hoàn thiện trạng thái thật:** Xây đủ Empty, Loading, Error, bàn phím và responsive cho mọi breakpoint.
-4. **Nghiệm thu:** Chạy kiểm tra tương phản (`contrast-check.py`) và đối chiếu Delivery Gate của `/anti-slop-design`.
+4. **Nghiệm thu:** Chạy kiểm tra tương phản (`contrast-check.py`) và đối chiếu Delivery Gate của `/ui-design`.

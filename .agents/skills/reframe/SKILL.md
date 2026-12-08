@@ -1,26 +1,24 @@
 ---
 name: reframe
-description: "Quét điểm mù (stack, version, kiến trúc, OOS, YAGNI & RoE bảo mật được ủy quyền) rồi cấu trúc hóa yêu cầu thành Sandwich Prompt."
+description: "Scan tech blind spots (stack/OOS/YAGNI) & clarify asks. T: làm rõ đề bài, reframe."
 ---
 
-# /reframe — Technical & Security Audit Blind-Spot Scan
+# /reframe — Technical Blind-Spot Scan & Sandwich Prompting
 
-Biến một ý tưởng ngắn hoặc yêu cầu kiểm thử/phát triển còn mơ hồ thành đặc tả kỹ thuật rõ ràng, không đoán mò, đúng tinh thần Karpathy, YAGNI và kỷ luật ủy quyền bảo mật.
+Biến một ý tưởng ngắn hoặc yêu cầu còn mơ hồ thành đặc tả kỹ thuật rõ ràng, không đoán mò, đúng tinh thần Karpathy & YAGNI.
 
 ---
 
 ## Quy Trình 4 Bước Gọn Sắc
 
 1. **Quét Điểm Mù & Thiên Lệch Kỹ Thuật (Blind-Spot Scan)**:
-   - **Track Software Dev**: Phiên bản ngôn ngữ/framework, kiến trúc phân hệ, hợp đồng API/DB, vùng Design System đóng băng, ràng buộc hiệu năng, và danh sách `Out-of-Scope (OOS)`.
-   - **Track Security / Authorized Bug Bounty / RE**:
-     - Xác minh `.agents/state/RoE.md` (In-Scope, Out-of-Scope, Safe Harbor, Rate Limit, tài khoản test sở hữu riêng Account A/B).
-     - Chuyển mọi câu hỏi mơ hồ (VD: *"xem web/API này có lỗ hổng gì không"*) thành **phạm vi kiểm định cụ thể theo lớp lỗi** (AuthZ/IDOR, Auth/JWT/OAuth, Business Logic, Injection, Client-Side, SSRF, LLM/MCP, hoặc Static/Dynamic RE) kèm tiêu chí bằng chứng (`Observed` vs `Inferred`) và điều kiện dừng tối thiểu tác động (minimal-impact PoC).
+   - Kiểm tra các thông số cốt lõi chưa rõ: Phiên bản ngôn ngữ/framework, kiến trúc phân hệ, hợp đồng API/DB, vùng Design System đóng băng, ràng buộc bảo mật/hiệu năng, và danh sách `Out-of-Scope (OOS)`.
+   - Nếu có cả tài liệu Spec và Prototype UI, kiểm tra sớm khả năng xung đột bố cục vs dữ liệu/validation.
    - Loại bỏ ngay các chi tiết over-engineering không được yêu cầu (YAGNI).
 2. **Đối Chiếu Nhanh Ngữ Cảnh Có Sẵn (`<= 2` bước đọc)**:
-   - Kiểm tra nhanh manifest dự án (`pom.xml`, `package.json`, `Cargo.toml`...), `.agents/rules/`, `.agents/state/RoE.md` hoặc `.agents/state/SERVICE_INDEX.md` để không hỏi lại điều đã có.
-3. **Hỏi Làm Rõ Ngắn Gọn (2–4 Câu Trực Diện)** nếu thông tin quyết định (đặc biệt là In-Scope / tài khoản test / môi trường) chưa có.
+   - Kiểm tra nhanh manifest dự án (`pom.xml`, `package.json`, `Cargo.toml`...) và `.agents/rules/` hoặc `.agents/state/SERVICE_INDEX.md` để không hỏi lại điều đã có trong repo.
+3. **Hỏi Làm Rõ Ngắn Gọn (2–4 Câu Trực Diện)** nếu thông tin quyết định chưa tồn tại trong codebase.
 4. **Xuất Sandwich Technical Prompt & Đề Xuất Chế Độ Chạy**:
-   - **Top (Guardrails, RoE & Strictness)**: Mức độ chặt chẽ (`Ultra-Strict` cho security/DB migration/public API contract; `Baseline` cho dev chuẩn; `Creative` cho mẫu giao diện) + ranh giới In-Scope/Out-of-Scope & file đóng băng.
-   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song (`RoE -> Recon/Triage -> Hunt/Audit -> Validate -> Report` hoặc `Contract -> Core -> Verify`), kèm gợi ý tầng điều phối (`Direct Scalpel`, `Swarm Scouts (Low)` hay `Native Swarm`).
-   - **Bottom (Safety & Verification Gate)**: Điều kiện nghiệm thu (Evidence Provenance, Redaction, 7-Question Gate hoặc compile/lint/test) trước khi kết thúc.
+   - **Top (Guardrails & Strictness)**: Mức độ chặt chẽ (`Ultra-Strict` cho DB migration/security/public API contract; `Baseline` cho tính năng chuẩn; `Creative` cho mẫu giao diện) + các file đóng băng cấm chạm vào.
+   - **Middle (Execution Chain)**: Chuỗi bước tuần tự/song song từ Data/Contract -> Core Logic -> Integration/Verify, kèm gợi ý tầng điều phối (`Direct Scalpel`, `Swarm Scouts (Low)` hay `Native Swarm`).
+   - **Bottom (Safety & Verification Gate)**: Điều kiện nghiệm thu biên dịch/lint/test ngắn gọn trước khi hoàn tất.

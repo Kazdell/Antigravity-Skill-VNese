@@ -1,39 +1,16 @@
 ---
-version: 4.1.0-fractal
 name: memory-safety-patterns
-description: "Memory-safe systems patterns (RAII, ownership, smart pointers, resource safety) in Rust, C++, and C."
+description: "Memory safety (RAII, ownership, smart pointers) Rust/C++/C. T: memory safety, ownership, RAII."
 ---
 
-# Memory Safety Patterns
+# /memory-safety-patterns — RAII, Ownership & Resource Safety
 
-Cross-language patterns for memory-safe programming including RAII, ownership, smart pointers, and resource management.
+## 1. Core Principles (Rust / C++ / C)
+- **RAII Everywhere**: bind every resource (memory, FD, socket, lock, transaction) to an owning object whose destructor (`Drop` / `~T()`) deterministically releases it; never rely on manual paired `alloc`/`free`.
+- **Single Ownership Default**: Rust moves + borrows (`&T`/`&mut T`); C++ `std::unique_ptr` / value semantics; reach for shared ownership (`Arc`/`Rc`/`std::shared_ptr`) only when graph/multi-thread lifetimes require it, and break cycles with `Weak` / `std::weak_ptr`.
+- **Bounds & Lifetimes**: use slices/spans (`&[T]`, `std::span<T>`) instead of raw pointer+length pairs; check integer overflow on allocation sizes (`checked_mul`/`checked_add`).
 
-## Use this skill when
-
-- Writing memory-safe systems code
-- Managing resources (files, sockets, memory)
-- Preventing use-after-free and leaks
-- Implementing RAII patterns
-- Choosing between languages for safety
-- Debugging memory issues
-
-## Do not use this skill when
-
-- The task is unrelated to memory safety patterns
-- You need a different domain or tool outside this scope
-
-## Instructions
-
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
-
-## Resources
-
-- `resources/implementation-playbook.md` for detailed patterns and examples.
-
-
-## 🧠 Knowledge Modules (Fractal Skills)
-
-### 1. [implementation-playbook](./sub-skills/implementation-playbook.md)
+## 2. Language Traps & Unsafe Containment
+- **Rust**: isolate `unsafe` in minimal audited modules with `// SAFETY:` invariant comments; avoid `Arc<Mutex<...>>` cycles and self-referential structs; never `mem::forget` owned handles leaking OS resources.
+- **C++**: Rule of Zero (prefer RAII members) or Rule of Five; use `std::make_unique`/`std::make_shared`; NEVER return references/pointers to local stack vars or invalidated vector iterators; compile with `-Wall -Wextra -Werror` and test under ASan/UBSan (`-fsanitize=address,undefined`).
+- **C**: single `goto cleanup;` exit path for multi-resource acquisition; zero pointers after `free`; use `snprintf`/`memcpy` with explicit bounds (`strnlen`), never `strcpy`/`gets`/`sprintf`.

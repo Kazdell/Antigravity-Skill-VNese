@@ -1,6 +1,6 @@
 ---
 name: llm-security-auditor
-description: "Audit & gia cố bảo mật LLM prompts, RAG, MCP tools (OWASP LLM/ASI01-10, AISVS) qua pi_scan/mcp_guard."
+description: "Audit LLM prompt/RAG/MCP security (OWASP ASI01-10). T: audit prompt, bảo mật AI/MCP."
 ---
 
 # /llm-security-auditor — Audit & Gia Cố LLM, Agent & MCP

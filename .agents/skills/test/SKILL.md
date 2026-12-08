@@ -1,6 +1,6 @@
 ---
 name: test
-description: "Chạy kiểm thử chọn lọc (Scoped Test), khóa số lượng test khi refactor & Golden I/O, holdout, benchmark A/A."
+description: "Write/run scoped tests & lock test count on refactor. T: viết test, chạy unit test."
 ---
 
 # /test — Scoped Automated Testing & Verification

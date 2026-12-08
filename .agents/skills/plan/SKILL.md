@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "Thiết kế kiến trúc, đánh giá Blast Radius & phân rã kế hoạch nguyên tử (< 50 dòng/bước) trước khi code."
+description: "Architecture plan, Blast Radius, Collision Filter & WBS (<50L). T: lập kế hoạch, plan."
 ---
 
 # /plan — Architecture Design & Atomic Implementation Plan

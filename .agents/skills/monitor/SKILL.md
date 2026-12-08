@@ -1,19 +1,22 @@
 ---
 name: monitor
-description: "Thiết lập Observability production: Structured JSON Logging, Sentry/Datadog, /health & Alerting."
+description: "Observability: structured JSON logs, trace ID, PII mask, Sentry, /health. T: monitor, log."
 ---
 
-# /monitor — DevOps Observability & Health Monitoring
+# /monitor — Observability, Structured Logging & Health Probes
 
-Thiết lập hoặc rà soát năng lực giám sát vận hành cho ứng dụng. *(Lưu ý: Để giám sát chống kẹt cho đội hình Swarm, hệ thống dùng skill riêng `swarm_monitor`).*
+*(Note: Swarm stall monitoring uses `swarm_monitor`, not this skill.)*
 
-## Các Bước Triển Khai
+## 1. Structured JSON Logging & Trace Propagation
+- Use native structured loggers (`tracing` Rust, `ILogger<T>`/`Serilog` .NET, `slog`/`zap` Go, `SLF4J` Java, `structlog` Python, `pino` Node). NEVER use `println!`, `Console.WriteLine`, `System.out.println`, `fmt.Println`, or `console.log` in business code.
+- Emit parameterized key-value fields (`timestamp`, `level`, `service`, `correlation_id`/`trace_id`, `duration_ms`): `INFO` business milestones | `WARN` recoverable anomalies | `ERROR` failures w/ stack & context | `DEBUG` diagnostics.
+- Propagate `correlation_id` / `trace_id` via Core middleware (MDC / Tracing Span / Activity / `context.Context` / OpenTelemetry) across outbound HTTP/RPC calls; reuse existing Core request-logging filters.
 
-1. **Structured Logging**:
-   - Cấu hình log định dạng JSON chuẩn (kèm `timestamp`, `level`, `requestId`/`traceId`, và che các trường nhạy cảm PII/tokens).
-2. **Error Tracking**:
-   - Tích hợp SDK giám sát lỗi phù hợp với tech stack (Sentry, OpenTelemetry, Datadog, v.v.).
-3. **Health & Readiness Endpoints**:
-   - Xây dựng `/health` (liveness) và `/ready` (kiểm tra kết nối DB/Cache cốt lõi với timeout ngắn).
-4. **Thresholds & Alerting**:
-   - Định nghĩa ngưỡng cảnh báo cho tỉ lệ lỗi 5xx, độ trễ p95/p99 và mức tiêu thụ tài nguyên.
+## 2. Mandatory PII & Secret Masking
+- **NEVER log plaintext**: `password`, `token`, `secret`, `apiKey`, `otp`, `pin`, card numbers, national IDs, auth headers.
+- Register new sensitive domain fields in the project's `sensitive-fields` / serializer redaction config.
+
+## 3. Error Tracking, Health Probes & Alerts
+- Wire stack error tracking (Sentry / OpenTelemetry / Datadog) with release & environment tags.
+- Expose `/health` (fast liveness, no external deps) and `/ready` (checks critical DB/Cache with short timeout `<= 2s`).
+- Define alert SLOs: 5xx error rate, p95/p99 latency, queue depth, CPU/memory/DB pool saturation.
