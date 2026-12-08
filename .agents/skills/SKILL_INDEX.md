@@ -49,14 +49,14 @@
 - `docker-deploy` — Multi-stage Docker/Compose, healthcheck, non-root, secrets
 
 ## TIER 4 — Game Modding & Universal RE (17)
-- `mod-master` — End-to-end game modding orchestrator (`mod-plan -> mod-dump -> mod-create -> mod-test -> mod-debug`)
-- `mod-plan` | `mod-dump` | `mod-create` | `mod-test` | `mod-debug` — Stage-specific modding planning, offset dumping, implementation, testing & debugging
-- `Reverse_Engineering_Offsets` — Memory offset discovery, Ghidra headless recovery & dumper protection bypass
-- `Game_Engine_Math_Overlay` — Track A External ESP/HUD (Batch-Read RPM, Thread Pacing, VSync, W2S, GLFW overlay)
-- `Code_Injection_Internal_Modding` — Track B Internal DLL modding (Minimal DLL vs BepInEx/UE4SS, MinHook/VMT, DX ImGui)
-- `Java_Swing_Javassist_Modding` — Track C Java bytecode patching via Javassist, JAR repack & Swing overlay
-- `AC_Bypass_Strategy` — Anti-cheat analysis & research boundaries
-- `Project_Architecture_Scaffold` — Standardized Trainer / SaveEditor / Shared / `3rd/` / `dump/` layout
+- `mod-master` — `[fast|full]` Offline modding pipeline (`templates/new-mod.ps1` Fast-Track or 5-phase `/mod-*`)
+- `mod-plan` | `mod-dump` | `mod-create` | `mod-test` | `mod-debug` — Engine/Template triage, 3-layer offset lock, offline Track C/A/B/SaveEditor build, FPS verification & debug
+- `Reverse_Engineering_Offsets` — Zero-Drift 3-Layer Gate, x64 ABI, Phase-0 Probe, Ghidra headless, Web/Electron & Save Editor playbooks
+- `Game_Engine_Math_Overlay` — Track A External offline (Batch-Read RPM, Thread Pacing, VSync, W2S & GLFW overlay)
+- `Code_Injection_Internal_Modding` — Track B Internal offline (Minimal DLL vs BepInEx/UE4SS, MinHook/VMT, DX ImGui)
+- `Java_Swing_Javassist_Modding` — Track C Java bytecode patching via Javassist, launcher wrapper & modeless Swing overlay
+- `AC_Bypass_Strategy` — AC/Anti-Tamper triage, Offline Track Gate (C/A/B), Anti-Hype Gate & 2025–2026 Modern AC Architecture Reference (IOMMU/HVCI/DMA-RDMA/ML)
+- `Project_Architecture_Scaffold` — Workspace (`mods/`, `templates/<engine>/`, `new-mod.ps1`) & per-game Mod/SaveEditor/`3rd/`/`dump/` layout
 - `roe` — Authorized Rules of Engagement initializer (`.agents/state/RoE.md`)
 - `reverse-engineer-anything` — Universal RE knowledge base v7.0.0 (mobile, web/Electron, desktop, firmware)
 - `static-binary-triage` — Execution-free static triage (PE, ELF, Mach-O, APK, `.asar`, `.pyc`, UEFI, YARA)

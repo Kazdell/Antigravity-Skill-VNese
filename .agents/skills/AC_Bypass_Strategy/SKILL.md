@@ -1,302 +1,115 @@
 ---
 name: AC_Bypass_Strategy
-description: "Nhận diện Anti-Cheat, chọn Track A/B/C/D & Stealth L1-L7 (Syscall/Kernel/DMA/Evasion); nạp sau /mod-plan."
+description: "Phân loại AC/Anti-Tamper, Track offline (C/A/B), Anti-Hype & kiến trúc AC 2026. T: anti-cheat, DMA, RDMA."
 ---
 
-# ANTI-CHEAT BYPASS & STEALTH MEMORY STRATEGY — Unified Playbook
+# ANTI-CHEAT ARCHITECTURE & OFFLINE MODDING STRATEGY
 
-> **Khi nào load skill này**: Sau khi [`/mod-plan`](../mod-plan/SKILL.md) (§3) hoặc [`/mod-master`](../mod-master/SKILL.md) (Pha 1) xác định được AC system của game.
-> **Single Source of Truth**: Tài liệu này đã hợp nhất và thay thế hoàn toàn `Memory_Access_Stealth_Bypass`.
-> **Liên kết tiếp theo**: Chốt Track (A/B/C/D) + Level (L1–L7) xong chuyển sang [`/mod-dump`](../mod-dump/SKILL.md) -> [`/mod-create`](../mod-create/SKILL.md) -> [`/mod-test`](../mod-test/SKILL.md).
+> **Khi nào load skill này**: Sau khi [`/mod-plan`](../mod-plan/SKILL.md) hoặc [`/mod-master`](../mod-master/SKILL.md) xác định môi trường bảo vệ (AC / Anti-Tamper) của game mục tiêu.
+> **Định vị (Scope)**:
+> - **Thực thi Modding/RE**: Tập trung cho **Single-player / Offline / Private-lab** theo 3 hướng sạch (**Track C Source Patch -> Track A External -> Track B Internal DLL**).
+> - **Kiến thức AC Game Online (2025–2026)**: Tài liệu hóa ở góc độ **kiến trúc phòng thủ & phân tích hệ thống** (*có thể không dùng khi mod offline, nhưng bắt buộc hiểu đúng bản chất phần cứng/OS*). Đọc sâu tại [`references/modern-ac-architecture-2026.md`](references/modern-ac-architecture-2026.md).
+> **Liên kết tiếp theo**: Chốt Track modding offline -> chuyển sang [`/mod-dump`](../mod-dump/SKILL.md) -> [`/mod-create`](../mod-create/SKILL.md) -> [`/mod-test`](../mod-test/SKILL.md).
 
-## 0. AC 3-Layer Architecture
+---
+
+## 0. Kiến Trúc 5 Tầng Của Anti-Cheat Hiện Đại (2025–2026)
 
 ```text
-Ring 0 (Kernel)      → AC Kernel Driver  — ObRegisterCallbacks handle stripping, stack walks, HVCI/driver audits, NMI/APC checks
-Ring 3 In-Game DLL   → AC DLL in process — .text/VMT integrity checks, thread start-address checks, signature/heuristic scans
-Ring 3 External Proc → AC Monitor        — Process/window/module enumeration, overlay & input-flag audits
+Layer 5: Server-Side & Behavioral ML  -> Server-authoritative state, statistical & AI aim/movement telemetry (FACEIT AI, VAC Live, Vanguard)
+Layer 4: User-Mode & Input Telemetry  -> .text/VMT/overlay DLL hashing, window/affinity audit, HID & input-injection checks
+Layer 3: Kernel Ring 0 Telemetry      -> Boot-start/runtime drivers, ObRegisterCallbacks, NMI/APC stack-walks, VAD/unbacked memory audits
+Layer 2: OS Virtualization & Integrity -> VBS + HVCI (Memory Integrity), Microsoft Vulnerable Driver Blocklist, KPP/PatchGuard
+Layer 1: Hardware & Boot Root of Trust -> TPM 2.0, Secure Boot, IOMMU (Intel VT-d / AMD-Vi) DMA remapping, PCIe/RNIC bus audits
 ```
+
+> **Chi tiết kỹ thuật từng tầng** (bao gồm IOMMU, PCIe DMA vs RDMA/RNIC, Hypervisor/Timing checks, Anti-Tamper): nạp on-demand [`references/modern-ac-architecture-2026.md`](references/modern-ac-architecture-2026.md).
 
 ---
 
-## STEP 1 — AC IDENTIFICATION (Input từ mod-plan §3)
+## STEP 1 — AC & ANTI-TAMPER FINGERPRINTING (Input từ `/mod-plan`)
 
-### Binary Fingerprinting Table
+### Bảng Nhận Diện Nhanh (Static Triage — Không Chạy Game)
 
-| AC System | Process Files | Kernel Driver | Used In |
+| Hệ thống | Dấu hiệu nhị phân / Service | Mức tầng | Scope hành động |
 |---|---|---|---|
-| **EasyAntiCheat** | `EasyAntiCheat.exe` (Ring3), `EasyAntiCheat_Setup.exe` | `EasyAntiCheat.sys` (Ring0) | Fortnite, Apex Legends, Rust |
-| **BattlEye** | `BEService.exe`, `BEClient.dll` (in game dir) | `BEDrv.sys` (Ring0) | PUBG, Rainbow Six Siege, DayZ |
-| **Vanguard** | `vgtray.exe` (boot-start) | `vgk.sys` (Ring0, boot) | Valorant |
-| **nProtect GameGuard** | `GameMon.des`, `GameGuard.des` | `npggsvc.sys` | MapleStory, Lineage |
-| **VAC (Valve)** | Embedded in `steamclient.dll` | None (Ring3 only) | CS2, TF2, Dota2 |
-| **FairFight** | Server-side only | None | Battlefield series |
-| **Custom / None** | No known AC binary detected | None | Single-player, indie |
-
-### Launch Sequence (EAC Example — Most Common):
-```
-Game Launcher
-  → Verify EAC installation
-  → EasyAntiCheat.exe service starts (Ring 3)
-  → EasyAntiCheat.sys kernel driver loads (Ring 0)  ← BEFORE game launches
-  → Game process spawns under EAC supervision
-```
-> **Critical**: Kernel driver loads BEFORE game. Cannot patch at runtime after game is up.
+| **None / Indie Custom** | Không có service/driver AC | — | Modding offline đầy đủ (Track C/A/B) |
+| **Offline Anti-Tamper** (Denuvo, VMProtect, Themida, IL2CPP enc) | Packer section names, entropy cao, obfuscated metadata | User-mode / Binary | Static/Dynamic RE sạch trong phạm vi offline/private lab |
+| **VAC / Client-Side AC** | `steamclient.dll` / custom client module | Layer 4 + Layer 5 (VAC Live) | **Online Competitive** — Chỉ phân tích kiến trúc / không sinh tool can thiệp match online |
+| **EasyAntiCheat (EAC / EOS)** | `EasyAntiCheat_EOS.exe`, `EasyAntiCheat_EOS.sys` | Layer 2–5 | **Online Kernel AC** — Chỉ phân tích kiến trúc phòng thủ |
+| **BattlEye (BE)** | `BEService.exe`, `BEClient_x64.dll`, `BEDrv.sys` | Layer 2–5 | **Online Kernel AC** — Chỉ phân tích kiến trúc phòng thủ |
+| **Vanguard / EA Javelin (EAAC) / Ricochet** | Boot-start driver (`vgk.sys`, `EAAntiCheat.GameService.exe`, ...) | Layer 1–5 (Boot + TPM/IOMMU) | **Online Boot-Level AC** — Chỉ phân tích kiến trúc phòng thủ |
+| **FACEIT AC** | Kernel driver + bắt buộc IOMMU/TPM 2.0/Secure Boot | Layer 1–5 (ML + Hardware) | **Online Hardware-Enforced AC** — Chỉ phân tích kiến trúc phòng thủ |
 
 ---
 
-## STEP 2 — TRACK SELECTION (Decision Gate)
+## STEP 2 — DECISION GATE (Tách Bạch Offline Modding vs Online AC)
 
-```
-Is game source recoverable? (Godot .pck / Java JAR / Unity Mono .dll)
-├── YES → TRACK C (Source Patch) — no memory needed, safest ───────────→ STOP
-└── NO  → continue ↓
+```text
+Game mục tiêu là Multiplayer Online có Anti-Cheat bảo vệ trận đấu công khai?
+├── YES -> STOP MOD IMPLEMENTATION. Chuyển sang chế độ Defensive / Educational Analysis:
+│          Nạp references/modern-ac-architecture-2026.md để phân tích kiến trúc,
+│          threat model hoặc kiểm chứng kỹ thuật (không viết tool né AC online).
+└── NO (Single-player / Offline / Local Sandbox / Owned Target theo RoE.md) -> tiếp tục ↓
 
-Game type?
-├── Single-player / No AC → TRACK A or B (either fine) → go to Step 3
-├── Multiplayer + VAC / Custom (Ring3 only) → TRACK A → go to Step 3
-└── Multiplayer + Kernel AC (EAC/BE/Vanguard) → TRACK B or D → go to Step 3
+Mã nguồn / bytecode có thể khôi phục sạch không? (Godot .pck / Java JAR / Unity Mono DLL / Script)
+├── YES -> TRACK C (Source / Bytecode Patch) — An toàn, sạch, bền vững nhất -> STOP
+└── NO  -> tiếp tục ↓
+
+Cần hiệu năng cao, gọi hàm engine trực tiếp hoặc UI tích hợp sâu (ImGui/Hook)?
+├── YES -> TRACK B (Internal DLL / Mod Loader: BepInEx, UE4SS, MinHook/VMT)
+└── NO  -> TRACK A (External Tool: minimal OpenProcess + Batch-Read RPM + Overlay riêng)
 ```
 
 ---
 
-## STEP 3 — STEALTH LEVEL SELECTION
+## STEP 3 — MODDING TRACKS CHO OFFLINE / SINGLE-PLAYER
 
-### The 7-Level Escalation Ladder
-
-| Level | Technique | Detection Vectors ❌ | Use When |
+| Track | Phương pháp | Ưu điểm | Guardrail bắt buộc |
 |---|---|---|---|
-| **L1** | Direct `OpenProcess` + RPM/WPM | Handle, API Hook, Thread ctx, Privilege | No AC / offline |
-| **L2** | Handle Hijacking (from lsass/csrss) | Handle, API Hook, Thread ctx, Privilege | Low-medium AC |
-| **L3** | NamedPipe IPC | Handle, API Hook, Thread ctx, Privilege | Medium AC |
-| **L4** | FileMapping + `CloseHandle` trick | Handle, API Hook, Thread ctx, Privilege | Medium AC |
-| **L5** | Direct Syscall (bypass user-mode hooks) | Thread ctx ❌, Privilege ❌ | High AC |
-| **L6** | Kernel Driver DKOM (no handle) | ✅ All resolved | EAC/BE/Vanguard |
-| **L7** | DMA Hardware (external PC) | ✅ All resolved + no code on host | Maximum stealth |
+| **Track C** *(Ưu tiên 1)* | **Source / Bytecode Patch** (GDRE Tools, Harmony/dnSpy, Javassist, asset unpack/repack) | 0 injection, 0 crash bộ nhớ, dễ bảo trì qua bản vá | Backup file gốc; kiểm tra checksum/manifest nếu game tự kiểm tra file |
+| **Track A** *(Ưu tiên 2)* | **External Out-of-Process** (`OpenProcess` tối thiểu + `VirtualQueryEx` + Batch-Read struct) | Cô lập crash ngoài tiến trình game, dễ debug nhanh | Resolve-once tại init; đọc gộp struct (batch RPM); thread pacing không đốt CPU |
+| **Track B** *(Ưu tiên 3)* | **Internal DLL** (`LoadLibrary`/proxy DLL như `version.dll`/`winmm.dll`, MinHook/VMT, BepInEx/UE4SS) | Truy cập con trỏ trực tiếp, gọi hàm engine gốc, 0 overhead IPC | Không lookup offset/symbol trong hot-path (`Update`/`Tick`/`Present`); dọn hook sạch khi unload |
 
-### Recommended Level per AC:
+---
 
-| AC | Recommended Level | Rationale |
+## STEP 4 — TỔNG QUAN KỸ THUẬT PHÒNG THỦ AC HIỆN ĐẠI (Tóm Tắt Nhanh)
+
+Bảng dưới đây thay thế thang đo `L1–L7` cũ (đã lỗi thời vì từng đánh dấu sai `Kernel/DMA = All resolved`):
+
+| Bề mặt (Surface) | Cơ chế truyền thống hay bị hiểu lầm | Thực tế kiến trúc phòng thủ 2025–2026 |
 |---|---|---|
-| None / Custom | L1 | RPM/WPM is sufficient |
-| VAC | L1–L2 | Ring3 only, handle audit is limited |
-| FairFight | L1 (+ Behavioral evasion) | Server-side only, no memory scan |
-| EasyAntiCheat | **L5–L6** | Hooks lsass.exe, strips HANDLE via DKOM |
-| BattlEye | **L5–L6** | Kernel callbacks, handle audit |
-| Vanguard | **L6–L7** | Boot-level driver, most aggressive |
+| **User-mode Handle / Syscall** | Handle hijacking (`lsass`), Direct Syscall thô, đổi tên process kiểu `SystemInformer.exe` | `ObRegisterCallbacks` tước quyền handle; **Kernel Instrumentation Callbacks** + Call-Stack Walk bắt `RIP` ngoài `ntdll.dll`; tên công cụ debug phổ biến bị blocklist cứng. |
+| **Overlay & Simulated Input** | `WDA_EXCLUDEFROMCAPTURE`, `SendInput`/`mouse_event`, Steam/OBS DLL code cave | Quét cửa sổ topmost + `GetWindowDisplayAffinity`; băm kiểm tra `.text` của `gameoverlayrenderer64.dll` / `graphics-hook64.dll`; kiểm tra cờ `LLMHF_INJECTED` & descriptor HID phần cứng. |
+| **Kernel Driver & BYOVD** | Nạp driver ký lỗi thời (public BYOVD) hoặc unsigned mapper | **HVCI (Memory Integrity)** + **Microsoft Vulnerable Driver Blocklist** chặn cứng đa số driver dễ tổn thương; NMI/APC stack-walk phát hiện thực thi trong vùng nhớ không được ký (unbacked memory). |
+| **PCIe DMA (FPGA 2-PC)** | “Không chạy code trên host nên bất tử vĩnh viễn” | **IOMMU (Intel VT-d / AMD-Vi)** chặn đọc physical RAM ngoài domain được cấp phép; kiểm tra 1:1 PCIe Config Space, BAR, capability, TLP timing và firmware signature. |
+| **RDMA / RNIC (RoCEv2 / InfiniBand)** | “Bỏ hoàn toàn phần cứng, không cần FW, chạy qua dây mạng thường” | **Hiểu lầm phổ biến.** Vẫn bắt buộc cắm card PCIe Enterprise RNIC/HCA (ConnectX/E810); giao thức RDMA chuẩn đòi hỏi OS/Kernel máy chính đăng ký **Memory Region (`MR`/`rkey`)**; vẫn nằm dưới kiểm soát của IOMMU & cực kỳ lộ về device telemetry trên PC gaming. |
+| **Server-Side Behavioral & ML** | “Đọc RAM không để lại dấu vết là an toàn” | Phân tích thống kê/ML phía server (phản xạ, đường chuột, pre-aim, góc nhìn, bất thường vật lý) độc lập hoàn toàn với phương thức đọc bộ nhớ. |
+
+> Cần đối chiếu chi tiết cơ chế từng mục? Đọc [`references/modern-ac-architecture-2026.md`](references/modern-ac-architecture-2026.md).
 
 ---
 
-## STEP 4 — BYPASS TECHNIQUES (by Level)
+## STEP 5 — ANTI-PASTA, ANTI-HYPE & EVIDENCE HYGIENE GATE
 
-### L1 — Basic External (OpenProcess)
-```cpp
-// Minimum required permissions only
-HANDLE hProcess = OpenProcess(
-    PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION,
-    FALSE, processId
-);
-// Always VirtualQueryEx before RPM/WPM to avoid 0xC0000005
-```
+Khi đọc bài viết cộng đồng, mạng xã hội, GitHub hoặc forum RE:
 
-### L2 — Handle Hijacking
-```
-Target: lsass.exe or csrss.exe (whitelisted by AC)
-Method: Inject attacker DLL into lsass → DuplicateHandle to cheat process
-Tool:   niemand-sec/AntiCheat-Testing-Framework (HandleHijackingDLL)
-```
-
-### L3 — NamedPipe IPC
-```
-Attacker DLL (in lsass) creates NamedPipe: \Device\NamedPipe\{random-GUID}
-CHEATS.exe connects via pipe → receives duplicated handle
-Disadvantage: new HANDLEs visible, suspicious thread context
-```
-
-### L4 — FileMapping (Handleless Shared Memory)
-```
-Key: "File mapping object does not close until all references released"
-1. Create FileMapping in lsass context
-2. CloseHandle (removes from handle table) WITHOUT UnmapViewOfFile
-3. Memory stays mapped → cheat reads/writes via shared address
-4. Use manual spinlocks (NOT mutex/semaphores — those create traceable HANDLEs)
-5. Optional: delay execution via spinlock to avoid scan timing
-```
-
-### L5 — Indirect Syscall (Replaces Legacy Direct Syscall)
-> **Why Direct Syscalls are outdated**: Executing a raw `syscall` instruction inside your own `.text` section fails modern **Kernel Instrumentation Callbacks** and **Call-Stack Walks** (`RIP` does not originate inside signed `ntdll.dll`).
-
-```nasm
-; Resolution flow (x64 Windows):
-; 1. Parse clean ntdll.dll Export Table -> extract dynamic SSN for NtReadVirtualMemory
-; 2. Locate a legitimate `syscall; ret` (0F 05 C3) gadget inside loaded ntdll.dll
-; 3. Preserve Windows x64 ABI (RCX -> R10) and jump into ntdll's gadget:
-
-IndirectSyscall PROC
-  mov r10, rcx                         ; Windows x64 syscall ABI
-  mov eax, g_CurrentSSN                ; Dynamically resolved SSN
-  jmp qword ptr [g_NtdllSyscallGadget] ; RIP returns inside signed ntdll.dll
-IndirectSyscall ENDP
-```
-
-### L6 — Kernel Mode & HVCI / Vulnerable Driver Blocklist Reality Check
-```text
-Kernel AC drivers strip handle rights via ObRegisterCallbacks in Ring 0.
-Bypassing the handle table requires kernel memory access (MmCopyVirtualMemory or CR3 physical page-table walking).
-
-Modern Windows 10/11 Constraints:
-- HVCI (Memory Integrity) & Microsoft Vulnerable Driver Blocklist:
-  Legacy public BYOVD drivers (e.g. old GIGABYTE/Razer/Intel drivers) are hard-blocked by Windows
-  and immediately flagged by EAC/BE/Vanguard. NEVER hardcode or reuse public tutorial BYOVD drivers.
-- Always check target OS HVCI & blocklist status and test exclusively in an isolated VM.
-- Stability: Verify KeGetCurrentIrql() == PASSIVE_LEVEL and target _EPROCESS liveness before R/W to avoid BSOD.
-```
-
-### L7 — DMA Hardware
-```text
-PCIe FPGA card on secondary PC reads host physical RAM directly via PCIe bus (zero code on host CPU).
-Modern Detection Caveat: Modern ACs (Vanguard/EAC) audit PCIe config space, BAR sizes, firmware
-signatures, and enforce IOMMU / VT-d. Generic public DMA firmware is routinely detected.
-```
+1. **Anti-Hype Hardware Check (Chống tin đồn công nghệ):**
+   - Trước khi tin bất kỳ tuyên bố nào kiểu *"không cần phần cứng"*, *"không cần firmware"*, *"bất tử trước mọi AC"*, bắt buộc kiểm chứng trên **3 câu hỏi gốc**:
+     1. *Dữ liệu đi qua lớp vật lý/bus nào?* (PCIe, LAN/RNIC, USB HID?)
+     2. *Ai nắm quyền dịch địa chỉ & cấp phép truy cập RAM?* (CPU MMU, IOMMU/VT-d, hay OS Memory Registration `MR`/`rkey`?)
+     3. *Hành vi kết quả có vượt qua được Server-Side / ML Telemetry không?*
+2. **Freshness Check:** Luôn kiểm tra ngày đăng và phản hồi mới nhất. Kiến thức/công cụ thời 2018–2022 (public BYOVD, raw direct syscall, `SystemInformer` camouflage, Steam overlay cave) mặc định là **lỗi thời** trừ khi có bằng chứng xác thực mới.
+3. **Evidence Labeling (`Observed` vs `Inferred`):** Mọi offset, struct, cơ chế AC hay nhận định từ bài viết bên ngoài chỉ mang nhãn **`Inferred`** cho đến khi kiểm chứng trực tiếp trên nhị phân/môi trường thật (**`Observed`**).
+4. **Nguyên tắc học kiến trúc:** Trích xuất *nguyên lý hệ thống* (OS internals, PCIe/IOMMU, engine ABI), không copy-paste mã nguồn trôi nổi không rõ nguồn gốc.
 
 ---
 
-## STEP 5 — HOOKING & MODERN DETECTION CAVEATS
+## QUICK REFERENCE — Chọn Track Cho Dự Án Modding / RE
 
-### Hook Type Decision:
-```text
-Need to run code inside game process?
-├── No AC / Single-player → MinHook Inline Detour or VMT Hook (focus on Zero-Lookup Performance)
-├── Medium AC             → VMT Hook (avoids .text hash scan) or clean Manual Map
-└── High / Kernel AC      → Requires clean memory backing, no RWX pages, valid call-stack context
-```
-
-### Modern Detection Vector Caveats (Merged from Stealth Memory Reference):
-| Vector | Modern AC Check | Mitigation / Reality |
-|---|---|---|
-| **Whitelisted DLL Code Caves** | Modern EAC/BE hash-verify `.text` of `gameoverlayrenderer64.dll` (Steam) & `graphics-hook64.dll` (OBS) | **Outdated as a free bypass** — do not assume 3rd-party DLL caves are unmonitored. |
-| **Overlay Windows** | Scans topmost transparent windows; calls `GetWindowDisplayAffinity` to flag `WDA_EXCLUDEFROMCAPTURE` | Fine for Single-player/VAC; treat as audited heuristic on Kernel AC. |
-| **PEB Unlinking** | Unlinking from `PEB.Ldr` does not hide unbacked executable memory (VAD / stack walk) | Avoid leaving `PAGE_EXECUTE_READWRITE` pages; maintain clean memory backing. |
-| **Simulated Input** | `WH_MOUSE_LL` checks `LLMHF_INJECTED` from `SendInput` / `mouse_event` | Prefer engine-internal view-angle writes (smoothed) or hardware input on AC targets. |
-| **Thread Context** | NMI / call-stack walk catches threads executing outside signed modules | Avoid `CreateRemoteThread`; prefer synchronous hook execution contexts. |
-
----
-
-## STEP 5.5 — ANTI-PASTA & DETECTION FRESHNESS GATE (Community Intel Hygiene)
-
-When consulting community threads (UnknownCheats, GitHub reversal repos via `search_web` or optional MCP):
-1. **Freshness Check**: Check post date and read the **latest replies** on the thread. If recent replies report `Detected`, `Patched`, `DT`, or `BSOD on Win11`, **reject immediately**.
-2. **Extract Principles, Not Public Pasta**: Never copy-paste public drivers, injectors, or hook signatures verbatim into an AC-protected target (AC vendors ingest public forum signatures within days).
-3. **Evidence Labeling**: Every forum offset, struct, or bypass claim stays **`Inferred`** until independently verified (**`Observed`**) on the actual target binary/environment.
-
----
-
-## STEP 6 — BEHAVIORAL EVASION (Server-Side & ML Detection)
-
-> ⚠️ Memory/Handle bypasses (L1-L7) do NOT defeat behavioral analysis.
-> Behavioral AC runs server-side or in game logic — no kernel driver helps here.
-
-### What AC's Behavioral Analysis Detects:
-- **Aimbot**: inhuman mouse speed, 0ms reaction time, 100% headshot rate
-- **Speed hack**: position delta impossible vs game physics tick
-- **Wallhack**: pre-aiming before enemy visible (predictive targeting)
-- **Statistical anomalies**: kill/death ratio outlier, playtime vs rank mismatch
-
-### Evasion Strategies:
-```
-1. HUMANIZE movement:
-   - Add artificial delay (50-150ms reaction time, not 0ms)
-   - Use Bezier/spline curves for aim movement (not instant snap)
-   - Introduce random jitter/imprecision (5-10% miss rate on purpose)
-
-2. CAP performance:
-   - Never exceed human-possible thresholds
-   - Headshot rate: cap at ~40-50% (human pro players)
-   - KDA: keep within ±3 sigma of server average
-
-3. TIMING:
-   - Avoid activating features immediately on game launch
-     (AC scans hardest in first 2-3 minutes)
-   - Gradual feature activation
-
-4. SERVER-SIDE SCOPE:
-   - Identify which stats are server-validated (position, HP, resources)
-   - Only modify LOCAL DISPLAY values if server validates the real ones
-   - FairFight-style AC: CANNOT cheat stats, only visual/local things
-```
-
----
-
-## STEP 7 — TIMING-BASED EVASION (Periodic Scan Windows)
-
-> AC scans are PERIODIC, not continuous (CPU/memory overhead constraint).
-
-```
-Strategy:
-1. Write modified value → immediately revert to original
-2. Time the revert BEFORE next scan cycle
-3. Use spinlock delay (FileMapping pattern) to coordinate timing
-
-Pattern:
-  write_cheat_value()
-  sleep(scan_period_estimate - margin)  // e.g., 50ms if scan is every 100ms
-  revert_to_original()
-
-Note: scan frequency varies by AC — EAC is more aggressive than VAC
-```
-
----
-
-## STEP 8 — PROCESS CAMOUFLAGE
-
-AC has False Positive tolerance — tools resembling legitimate software are less flagged.
-
-```
-DO:
-  ✓ Name process: SystemInformer.exe, DebugView.exe, Wireshark-style names
-  ✓ Window title: make it look like a system tool
-  ✓ DLL imports: match legitimate debug tool import patterns
-  ✓ Delay activation: wait 3-5 min after game launch before activating
-
-DON'T:
-  ✗ Name: cheat.exe, hack.dll, trainer.exe
-  ✗ Activate immediately on game launch (highest scan intensity)
-  ✗ Use PROCESS_ALL_ACCESS (massive red flag)
-  ✗ Create obvious NamedPipe GUIDs (use random UUIDs)
-```
-
----
-
-## QUICK REFERENCE — Strategy by Game Type
-
-| Game | AC | Track | Level | Special Notes |
-|---|---|---|---|---|
-| Single-player (any) | None | A or B | L1 | No stealth needed |
-| CS2 | VAC | A | L1-L2 | Ring3 only, relatively easy |
-| Rust / Apex Legends | EAC | B | L5-L6 | DKOM required for full bypass |
-| PUBG | BattlEye | B | L5-L6 | Similar to EAC |
-| Valorant | Vanguard | D | L6-L7 | Boot driver, most aggressive |
-| Battlefield | FairFight | A + Behavioral | L1 | Server-side only — behavioral evasion critical |
-| **Godot (single-player)** | **None** | **C** | **—** | **GDRE Tools → decompile .pck → patch .gd → place next to .exe** |
-| Unnamed Space Idle | None (Java) | C | — | Source patch (Javassist), no memory needed |
-
-> **→ Sau khi chọn Track + Stealth Level từ bảng này: chuyển sang `/mod-create` để implement.**
-> Nhớ load skill tương ứng theo Track (xem `/mod-create` §Track B/A/C để biết skill nào cần load).
-
----
-
-## REFERENCES
-
-```
-niemand-sec/ReClass.NET-DriverReader     — Kernel driver reader plugin
-niemand-sec/AntiCheat-Testing-Framework  — Testing framework with:
-  ├── HandleHijackingDLL / HandleHijackingMaster
-  ├── DriverDisabler + Synapse exploit (Razer BYOVD)
-  ├── NamePipes and FileMapping implementations
-  ├── WinApi Hooking Bypass & Lua Hooking
-  └── Handle Elevation and External Driver
-
-Sources:
-  - "Anti-Cheat Techniques and Bypasses" (niemand-sec, Black Hat)
-  - "Educational Guide: Understanding Anti-Cheat Systems and Analysis"
-```
+| Loại game / Nhiệm vụ | Môi trường bảo vệ | Hướng xử lý chuẩn | Skill tiếp theo |
+|---|---|---|---|
+| **Godot / Unity Mono / Java (Offline)** | Không AC | **Track C** (Source/Bytecode Patch) | [`Java_Swing_Javassist_Modding`](../Java_Swing_Javassist_Modding/SKILL.md) / [`mod-create`](../mod-create/SKILL.md) |
+| **Native C++ / Unity IL2CPP / UE (Offline)** | Không AC / nhẹ | **Track A** (External) hoặc **Track B** (Internal DLL) | [`Reverse_Engineering_Offsets`](../Reverse_Engineering_Offsets/SKILL.md) -> [`mod-create`](../mod-create/SKILL.md) |
+| **Offline Game có Packer / Anti-Tamper** | Obfuscation / Metadata enc | Static triage trước -> Dynamic tracing có kiểm soát | [`static-binary-triage`](../static-binary-triage/SKILL.md) -> [`dynamic-runtime-tracing`](../dynamic-runtime-tracing/SKILL.md) |
+| **Online Competitive Game (Vanguard/EAC/BE/FACEIT/VAC)** | Kernel + Hardware + ML AC | **Architecture & Defense Study Only** (không viết tool can thiệp online) | [`references/modern-ac-architecture-2026.md`](references/modern-ac-architecture-2026.md) |

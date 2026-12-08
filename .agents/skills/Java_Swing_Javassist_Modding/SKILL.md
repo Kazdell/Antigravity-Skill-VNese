@@ -1,6 +1,6 @@
 ---
-name: Java Swing & Javassist Modding
-description: "Dịch ngược, đóng gói, vá class Java Swing bằng Javassist an toàn & thiết kế overlay menu."
+name: Java_Swing_Javassist_Modding
+description: "Track C Java Swing/JAR: Javassist patch, launcher wrapper & modeless overlay. T: mod Java, Javassist."
 ---
 
 # KỸ THUẬT MODDING GAME JAVA SWING & JAVASSIST

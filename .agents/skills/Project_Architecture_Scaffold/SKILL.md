@@ -1,318 +1,81 @@
 ---
-name: Project Architecture Scaffold
-description: "Chuẩn hóa cấu trúc thư mục game modding: tách module trainer/save editor, naming & quản lý thư viện."
+name: Project_Architecture_Scaffold
+description: "Cấu trúc D:\\Modding (mods/, templates/, new-mod.ps1) & khung dự án mod chuẩn. T: scaffold, cấu trúc mod."
 ---
 
 # PROJECT ARCHITECTURE SCAFFOLD — Game Modding Standard
 
-> **Khi nào load skill này**: Khi bắt đầu dự án mod mới, hoặc khi project hiện tại bị lộn xộn và cần refactor.
-> **Output**: Cây thư mục chuẩn đã được tạo, với purpose rõ ràng cho từng folder.
+> **Khi nào load**: Khi khởi tạo dự án mod mới hoặc refactor project lộn xộn.
+> **Chi tiết mẫu build & tài liệu**: [`references/scaffold-examples.md`](./references/scaffold-examples.md) | [`references/code-architecture.md`](./references/code-architecture.md) | [`references/doc-templates.md`](./references/doc-templates.md).
 
 ---
 
-## Triết Lý Thiết Kế (Design Philosophy)
+## 1. Cấu Trúc Workspace Root (`D:\Modding\`) & Khởi Tạo 1 Lệnh
 
+```text
+D:\Modding\
+├── .agents\          ← Rules, skills & state
+├── Tool\             ← Công cụ RE/Dump dùng chung (Unity, UE, Godot, Ghidra, x64dbg)
+├── templates\        ← Kho template phân chia theo Engine + script new-mod.ps1
+│   ├── _common\      ← RoE.md, PLAN.md, OFFSETS_DICTIONARY.md, phase0_probe.cpp
+│   ├── unity\        ← mono-bepinex/, il2cpp-native/
+│   ├── unreal\       ← ue4ss-lua/
+│   ├── godot\        ← pck-patch/
+│   ├── native\       ← external-cpp/, internal-cpp/
+│   ├── web-electron\ ← js-asar-patch/
+│   ├── java\         ← javassist-patch/
+│   ├── save-editor\  ← universal-py/
+│   └── legacy\       ← Mẫu cũ (cheat_engine, injector, 01/02/03)
+├── mods\             ← TOÀN BỘ DỰ ÁN MOD/TRAINER TẬP TRUNG TẠI ĐÂY
+└── docs\ / guide\ / misc\
 ```
-Separation of Concerns: Mỗi folder chỉ phục vụ 1 mục đích duy nhất.
-No Noise at Root: Root folder chỉ chứa config files và entry points.
-Version-Aware: Dumps và docs được versioned theo game version.
-Tool-Agnostic: Structure hoạt động với mọi engine (Godot, UE, Unity, Java).
-```
+
+- **BẮT BUỘC (Fast-Track)**: Khởi tạo dự án mới bằng 1 lệnh thay vì dựng tay:
+  ```powershell
+  D:\Modding\templates\new-mod.ps1 -Name "<GameName>" -Engine "<engine/variant>" -Exe "<Game.exe>"
+  ```
 
 ---
 
-## Cấu Trúc Chuẩn (Standard Structure)
+## 2. Cấu Trúc Chuẩn Từng Dự Án (`D:\Modding\mods\{GameName}\`)
 
-```
-{GameName}/                         ← Project Root
-│
-├── docs/                           ← TÀI LIỆU & RESEARCH
-│   ├── PLAN-{GameName}.md          ← Modding plan (output từ /mod-plan)
-│   ├── RoE.md                      ← Rules of Engagement (output từ /roe)
-│   ├── offsets/                    ← Offsets & signatures
-│   │   ├── OFFSETS_DICTIONARY.md   ← Master offset dictionary (AOB + values)
-│   │   └── offsets.hpp             ← C++ header version (nếu dùng C++)
-│   ├── functions/                  ← Hàm quan trọng được document
-│   │   ├── FUNCTIONS.md            ← Danh sách hàm target + signature
-│   │   └── CLASS_MAP.md            ← Sơ đồ class hierarchy
-│   └── handover/                   ← Bàn giao context giữa các session
-│       └── handover-YYYY-MM-DD.md  ← 1 file per session, tên = ngày tạo
-│
-├── dump/                           ← DỮ LIỆU DỊCH NGƯỢC (Read-only)
-│   ├── v{x.x.x}/                   ← Versioned per game patch
-│   │   ├── dump.cs                 ← IL2CPP class dump
-│   │   ├── SDK/                    ← UE4/UE5 SDK folder
-│   │   │   ├── SDK.hpp
-│   │   │   └── NameArray.hpp
-│   │   └── script.json             ← Symbol map (cho Ghidra import)
-│   └── source/                     ← Decompiled source (Track C games)
-│       ├── *.gd                    ← Godot GDScript files
-│       ├── *.java / *.kt           ← Java/Kotlin source
-│       └── Assembly-CSharp.dll     ← Unity Mono (clean/deobfuscated)
-│
-├── src/                            ← SOURCE CODE DỰ ÁN
-│   ├── Trainer/                    ← Trainer project (runtime cheat)
-│   │   ├── CMakeLists.txt          ← Hoặc Cargo.toml nếu Rust
-│   │   ├── include/                ← Header files (.hpp)
-│   │   ├── src/                    ← Source files (.cpp / .rs)
-│   │   └── {GameName}Trainer.sln  ← Visual Studio solution (nếu C++)
-│   │
-│   ├── SaveEditor/                 ← Save Editor project (offline tool)
-│   │   ├── CMakeLists.txt
-│   │   ├── include/
-│   │   ├── src/
-│   │   └── {GameName}SaveEditor.sln
-│   │
-│   └── Shared/                     ← Code dùng chung (Trainer + SaveEditor)
-│       ├── memory.hpp              ← Memory read/write utilities
-│       ├── offsets.hpp             ← Symlink/copy từ docs/offsets/
-│       └── types.hpp               ← Common structs & enums
-│
-├── 3rd/                            ← THƯ VIỆN BÊN THỨ 3 (Vendored)
-│   ├── imgui/                      ← Dear ImGui
-│   │   ├── imgui.h
-│   │   ├── imgui.cpp
-│   │   ├── backends/
-│   │   └── ...
-│   ├── minhook/                    ← MinHook (cho Internal Track B)
-│   │   ├── include/MinHook.h
-│   │   └── src/
-│   ├── glfw/                       ← GLFW (cho External Track A overlay)
-│   └── {other_lib}/
-│
-├── build/                          ← BUILD OUTPUT (gitignored)
-│   ├── Debug/
-│   └── Release/
-│
-├── misc/                           ← FILE LINH TINH & IDE CONFIG
-│   ├── *.vcxproj.filters           ← Visual Studio filters
-│   ├── *.props                     ← Property sheets
-│   ├── .gitignore
-│   └── scripts/                    ← Automation scripts
-│       ├── repatch.ps1             ← Re-apply patches sau update
-│       └── aob_scan.ps1            ← AOB re-scanner script
-│
-└── RoE.md                          ← Root Rules of Engagement
+```text
+{GameName}/
+├── RoE.md                          ← Rules of Engagement (offline scope)
+├── docs/
+│   ├── PLAN-{GameName}.md          ← Kế hoạch từ /mod-plan
+│   ├── offsets/OFFSETS_DICTIONARY.md
+│   └── functions/                  ← FUNCTIONS.md, CLASS_MAP.md
+├── dump/
+│   ├── v{x.x.x}/                   ← Read-only tool output (dump.cs, SDK/, script.json)
+│   └── source/                     ← Decompiled source (Track C: .gd, .java, .js)
+├── src/
+│   ├── Mod/                        ← Trainer / Internal DLL / Patcher
+│   ├── SaveEditor/                 ← Offline save tool (tách biệt hoàn toàn khỏi Mod/)
+│   ├── Probe/                      ← phase0_probe.cpp (Read-Only Live Probe)
+│   └── Shared/                     ← offsets.hpp, types.hpp dùng chung
+├── 3rd/                            ← Thư viện vendored (imgui/, minhook/, glfw/)
+├── build/                          ← Build output (gitignored)
+└── misc/                           ← Visual Studio noise (*.sln, *.filters, *.props) & scripts
 ```
 
 ---
 
-## Quy Tắc Phân Loại (Classification Rules)
+## 3. 5 Luật Phân Loại Bất Di Bất Dịch
 
-### Rule 1: Trainer vs SaveEditor — LUÔN tách biệt
-
-```
-Trainer:    Chạy khi game đang chạy. Đọc/ghi memory real-time.
-            → src/Trainer/
-
-SaveEditor: Chạy khi game TẮT. Parse/edit save files trực tiếp.
-            → src/SaveEditor/
-
-Shared:     Code dùng được bởi cả hai (struct definitions, utils).
-            → src/Shared/
-```
-
-**FORBIDDEN**: Không đặt trainer code và save editor code trong cùng 1 project/namespace. Chúng có lifecycle hoàn toàn khác nhau.
+1. **Tách `Mod/` vs `SaveEditor/`**: **CẤM** gộp runtime trainer và offline save editor vào chung 1 project/namespace.
+2. **Thư viện ngoài -> `3rd/`**: **CẤM** đặt `imgui/`, `minhook/`, `glfw/` đồng cấp root dự án.
+3. **Dump luôn versioned**: **BẮT BUỘC** lưu dưới `dump/v{x.x.x}/` hoặc `dump/source/`, **CẤM** ghi đè `dump/dump.cs` không version.
+4. **`docs/` vs `dump/`**: `docs/` chứa tri thức đã lọc (`PLAN`, `OFFSETS_DICTIONARY`, `CLASS_MAP`); `dump/` chỉ chứa output thô từ tool (read-only).
+5. **IDE Noise -> `misc/`**: `*.sln`, `*.vcxproj.filters`, `*.props`, `.vs/` đẩy vào `misc/`; chỉ giữ `CMakeLists.txt` / `Cargo.toml` tại gốc `src/{Mod|SaveEditor}/`.
 
 ---
 
-### Rule 2: 3rd-party Libraries — LUÔN vào `3rd/`
+## 4. Biến Thể Theo Track
 
-```
-FORBIDDEN:
-  GameName/
-  ├── imgui/          ← ❌ đồng cấp với project
-  ├── minhook/        ← ❌ đồng cấp với project
-  └── src/
-
-CORRECT:
-  GameName/
-  ├── 3rd/
-  │   ├── imgui/      ✅
-  │   └── minhook/    ✅
-  └── src/
-```
-
-**Rationale**: Khi clone repo, `3rd/` có thể dùng git submodule. Khi update lib, chỉ update 1 folder thay vì đụng vào root.
-
----
-
-### Rule 3: Dump Files — LUÔN versioned
-
-```
-FORBIDDEN:
-  dump/dump.cs        ← ❌ không biết version nào
-
-CORRECT:
-  dump/v1.4.2/dump.cs ✅
-  dump/v1.5.0/dump.cs ✅ (game update → tạo folder mới, giữ cả hai)
-```
-
-**Rationale**: Game update thường xuyên. Cần so sánh dump giữa các version để tìm thay đổi.
-
----
-
-### Rule 4: `misc/` — Filter VS Solution Files
-
-Khi tạo Visual Studio project, các file sau PHẢI vào `misc/`:
-```
-*.sln                → misc/
-*.vcxproj.filters    → misc/
-*.props              → misc/
-.vs/                 → misc/ (hoặc gitignore)
-```
-
-CMakeLists.txt ĐƯỢC PHÉP ở gốc `src/{ProjectName}/` vì đây là build config, không phải IDE noise.
-
----
-
-### Rule 5: `docs/` vs `dump/` — Phân biệt rõ ràng
-
-| Loại file | Đặt ở | Lý do |
-|---|---|---|
-| PLAN-*.md, RoE.md | `docs/` | Human-written documentation |
-| OFFSETS_DICTIONARY.md | `docs/offsets/` | Curated, verified offsets |
-| dump.cs, SDK.hpp | `dump/v{ver}/` | Raw tool output, read-only |
-| Decompiled .gd / .java | `dump/source/` | Raw decompiled source |
-| CLASS_MAP.md, FUNCTIONS.md | `docs/functions/` | Analyzed, human-curated |
-
----
-
-## CMakeLists.txt Pattern (3rd-party Integration)
-
-```cmake
-cmake_minimum_required(VERSION 3.20)
-project(GameNameTrainer)
-
-# Source files
-add_executable(${PROJECT_NAME}
-    src/main.cpp
-    src/memory.cpp
-    src/overlay.cpp
-)
-
-# Include paths
-target_include_directories(${PROJECT_NAME} PRIVATE
-    include/
-    ../Shared/
-    ../../3rd/imgui/
-    ../../3rd/imgui/backends/
-    ../../3rd/minhook/include/
-)
-
-# Link 3rd-party
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    ../../3rd/minhook/lib/MinHook.x64.lib
-)
-```
-
----
-
-## Cargo.toml Pattern (Rust Workspace — Track A External)
-
-```toml
-# Root: <Workspace>\Cargo.toml (workspace root)
-[workspace]
-members = [
-    "Trainer/{GameName}",
-    # thêm project mới vào đây
-]
-
-# <Workspace>\Trainer\{GameName}\Cargo.toml
-[package]
-name = "gamename-trainer"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-windows = { version = "0.58", features = ["Win32_System_Memory", "Win32_Foundation"] }
-eframe = "0.29"
-```
-
----
-
-## Checklist Khởi Tạo Project Mới
-
-Khi bắt đầu mod game mới, tạo các folder/file theo thứ tự này:
-
-```
-[ ] 1. Tạo root folder: <Workspace>\Trainer\{GameName}\
-[ ] 2. Tạo RoE.md (chạy /roe workflow)
-[ ] 3. Tạo docs/ + docs/offsets/ + docs/functions/ + docs/handover/
-[ ] 4. Tạo PLAN-{GameName}.md (chạy /mod-plan)
-[ ] 5. Tạo dump/ folder (sẵn sàng chứa output từ /mod-dump)
-[ ] 6. Tạo 3rd/ folder, clone/copy libs cần dùng
-[ ] 7. Tạo src/ + src/Trainer/ (và src/SaveEditor/ nếu cần)
-[ ] 8. Setup CMakeLists.txt hoặc Cargo.toml
-[ ] 9. Tạo misc/ + .gitignore
-[ ] 10. Tạo build/ và thêm vào .gitignore
-```
-
----
-
-## .gitignore Chuẩn
-
-```gitignore
-# Build output
-/build/
-/target/           # Rust
-
-# IDE noise
-/.vs/
-*.user
-
-# Dump raw output (large files, regeneratable)
-/dump/**/script.json
-/dump/**/*.dll      # decompiled DLLs (có thể regenerate)
-
-# 3rd party (nếu dùng git submodule)
-# /3rd/            ← uncomment nếu dùng submodule
-
-# OS
-Thumbs.db
-.DS_Store
-```
-
----
-
-## Thực Tế (Áp Dụng Cho Unnamed Space Idle)
-
-Ví dụ áp dụng cho dự án (`<Workspace>\Trainer\UnnamedSpaceIdle\`) có structure:
-
-```
-UnnamedSpaceIdle/          ← hiện tại
-├── ModSuite/              ← ✅ tương đương src/
-├── doc/                   ← ⚠️  tên nên là docs/ (plural)
-├── internal_cpp/          ← ⚠️  nên vào src/Trainer/ hoặc src/Internal/
-├── source/                ← ✅ tương đương dump/source/
-└── repatch.ps1            ← ⚠️  nên vào misc/scripts/
-```
-
-**Đề xuất rename/restructure** (không bắt buộc ngay, refactor khi tiện):
-- `doc/` → `docs/` + thêm `docs/offsets/` và `docs/functions/`
-- `internal_cpp/` → `src/Trainer/` (hoặc `src/Internal/`)
-- `repatch.ps1` → `misc/scripts/repatch.ps1`
-- Tạo `3rd/` nếu chưa có
-
----
-
-## Track-Specific Variations
-
-| Track | `src/` chứa gì | `3rd/` cần gì |
-|---|---|---|
-| **A (External Rust)** | Rust workspace member | imgui (egui built-in) |
-| **A (External C++)** | GLFW + ImGui exe project | imgui, glfw |
-| **B (Internal DLL)** | DLL project | imgui, minhook |
-| **C (Source Patch)** | Patch scripts / Javassist code | N/A |
-| **D (Kernel Driver)** | Driver project (.sys) + Ring3 loader (.exe) | WDK (system), không vendor |
-
----
-
-## Tài Liệu Tham Khảo Chi Tiết (References)
-
-Skill này được chia thành các file con để tránh quá dài. Đọc khi cần:
-
-| File | Nội dung |
-|---|---|
-| [code-architecture.md](./references/code-architecture.md) | Cấu trúc module bên trong `src/Trainer/` cho C++/Rust/GDScript. Settings template, Cleanup pattern, 5 Immutable Rules. |
-| [doc-templates.md](./references/doc-templates.md) | Template đầy đủ cho `FUNCTIONS.md`, `CLASS_MAP.md`, `PATCH_LOG.md`. Cách document hàm sau khi RE. |
+| Track | `src/` chứa | `3rd/` cần | Template chuẩn |
+|---|---|---|---|
+| **Track C (Source Patch)** | Patch script / BepInEx / Javassist / JS hook | `javassist.jar` (nếu Java) | `godot/pck-patch`, `unity/mono-bepinex`, `web-electron/js-asar-patch`, `java/javassist-patch` |
+| **Track A (External)** | C++ CMake / Rust Cargo workspace member | `imgui`, `glfw` (C++) | `native/external-cpp` |
+| **Track B (Internal DLL)** | Shared DLL (`CMakeLists.txt`) hoặc UE4SS Lua | `minhook`, `imgui` | `unity/il2cpp-native`, `unreal/ue4ss-lua`, `native/internal-cpp` |
+| **Save Editor** | Offline CLI/GUI parser + auto `.bak` | Không (Python stdlib) | `save-editor/universal-py` |

@@ -79,4 +79,31 @@ Không giả định cứng 1 ổ đĩa cố định; luôn dò công cụ theo 
   - Không có SDK metadata → áp thẳng **Nấc 2 (Ghidra Headless RTTI/vtable/string xref)** + **Nấc 3 (`x64dbg` HWBP on Write + `ReClass.NET` + Phase-0 64B Hex Dump)**.
   - Luôn kiểm tra `#pragma pack` / natural 8-byte alignment và xác nhận `vtable*` ở `+0x00` trước khi viết `static_assert(offsetof(...))`.
 - **Java / LWJGL / Swing**:
-  - Decompile bằng `jadx`, kiểm tra mapping (nếu bị ProGuard/obfuscate thì đối chiếu theo string/constant/method signature), vá bằng Javassist hoặc Java Agent (`-javaagent:`) — chi tiết tại [`Java_Swing_Javassist_Modding`](../../Java_Swing_Javassist_Modding/SKILL.md).
+  - Decompile bằng `jadx`, kiểm tra mapping (nếu bị ProGuard/obfuscate thì đối chiếu theo string/constant/method signature), vá bằng Javassist hoặc Java Agent (`-javaagent:`) — chi tiết tại [`Java_Swing_Javassist_Modding`](../../Java_Swing_Javassist_Modding/SKILL.md) và template `templates/java/javassist-patch/`.
+
+---
+
+## 5. Web / Electron / NW.js / RPG Maker / Ren'Py
+
+- **Nhận diện nhanh**:
+  - **Electron**: `resources\app.asar` (dùng `npx @electron/asar extract` / `pack`, template `templates/web-electron/js-asar-patch/`).
+  - **NW.js / RPG Maker MV & MZ**: `nw.exe` + `www\js\plugins.js` hoặc `js\plugins.js` (chỉ cần chép plugin JS vào `js\plugins\` và bật trong `plugins.js`, hoặc kiểm tra trực tiếp bằng DevTools `F12`).
+  - **Ren'Py**: file `.rpa` / `.rpyc` (unpack `.rpa`, decompile `.rpyc` hoặc thêm file `.rpy` override vào thư mục `game\`).
+- **Quy tắc an toàn**: Luôn backup `app.asar` / `www\` gốc vào `dump\` trước khi sửa; tránh ghi đè nguyên file engine cốt lõi — ưu tiên nhúng 1 file hook riêng (`mod_inject.js`) để dễ bảo trì qua bản vá.
+
+---
+
+## 6. Save File Formats & Save Editor Blueprint (Offline Tool)
+
+Trước khi mất công làm Trainer đọc/ghi RAM, kiểm tra xem **Save Editor** có giải quyết bài toán nhanh hơn không (khởi tạo ngay bằng `templates/save-editor/universal-py/`):
+
+| Định dạng phổ biến | Dấu hiệu nhận biết (32 byte đầu) | Cách xử lý nhanh |
+|---|---|---|
+| **Plain JSON / INI / XML** | `{`, `[`, `<?xml` | Parse & sửa trực tiếp (giữ encoding UTF-8 / BOM nếu có) |
+| **Gzip / Zlib JSON** | Magic `1F 8B` (Gzip) hoặc `78 9C` / `78 DA` (Zlib) | Giải nén bằng `gzip`/`zlib` -> sửa JSON -> nén lại |
+| **Base64 / LZString** (RPG Maker, game Web/Unity) | Chuỗi ASCII dài kết thúc bằng `=` hoặc ký tự Unicode nén | Thử `base64.b64decode` (kèm kiểm tra Gzip/Zlib bên trong) hoặc `lzstring` |
+| **SQLite** | Magic `SQLite format 3\0` | Mở bằng `sqlite3` (Python stdlib), dump schema bảng trước khi `UPDATE` |
+| **Unity Easy Save 3 (ES3)** | JSON hoặc AES-128-CBC (password nằm trong `ES3Defaults` / `Assembly-CSharp` / `dump.cs`) | Kiểm tra key trong mã C#/IL2CPP nếu bị mã hóa |
+| **Unreal GVAS (`.sav`)** | Magic `GVAS` (`47 56 41 53`) | Dùng `uesave` (CLI Rust) chuyển `.sav` <-> JSON sạch |
+
+> **Luật bất di bất dịch**: Mọi Save Editor bắt buộc tự động tạo file backup có timestamp (`.YYYYMMDD_HHMMSS.bak`) trước khi ghi đè file save thật, và chạy thử vòng lặp **Export -> Unmodified Re-encode -> Load Game** để xác nhận không làm hỏng checksum/định dạng.

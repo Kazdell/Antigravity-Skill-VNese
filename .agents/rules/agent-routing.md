@@ -22,6 +22,6 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
 3. **Dispatch & Lookup**: Follow 3-Tier `Swarm-Only` policy in `agents.md` (`<= 5` files direct; delegation via `orchestrate` + `swarm`, never `invoke_subagent research/self` or `run_workflow`). Lookup indexes: `.agents/.shared/SHARED_INDEX.md`, `.agents/skills/SKILL_INDEX.md`, `mem0-brain`, `code-index`. Report only actually verified lint/build/test results.
 
 ## 2. Game Modding & Universal RE Routing (`game-base` Branch)
-- Full modding lifecycle -> `mod-master` (`mod-plan`, `mod-dump`, `mod-create`, `mod-test`, `mod-debug`) + `game-modding-external-policy.md`
-- Modding tracks -> External overlay (`Game_Engine_Math_Overlay`), Internal DLL (`Code_Injection_Internal_Modding`), Java bytecode (`Java_Swing_Javassist_Modding`), Offsets (`Reverse_Engineering_Offsets`), AC strategy (`AC_Bypass_Strategy`), Scaffold (`Project_Architecture_Scaffold`)
+- Fast-Track / Full modding lifecycle -> `mod-master` (`templates/new-mod.ps1` + `mod-plan`, `mod-dump`, `mod-create`, `mod-test`, `mod-debug`) + `game-modding-external-policy.md`
+- Modding tracks & AC architecture -> External (`Game_Engine_Math_Overlay`), Internal (`Code_Injection_Internal_Modding`), Java (`Java_Swing_Javassist_Modding`), Offsets & Save/Web playbooks (`Reverse_Engineering_Offsets`), AC 2026 architecture & Anti-Hype (`AC_Bypass_Strategy`), Scaffold (`Project_Architecture_Scaffold`)
 - Universal RE (REA v7.0.0) -> `roe` + `static-binary-triage`, `dynamic-runtime-tracing`, `feature-reconstruction`, `reverse-engineer-anything` (+ `re-constitution.md`, `static-and-binary-analysis.md`, `runtime-and-capture-safety.md`, `reconstruction-and-debug.md`)
