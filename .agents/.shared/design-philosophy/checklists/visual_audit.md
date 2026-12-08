@@ -3,7 +3,7 @@
 > check_type: manual_and_script_audit
 > priority: critical
 
-Dùng checklist này cùng `scripts/contrast-check.py` (trong skill `anti-slop-design`) để kiểm định độ đọc, phân tầng bề mặt và tính tiết chế thị giác.
+Dùng checklist này cùng `scripts/contrast-check.py` (trong skill `ui-design`) để kiểm định độ đọc, phân tầng bề mặt và tính tiết chế thị giác.
 
 ## 1. Contrast & WCAG AA (Bắt Buộc Đo Định Lượng)
 - [ ] **Normal Text (`>= 4.5:1`):** Toàn bộ nội dung chính, nhãn phụ, placeholder quan trọng và văn bản trên nút đạt tối thiểu `4.5:1`.

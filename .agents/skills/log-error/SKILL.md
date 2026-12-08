@@ -1,6 +1,6 @@
 ---
 name: log-error
-description: "Ghi nhận lỗi & post-mortem có hệ thống vào ERRORS.md (mức độ, nguyên nhân gốc, giải pháp, phòng ngừa)."
+description: "Log bug & post-mortem to ERRORS.md + prevention rule. T: ghi lỗi, post-mortem."
 ---
 
 # /log-error — Systematic Error Logging & Prevention

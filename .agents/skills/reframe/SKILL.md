@@ -1,6 +1,6 @@
 ---
 name: reframe
-description: "Quét điểm mù (stack, version, kiến trúc, OOS, YAGNI) và cấu trúc hóa yêu cầu thô thành Sandwich Prompt."
+description: "Scan tech blind spots (stack/OOS/YAGNI) & clarify asks. T: làm rõ đề bài, reframe."
 ---
 
 # /reframe — Technical Blind-Spot Scan & Sandwich Prompting

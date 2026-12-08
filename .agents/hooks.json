@@ -51,6 +51,16 @@
       }
     ]
   },
+  "workspace-intent-router": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/intent-router.js",
+        "timeout": 3
+      }
+    ]
+  },
   "workspace-no-bom": {
     "enabled": true,
     "PostToolUse": [

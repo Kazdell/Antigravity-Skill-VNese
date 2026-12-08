@@ -1,11 +1,11 @@
 ---
 name: audit
-description: "[mr [lite|deep] | security | fix | clean] Review diff/MR, quét OWASP/CWE, dọn Clean Code & check vùng đóng băng."
+description: "[mr|security|fix|clean] Diff/MR review, OWASP/CWE, Clean Code. T: review PR, audit, bảo mật."
 ---
 
 # /audit — Code Review, MR Gate, Security & Clean Code
 
-> **Mode Lock**: Duy nhất `/audit fix` | `/audit clean` được phép sửa code; 3 chế độ còn lại **100% Read-Only**. Không báo `PASS`/`Done` nếu chưa `read_file` và chạy lệnh verify trong lượt hiện tại. Muốn tỉa dead code/dep/asset toàn repo -> chạy `/shrink` trước rồi mới `/audit`.
+> **Mode Lock**: Duy nhất `/audit fix` | `/audit clean` được phép sửa code; 3 chế độ còn lại **100% Read-Only**. Không báo `PASS`/`Done` nếu chưa `read_file` và chạy lệnh verify trong lượt hiện tại. Muốn kiểm tra toàn diện (Shrink + Audit + SonarQube) -> dùng `/quality-gate` (luôn chạy `/shrink` trước rồi mới `/audit`).
 
 ## 1. Bảng Chế Độ & References
 | Lệnh | Quyền sửa | Tham chiếu nạp on-demand |

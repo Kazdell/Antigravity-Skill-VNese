@@ -1,17 +1,23 @@
 ---
 trigger: model_decision
-description: "Route coding, architecture, security, or multi-domain tasks to domain skills, shared DNA, or Native Swarm."
+description: "Route natural user intents (verify all, UI/UX, BA, security, debug, plan, multi-domain) to skills or Native Swarm."
 ---
 
 # AGENT & SKILL ROUTING
 
-1. **Risk Gate**: Với thay đổi rủi ro cao / khó đảo ngược (DB migration, breaking API, đổi Design System, xóa file), **dừng xin duyệt trước** khi sửa.
-2. **3-Tier Selection (`Swarm-Only`)**:
-   - `<= 5` files (1 domain): Làm trực tiếp (Tier 0).
-   - Cần ủy quyền (Tier 1: `2–3` read-only lookups hoặc Tier 2: `> 5` files / multi-domain): **Cấm** dùng `invoke_subagent` (`research`/`self`) và `run_workflow`. Bắt buộc đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` để gọi `swarm` và pin model rõ ràng (`Gemini 4 Hydrogen (Low)` cho `scout`/`qa-analyst`/`monitor`, `Gemini 4 Hydrogen (Medium)` cho `backend`/`frontend`/`verifier`). Ngoại lệ duy nhất: `browser` subagent cho tương tác webview UI mà Playwright CLI không thay thế được.
-3. **On-Demand Lookup**: Tra `.agents/.shared/SHARED_INDEX.md` (nếu có) & `.agents/skills/SKILL_INDEX.md` -> đọc thẳng `.agents/skills/<skill>/SKILL.md` (cấm quét cả `skills/`). Cần recall ADR/gotcha hoặc tra `file:line` -> dùng `mem0-brain` / `code-index`.
-4. **Reasoning & Web QA**:
-   - **CoT (`/debug`)**: Symptom -> 2+ giả thuyết -> loại trừ bằng chứng -> sửa gốc.
-   - **ToT (`/plan`)**: So 2–3 phương án theo Complexity/Risk/Maintenance trước khi code.
-   - **Playwright-First**: Quét `>= 3` màn hình, trang trắng, console/HTTP `>= 400` trên web DEV/local -> chạy `/qa-live-testing` (`sweep`) trước khi gọi `browser` subagent.
-5. **Audit Trail**: Kết thúc kèm tóm tắt trạng thái lint/compile/test đã xác minh. Không tự suy đoán business rules hoặc API contract ẩn.
+1. **Risk Gate**: High-risk / irreversible changes (DB migration, breaking API, Design System edits, file deletion) -> **STOP & ask approval** first.
+2. **Direct Intent -> Skill Map** *(read target `SKILL.md` directly; NEVER scan `skills/`)*:
+   - Release gate, 6-axis app scoring, pre-ship audit, hexagon radar ("chấm 6 trục", "kiểm duyệt phát hành", "trước khi bán") -> `quality-gate` (`release` Read-Only / `release-fix` if fix asked)
+   - Verify/check all, pre-commit/merge full review -> `quality-gate` (`check` Read-Only default unless `fix`)
+   - End-to-end full delivery -> `master` (`ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`)
+   - UI/UX design, screens, redesign, `DESIGN.md`, anti-slop/polish -> `ui-design` *(keep `Frozen DS > DESIGN.md`)*
+   - React/Next perf, Tailwind v4, web a11y audit -> `frontend-engineering`
+   - BA, requirements, BPMN, PRD/BRD/SRS, Use Case, Story, Gherkin, delta spec -> `business-analysis.md` + `ba`
+   - PR/MR/diff review, OWASP security, clean code -> `audit`
+   - Dead code, unused deps, clones, build weight -> `shrink`
+   - Bug/crash investigation -> `debug` (CoT: Symptom -> `>= 2` hypotheses -> evidence -> root fix)
+   - Architecture/WBS planning -> `plan` (ToT: compare 2–3 options by Complexity/Risk/Maintenance)
+   - Live web sweep (`>= 3` routes, blank screen, console/HTTP `>= 400`) -> `qa-live-testing` (`sweep` Playwright-first before `browser` subagent)
+   - Rule/skill/hook audit -> `agent-rule-auditor` (Read-Only until approved)
+   - Java Backend study / mock interview (`study` branch) -> `java-backend-tutor`, `java-interview-drill`
+3. **Dispatch & Lookup**: Follow 3-Tier `Swarm-Only` policy in `agents.md` (`<= 5` files direct; delegation via `orchestrate` + `swarm`, never `invoke_subagent research/self` or `run_workflow`). Lookup indexes: `.agents/.shared/SHARED_INDEX.md`, `.agents/skills/SKILL_INDEX.md`, `mem0-brain`, `code-index`. Report only actually verified lint/build/test results.

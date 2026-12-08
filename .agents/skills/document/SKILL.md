@@ -1,6 +1,6 @@
 ---
 name: document
-description: "Viết và đồng bộ Doc comments, OpenAPI/Swagger annotations, Markdown docs và README.md khớp 100% mã nguồn."
+description: "Sync README, Swagger & docs 100% with code. T: viết docs, cập nhật README."
 ---
 
 # /document — Technical Documentation, API Spec & README Blueprint

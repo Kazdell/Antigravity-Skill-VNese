@@ -1,15 +1,16 @@
 ---
 trigger: model_decision
-description: "Design architecture, plan projects, write specs/docs, or design APIs/schemas."
+description: "Design architecture, plan projects, resolve Spec vs Prototype conflicts, or design APIs/schemas."
 ---
 
 # PLANNING & ARCHITECTURE
 
-1. **Simplicity-First (Karpathy)**: Nêu rõ giả định & tradeoffs; ưu tiên cấu trúc sẵn có thay vì thêm bảng/tầng mới. Cấm tạo trait/interface/abstraction cho 1 triển khai duy nhất hoặc cấu hình dự phòng chưa yêu cầu. Chỉ ghi ADR ngắn khi có đánh đổi thực sự (perf/security/data integrity).
-2. **Atomic WBS & Contract-First**: Thống nhất DTO/Struct/DB Schema/API Contract trước khi code. Chia thành bước `< 50` dòng theo format `[Hành động File/Tầng] -> [Tiêu chí kiểm chứng]`.
-3. **Ma trận xung đột Spec ↔ Prototype** (khi có cả hai):
-   - Bố cục, vị trí/loại component, lưới, nhãn $\rightarrow$ theo **Prototype bản chốt**.
-   - Dữ liệu, validation, quyền, thông báo, luồng nghiệp vụ $\rightarrow$ theo **SRS/Spec**.
-   - Cách hiện thực, component gốc & token $\rightarrow$ theo **Design System & quy ước repo**.
-   - Mọi xung đột giữa Spec, Prototype và code hiện tại phải liệt kê trong mục **Xung đột đầu vào** trước khi code.
-4. **Contention, OOS & Read-Proof**: Liệt kê bảng file dùng chung dễ đụng (`*.routes.*`, `api.providers.*`, menu/access, migration master, i18n), mục **Out-of-Scope (OOS)**, và tuyệt đối không đánh dấu "đã đọc" với tài liệu chưa đọc hết (ghi `"chưa đọc"`).
+1. **Simplicity & Collision Filter**: State assumptions & tradeoffs; prefer existing structures over new tables/layers; ban single-use traits/interfaces or speculative config. Lock architectural decisions (`DEC-01`.. referenced by tasks) ONLY where two independent coders could pick incompatible approaches.
+2. **BA & UX Handoff Gate**: Unclear requirements -> `/ba` (`prd`/`delta`) to lock `FR`/`BR`/Gherkin `AC` before `plan.md`. New UI screens -> `/ui-design` (`discover`/`system`) to lock `DESIGN.md` + `EXPERIENCE.md` before component design.
+3. **Atomic WBS & Contract-First**: Lock DTO/Struct/DB Schema/API Contract first. Split into `< 50`-line steps: `[Action File/Layer] -> [Verify Criteria]`.
+4. **Spec vs Prototype Precedence**:
+   - Layout, component placement/type, grid, labels -> **Approved Prototype**.
+   - Data, validation, permissions, messages, business flow -> **SRS/Spec**.
+   - Implementation, base components, tokens -> **Design System & repo conventions**.
+   - List all Spec/Prototype/Code conflicts upfront under **Input Conflicts** before coding.
+5. **Contention, OOS & Read-Proof**: List shared hotspot files (`*.routes.*`, `api.providers.*`, menu/access, migration master, i18n) and **Out-of-Scope (OOS)**; NEVER mark unread docs as read (write `"unread"`).

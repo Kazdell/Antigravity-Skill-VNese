@@ -1,6 +1,6 @@
 ---
 name: handover
-description: "Đóng gói bàn giao phiên (git status đa repo, tiến độ, ADR, hàng đợi) + prompt mở phiên mới."
+description: "Pack session handover (git, progress, ADR) + next prompt. T: bàn giao, handover, kết phiên."
 ---
 
 # /handover — Universal Session Handover & Clean-Context Continuity

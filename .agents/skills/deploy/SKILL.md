@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: "[check | preview | production | rollback] Pre-flight, cân build (chặn .map), deploy & rollback an toàn."
+description: "[check|preview|prod|rollback] Pre-flight, block .map & safe deploy. T: deploy, release, rollback."
 ---
 
 # /deploy — Production & Preview Deployment

@@ -1,6 +1,6 @@
 ---
 name: api-contract
-description: "[generate | validate | sync-docs] Quản trị hợp đồng REST: OpenAPI 3.1, TS types, bắt spec drift & breaking."
+description: "[generate|validate|sync-docs] OpenAPI 3.1, TS DTOs, drift check. T: contract API, OpenAPI."
 ---
 
 # /api-contract — REST API Contract Generator, Validator & Doc Builder
@@ -11,7 +11,7 @@ description: "[generate | validate | sync-docs] Quản trị hợp đồng REST:
 | `validate` *(mặc định)* | **100% Read-Only** | Kiểm PR/CI, spec drift, breaking changes -> báo `PASS/FAIL` theo `file:dòng`. |
 | `sync-docs` | Chỉ sửa docs/spec | Sinh/đồng bộ API Reference khớp 100% routes/schemas thật. |
 
-*(Ranh giới: REST/GraphQL strategy -> `api-design-principles` / `api-patterns`; cắt Mock->Http FE -> `fullstack-api-bridge`; README -> `document`; security/diff toàn repo -> `audit`.)*
+*(Boundary: REST/GraphQL patterns -> `api-patterns`; Mock->Http FE cutover -> `fullstack-api-bridge`; README -> `document`; repo security/diff -> `audit`.)*
 
 ## 1. `generate` — OpenAPI 3.1 & TS DTOs
 - Kế thừa prefix (`/api/v1/...`), wrapper, auth & pagination sẵn có của dự án.
