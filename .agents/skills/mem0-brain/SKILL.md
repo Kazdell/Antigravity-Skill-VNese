@@ -1,6 +1,6 @@
 ---
 name: mem0-brain
-description: "[index | search | remember | recall] Bộ não dự án & chỉ mục Hybrid Mem0 v2 (ADR, Gotcha, tra file:line)."
+description: "[index|search|remember|recall] Project Mem0 brain (ADR/gotcha/file:line). T: nhớ/tra ký ức."
 ---
 
 # /mem0-brain — Local Project Brain & Hybrid Indexer (Mem0 v2)

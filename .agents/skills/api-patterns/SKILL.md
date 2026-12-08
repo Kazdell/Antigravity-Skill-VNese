@@ -1,39 +1,24 @@
 ---
 name: api-patterns
-description: "Thiết kế API REST/RPC chuẩn: URI, HTTP status, Boundary Validation, PagedData, chuẩn lỗi & cURL/Postman."
+description: "REST/GraphQL/RPC API design (URI, status, paging, errors, cURL). T: thiết kế API, endpoint, REST, GraphQL."
 ---
 
-# /api-patterns — REST & API Contract Standards
+# /api-patterns — REST, GraphQL & RPC Design Standards
 
-Tiêu chuẩn thiết kế API thống nhất trên toàn dự án.
+## 1. REST URI, Verbs & Compatibility
+- Plural lowercase `kebab-case` nouns: `GET/POST /api/v1/{resources}` (list/search `200`, create `201`), `GET/PUT/PATCH/DELETE /api/v1/{resources}/{id}` (`200`/`204`).
+- Versioning via URL `/api/v1/...`; when renaming published routes, keep backward-compatible route alias for existing clients.
+- Use `Idempotency-Key` header on retriable mutations (`POST` payments/orders).
 
-## 1. Quy ước đặt URI & HTTP Methods
+## 2. Boundary Validation, Paging & Responses
+- Validate input ONCE at API boundary (DTO/Validator/Schema); NEVER accept raw DB Entities from clients.
+- Pagination: cursor-based for feeds/large tables, offset/page (`PagedData<T>`) for admin grids; always whitelist sort fields and cap `pageSize`.
+- Standardize response envelope (`BaseResponse<T>`, `PagedData<T>`) and map Domain Errors consistently in Global Error Handler (RFC 7807 Problem Details or project standard):
+  - `400` validation/domain rule | `401` unauthenticated | `403` forbidden | `404` missing | `409` duplicate/optimistic-lock conflict | `422` unprocessable | `429` rate limit.
 
-| Hành động | Method | URI Pattern | Response HTTP |
-|---|---|---|---|
-| Lấy danh sách phân trang | `GET` / `POST` | `/api/v1/{resources}` (hoặc `/search`) | 200 OK |
-| Lấy chi tiết | `GET` | `/api/v1/{resources}/{id}` | 200 OK |
-| Tạo mới | `POST` | `/api/v1/{resources}` | 201 Created |
-| Cập nhật toàn phần | `PUT` | `/api/v1/{resources}/{id}` | 200 OK |
-| Cập nhật một phần | `PATCH` | `/api/v1/{resources}/{id}` | 200 OK |
-| Xóa (Soft delete) | `DELETE` | `/api/v1/{resources}/{id}` | 200 OK / 204 No Content |
+## 3. GraphQL Standards
+- Schema-first, domain-oriented types (not DB table mirrors); use Connections (`edges`/`pageInfo`) for lists; explicit nullable vs non-nullable fields.
+- Prevent N+1 via **DataLoader** batching; enforce query depth, complexity cost limits, and persisted queries in prod.
 
-- URI dùng danh từ số nhiều, lowercase, `kebab-case`.
-- Khi đổi tên URI trên endpoint đã phát hành, giữ route alias tương thích ngược cho Frontend cũ.
-
-## 2. Request & Boundary Validation
-
-- Luôn thực hiện kiểm tra hợp lệ dữ liệu ngay tại biên API (Typed Extractor / Validator / Schema).
-- Tuyệt đối không nhận trực tiếp Entity CSDL từ Client; bắt buộc đi qua Request DTO / Struct.
-
-## 3. Response Structure & Error Mapping
-
-- Trả về cấu trúc dữ liệu/phân trang chuẩn của dự án (`BaseResponse<T>`, `PagedData<T>`).
-- Ánh xạ lỗi miền (Domain Error / Core Exception) nhất quán tại Global Error Handler / Middleware:
-  - `400 Bad Request`: Dữ liệu đầu vào hoặc quy tắc nghiệp vụ không hợp lệ.
-  - `401 Unauthorized` / `403 Forbidden`: Chưa xác thực hoặc không đủ quyền truy cập tài nguyên.
-  - `404 Not Found`: Không tìm thấy bản ghi theo định danh.
-  - `409 Conflict`: Trùng lặp mã định danh hoặc xung đột trạng thái (`optimistic lock` / `operation_status`).
-
-## 4. Chuẩn Tài liệu API Test (cURL / Postman Artifact)
-- Khi người dùng yêu cầu bộ API test (`cho api test`), luôn khởi tạo thành một **Artifact Markdown** hoàn chỉnh với JSON body chuẩn cho các kịch bản nghiệp vụ, kèm hướng dẫn truyền header xác thực (`Authorization: Bearer <TOKEN>` hoặc Gateway headers).
+## 4. API Test Artifact Rule
+- When user requests API tests (`cho api test`), output a complete Markdown Artifact with ready-to-run `cURL`/Postman JSON payloads for all business cases + auth header instructions (`Authorization: Bearer <TOKEN>` / Gateway headers).

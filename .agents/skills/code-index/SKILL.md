@@ -1,6 +1,6 @@
 ---
 name: code-index
-description: "[init | update] Lập & cập nhật SERVICE_INDEX.md + tra mã đa repo (Mem0 v2 Hybrid / Semble CLI)."
+description: "[init|update] Multi-repo SERVICE_INDEX & code search. T: tìm symbol, lập chỉ mục."
 ---
 
 # /code-index — Multi-Service Index & Hybrid Code Search

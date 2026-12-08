@@ -1,39 +1,20 @@
 ---
-version: 4.1.0-fractal
 name: rust-async-patterns
-description: "Rust async với Tokio: async traits, cancellation safety, spawn_blocking, error handling & concurrency."
+description: "Rust async Tokio (cancellation safety, spawn_blocking, channels). T: code Tokio, async Rust."
 ---
 
-# Rust Async Patterns
+# /rust-async-patterns — Production Tokio & Async Rust
 
-Production patterns for async Rust programming with Tokio runtime, including tasks, channels, streams, and error handling.
+*(For HTTP/Axum/Actix/SQLx web backends, load [rust-backend-patterns](../rust-backend-patterns/SKILL.md).)*
 
-## Use this skill when
+## 1. Runtime & Blocking Safety
+- **NEVER block Tokio workers**: offload CPU-heavy work or sync I/O (`std::fs`, blocking DB/FFI) to `tokio::task::spawn_blocking`.
+- **NEVER hold `std::sync::Mutex` across `.await`**: shorten critical section before `.await`, or use `tokio::sync::Mutex` ONLY when lock must span `.await`.
+- Ban `.unwrap()` / `.expect()` in production paths -> propagate typed errors (`thiserror` for libs, `anyhow` at binary boundary).
 
-- Building async Rust applications
-- Implementing concurrent network services
-- Using Tokio for async I/O
-- Handling async errors properly
-- Debugging async code issues
-- Optimizing async performance
-
-## Do not use this skill when
-
-- The task is unrelated to rust async patterns
-- You need a different domain or tool outside this scope
-
-## Instructions
-
-- Clarify goals, constraints, and required inputs (Tokio runtime, concurrency, channels, cancellation).
-- For HTTP/REST/Web Backend tasks (Axum, Actix-web, Tower, SQLx, JS/TS bridge), load [`rust-backend-patterns`](../rust-backend-patterns/SKILL.md).
-- Avoid `.unwrap()` / `.expect()` in business logic, never block Tokio worker threads (use `spawn_blocking`), and never hold locks across `.await`.
-- Open `sub-skills/implementation-playbook.md` for detailed production patterns and examples.
-
-## Resources
-
-- [`sub-skills/implementation-playbook.md`](./sub-skills/implementation-playbook.md) for detailed Tokio, cancellation, and concurrency patterns.
-
-
-## 🧠 Knowledge Modules (Fractal Skills)
-
-### 1. [implementation-playbook](./sub-skills/implementation-playbook.md)
+## 2. Concurrency, Backpressure & Cancellation Safety
+- **Bounded Channels**: prefer `tokio::sync::mpsc::channel(cap)` over `unbounded_channel` to enforce backpressure; use `oneshot` for request-reply, `watch` for latest config/state, `broadcast` for fan-out.
+- **Structured Shutdown**: track tasks with `tokio_util::task::TaskTracker` + `CancellationToken` (pass token down, cancel -> close -> `tracker.wait().await`).
+- **`tokio::select!` Cancellation Safety**: ONLY poll cancel-safe futures directly in `select!` (`mpsc::recv`, `TcpListener::accept`, `CancellationToken::cancelled`); pin stateful futures outside the loop (`tokio::pin!`) so partial state isn't dropped.
+- Set `tokio::time::timeout(...)` on all external I/O; bound fan-out with `Semaphore` or `buffer_unordered(n)`.
+- Verify 1x at crate root: `cargo check` / `cargo clippy -- -D warnings`.

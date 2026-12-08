@@ -1,23 +1,13 @@
 ---
 trigger: glob
-glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb,c,cpp,h,hpp}"
+glob: "**/*.{rs,cs,go,py,java,kt,ts,php,rb}"
 ---
 
-# BACKEND & NATIVE RULES
+# BACKEND HARD GATES
 
-> **Ưu tiên `*.ts`**: Code Frontend ưu tiên `frontend.md`, Backend Node/TS hoặc Native/Systems áp dụng file này.
+> **`*.ts` Precedence**: Narrow `glob` via `/customize-stack`. Frontend `.ts` follows `frontend.md`; Node/TS backend follows this file.
 
-1. **Clean Code & Control Flow**:
-   - Cấm inline FQCN/deep module paths trong thân hàm/test — dùng `import`/`use`/`using` đầu file.
-   - Guard clauses (biên, con trỏ/handle, quyền, trạng thái) đầu hàm, happy path phẳng; cấm nested ternary hoặc `if-else` sâu (ưu tiên combinators, pattern matching, helper).
-   - Ưu tiên bất biến (`let`/`readonly`/`final`/`const`); trả collection rỗng thay `null`/`nil`; không tự xóa nhánh `default`/`_` bảo vệ enum ngoài.
-2. **DRY, Offsets & Data Discipline**:
-   - Tái sử dụng shared utilities (AOB scanner, safe RPM/WPM wrapper, overlay renderer, logger, query predicates, `PagedData`, `BaseResponse`, `CurrentUser`).
-   - Gom offset/AOB/error codes vào `OFFSETS_DICTIONARY.md` / `offsets.hpp` / hằng số chung; không khởi tạo handle/regex/formatter/HTTP client trong vòng lặp.
-   - **Backend Data**: Tiền tệ bắt buộc `BigDecimal`/`Decimal` (cấm `float`/`double`), inject `Clock`/UTC, cấm sửa migration DB đã chạy, bảng soft-delete lọc `deleted = false` + conditional unique index, cấm trả raw Entity hoặc `fetch join` collection khi paging.
-3. **Boundary Validation & Lint Fixes**:
-   - Validate 1 lần tại biên (API/IPC/config/memory page boundary); cấm check `null`/rỗng dư thừa ở tầng nội bộ dưới.
-   - Sửa linter (`clippy`, `MSVC`, `Roslyn`, `golangci-lint`, `ruff`) đúng vùng lỗi bằng `edit_file` (`CRLF` safe). Hàm `> 7` tham số: bỏ tham số suy diễn được rồi gom `struct`/`record`/options.
-4. **Native & Modding Idioms**:
-   - **Compile nhanh (Lead/`verifier`)**: `cargo check`, `cmake --build build --config Release`, `dotnet build --no-restore`, `go build ./...`.
-   - **Safety & Alignment**: Dùng `Result<T, E>` / RAII (`HandleGuard`, `unique_ptr`), cấm `unwrap()`/`panic!` runtime hay bỏ qua return value của `VirtualQueryEx`/`ReadProcessMemory`; luôn verify `#pragma pack` / `#[repr(C)]` khớp từng byte với `ReClass.NET`.
+1. **Clean Control Flow**: Ban inline FQCN/deep paths inside functions/tests (use top-level imports). Guard clauses upfront, flat happy path, no nested ternary/deep `if-else`. Prefer immutability; return empty collections over `null`; NEVER delete `default`/`_` enum guards.
+2. **DRY, Precision & DB**: Reuse shared helpers (string normalize, Enum lookup, predicates, `PagedData`, `BaseResponse`, export, `CurrentUser`) & constant/i18n modules. **Money**: MUST use `BigDecimal`/`Decimal`/`DECIMAL` (ban `float`/`double`). **Clock/Reuse**: inject `Clock`/`TimeProvider`; never construct regex/formatter/HTTP client in loops. **DB**: NEVER edit executed migrations (create new w/ rollback); filter `deleted = false` + conditional unique index on soft-delete tables; never return raw Entities; ban paginated `fetch join` on collections (use projections + sort whitelist).
+3. **Boundary & Lint**: Validate ONCE at API boundary (DTO/Schema); no redundant internal null checks or duplicate DB checks. Fix linter warnings (`clippy`, Roslyn, `golangci-lint`, `ruff`) surgically via `edit_file`. Functions `> 7` params -> drop derivable params first, then group into options/record.
+4. **Stack Idioms (`/customize-stack`)**: Language: `[Generic]` | Fast compile (Lead/`verifier`): `[cargo check | dotnet build --no-restore | go build ./... | ./gradlew compileJava]`. Use Domain Errors/`Result`/Global Handler (ban silent swallow or `.unwrap()`/`panic!`). Avoid N+1 (batch `IN`/`JOIN`); explicit read vs write transaction scope.

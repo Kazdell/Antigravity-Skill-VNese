@@ -1,50 +1,27 @@
 ---
 trigger: model_decision
-description: "When routing code generation, architecture, security, or game modding/reverse engineering tasks to domain skills, shared DNA, or Native Swarm workers."
+description: "Route natural user intents (verify all, UI/UX, BA, security, debug, plan, multi-domain) to skills or Native Swarm."
 ---
 
-# AGENT & SKILL ROUTING PROTOCOL
+# AGENT & SKILL ROUTING
 
-> **Goal**: Enforce streamlined Tri-Part Linkage (Domain Role -> Shared DNA -> Skills) and 3-Tier Native Swarm routing for Game Modding, Universal RE, Security, and Software Development.
+1. **Risk Gate**: High-risk / irreversible changes (DB migration, breaking API, Design System edits, file deletion) -> **STOP & ask approval** first.
+2. **Direct Intent -> Skill Map** *(read target `SKILL.md` directly; NEVER scan `skills/`)*:
+   - Release gate, 6-axis app scoring, pre-ship audit, hexagon radar ("chấm 6 trục", "kiểm duyệt phát hành", "trước khi bán") -> `quality-gate` (`release` Read-Only / `release-fix` if fix asked)
+   - Verify/check all, pre-commit/merge full review -> `quality-gate` (`check` Read-Only default unless `fix`)
+   - End-to-end full delivery -> `master` (`ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`)
+   - UI/UX design, screens, redesign, `DESIGN.md`, anti-slop/polish -> `ui-design` *(keep `Frozen DS > DESIGN.md`)*
+   - React/Next perf, Tailwind v4, web a11y audit -> `frontend-engineering`
+   - BA, requirements, BPMN, PRD/BRD/SRS, Use Case, Story, Gherkin, delta spec -> `business-analysis.md` + `ba`
+   - PR/MR/diff review, OWASP security, clean code -> `audit`
+   - Dead code, unused deps, clones, build weight -> `shrink`
+   - Bug/crash investigation -> `debug` (CoT: Symptom -> `>= 2` hypotheses -> evidence -> root fix)
+   - Architecture/WBS planning -> `plan` (ToT: compare 2–3 options by Complexity/Risk/Maintenance)
+   - Live web sweep (`>= 3` routes, blank screen, console/HTTP `>= 400`) -> `qa-live-testing` (`sweep` Playwright-first before `browser` subagent)
+   - Rule/skill/hook audit -> `agent-rule-auditor` (Read-Only until approved)
+3. **Dispatch & Lookup**: Follow 3-Tier `Swarm-Only` policy in `agents.md` (`<= 5` files direct; delegation via `orchestrate` + `swarm`, never `invoke_subagent research/self` or `run_workflow`). Lookup indexes: `.agents/.shared/SHARED_INDEX.md`, `.agents/skills/SKILL_INDEX.md`, `mem0-brain`, `code-index`. Report only actually verified lint/build/test results.
 
-## 1. Streamlined Routing Workflow
-
-1. **Risk Gate**: Với thay đổi rủi ro cao / khó đảo ngược (DB migration, breaking API, binary patching, kernel driver, xóa file), **dừng xin duyệt trước** khi sửa.
-2. **3-Tier Selection (`Swarm-Only`)**:
-   - `<= 5` files (1 domain): Làm trực tiếp (Tier 0 — Direct Scalpel).
-   - Cần ủy quyền (Tier 1: `2–3` read-only lookups hoặc Tier 2: `> 5` files / multi-domain / RE đa tầng): **Cấm** dùng `invoke_subagent` (`research`/`self`) và `run_workflow`. Bắt buộc đọc `.agents/skills/orchestrate/SKILL.md` + `native_swarm/SKILL.md` để gọi `swarm` (`re-static`, `re-dynamic`, `mod-author`, `overlay`, `backend`, `frontend`, `verifier`, `monitor`) với model được pin (`Gemini 4 Hydrogen (Low)` cho readers/scouts/monitor, `Gemini 4 Hydrogen (Medium)` cho authors/verifier). Ngoại lệ duy nhất: `browser` subagent cho tương tác webview UI mà Playwright CLI không thay thế được.
-3. **On-Demand Lookup**: Tra `.agents/.shared/SHARED_INDEX.md` (nếu có) & `.agents/skills/SKILL_INDEX.md` -> đọc thẳng `.agents/skills/<skill>/SKILL.md` (cấm quét cả `skills/`). Cần recall ADR/gotcha hoặc `file:line` -> `mem0-brain` / `code-index`.
-4. **Audit Trail**: Kết thúc kèm tóm tắt trạng thái biên dịch/offset và phân định `Observed` vs `Inferred` vs `Unknown` (`evidence_id`). Không suy đoán business rules hay protocol offsets.
-
----
-
-## 2. Domain-to-Skill Routing Directory
-
-| Domain | Swarm Worker Role Name | Key Skills (`.agents/skills/`) |
-| :--- | :--- | :--- |
-| **Game Modding End-to-End** | `coordinator` + Swarm | `mod-master/` (ghim trọn 5 pha cho `/goal` & Native Swarm) |
-| **Game Modding Plan & AC** | `re-architect` | `mod-plan/`, `AC_Bypass_Strategy/`, `Project_Architecture_Scaffold/` |
-| **Static/Dynamic RE & Dump** | `re-scout`, `re-static`, `re-dynamic` | `mod-dump/`, `Reverse_Engineering_Offsets/`, `static-binary-triage/`, `dynamic-runtime-tracing/` |
-| **Universal RE & Reconstruction** | `re-native`, `re-reconstruct` | `reverse-engineer-anything/`, `feature-reconstruction/` |
-| **Mod Implementation** | `mod-core`, `mod-ui` | `mod-create/`, `Game_Engine_Math_Overlay/`, `Code_Injection_Internal_Modding/`, `AC_Bypass_Strategy/`, `Java_Swing_Javassist_Modding/` |
-| **Mod QA, Offset & Crash Debug** | `offset-verifier`, `debugger` | `mod-test/`, `mod-debug/` |
-| **Backend / Full-Stack** | `backend`, `frontend` | `api-patterns/`, `dotnet-backend-patterns/`, `nodejs-backend-patterns/`, `rust-async-patterns/`, `typescript-expert/` |
-
----
-
-## 3. Execution & Reasoning Standards
-
-- **No Guessing**: Never infer hidden business rules or protocol offsets; verify in codebase/binaries (`OFFSETS_DICTIONARY.md` / REA tools) or ask the User.
-- **CoT & ToT Reasoning**:
-  - **CoT (`/debug` / `/mod-debug`)**: Symptom -> 2+ giả thuyết -> loại trừ bằng chứng -> sửa gốc.
-  - **ToT (`/plan` / `/mod-plan`)**: So 2–3 phương án (Source Patch Track C vs Internal Hook Track B vs External Overlay Track A) theo Stealth/AC Risk, Complexity và Maintenance trước khi code.
-  - **Playwright-First Web QA**: Quét `>= 3` màn hình, trang trắng, console/HTTP `>= 400` trên web local/DEV -> chạy `/qa-live-testing` (`sweep`) trước khi gọi `browser` subagent.
-
----
-
-## 4. TOOL INVENTORY & DUAL-TRACK MODDING PROTOCOL
-
-Before proposing ANY solution involving Reverse Engineering or Game Modding:
-1. **Step 0 — Approach Gate**: Read `.agents/rules/game-modding-external-policy.md` and classify via Decision Flowchart (**Track C** Source Patch -> **Track B** Internal DLL for Kernel AC -> **Track A** External RPM/WPM for No/Medium AC -> **Track D** Kernel/BYOVD). Never default to External on kernel-AC games.
-2. **Step 1 — Scan Workspace Tool Inventory**: Check available tools under `Tool\` (e.g., `D:\Modding\Tool\` — `Il2CppDumper`, `Cpp2IL`, `dnSpy`, `de4dot`, `Dumper-7`, `UE4SS`, `GDRE_tools`, `Ghidra`, `x64dbg`, `ReClass.NET`, `SystemInformer`, `frida-env`) or via `bootstrap-reverse.ps1`.
-3. **Step 2 — Source Recovery First & AOB-First**: Attempt Source/SDK recovery before binary/memory hooking. Query `OFFSETS_DICTIONARY.md` for existing AOB signatures before full RE; log every new verified signature immediately.
+## 2. Game Modding & Universal RE Routing (`game-base` Branch)
+- Full modding lifecycle -> `mod-master` (`mod-plan`, `mod-dump`, `mod-create`, `mod-test`, `mod-debug`) + `game-modding-external-policy.md`
+- Modding tracks -> External overlay (`Game_Engine_Math_Overlay`), Internal DLL (`Code_Injection_Internal_Modding`), Java bytecode (`Java_Swing_Javassist_Modding`), Offsets (`Reverse_Engineering_Offsets`), AC strategy (`AC_Bypass_Strategy`), Scaffold (`Project_Architecture_Scaffold`)
+- Universal RE (REA v7.0.0) -> `roe` + `static-binary-triage`, `dynamic-runtime-tracing`, `feature-reconstruction`, `reverse-engineer-anything` (+ `re-constitution.md`, `static-and-binary-analysis.md`, `runtime-and-capture-safety.md`, `reconstruction-and-debug.md`)

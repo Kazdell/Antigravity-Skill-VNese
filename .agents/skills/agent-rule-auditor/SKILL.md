@@ -1,6 +1,6 @@
 ---
 name: agent-rule-auditor
-description: "Kiểm toán rule/skill (AGENTS.md, .agents/rules, SKILL.md) bắt mơ hồ, mâu thuẫn, Position Decay & bloat; xuất CONFIG_AUDIT.md."
+description: "Audit rules/skills/hooks (ambiguity, conflict, bloat). T: audit rule, tối ưu skill."
 ---
 
 # /agent-rule-auditor — Kiểm Toán Rule & Skill

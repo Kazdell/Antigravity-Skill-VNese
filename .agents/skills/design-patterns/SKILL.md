@@ -1,6 +1,6 @@
 ---
 name: design-patterns
-description: "Áp dụng mẫu thiết kế thực dụng (Builder/Factory/Strategy/Decorator), ranh giới DDD và chống Patternitis khi thiết kế/refactor."
+description: "Pragmatic GoF/SOLID/DDD patterns, anti-patternitis. T: refactor mẫu, design pattern."
 ---
 
 # /design-patterns — Pragmatic Design Patterns & DDD Guardrails

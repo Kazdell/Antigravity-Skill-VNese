@@ -1,6 +1,6 @@
 ---
 name: full-stack-scaffold
-description: "Scaffold dự án đa stack (Node.js, Python, Rust, Mobile) kèm cấu trúc thư mục, CI/CD & strict typing."
+description: "Multi-stack project scaffold (Node/Py/Rust/Mobile + CI). T: khởi tạo dự án, scaffold."
 ---
 
 # 🏗️ Full-Stack Scaffolding Master Kit
