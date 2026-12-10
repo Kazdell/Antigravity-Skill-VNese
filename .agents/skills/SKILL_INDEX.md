@@ -4,14 +4,14 @@
 
 ## TIER 1 — Core Orchestration, BA & Quality (27)
 - `master` — E2E pipeline: `ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`
-- `quality-gate` — `[check|fix|release|release-fix]` 3-in-1 code gate (`shrink` -> `audit` -> `SonarQube`) + 6-axis Hexagon Release Gate & Radar (`GO/NO-GO`)
+- `quality-gate` — `[check|fix|release|release-fix]` Goldfish-default 3-in-1 code gate (`shrink` -> `audit` -> `SonarQube`) + 6-axis Hexagon Release Gate & Radar (`GO/NO-GO`)
 - `ba` — `[elicit|bpmn|jtbd|uxr|prd|usecase|story|delta]` Discovery, BPMN, PRD, Use Case 13-field, Gherkin AC
 - `plan` — Architecture, Blast Radius, Collision Filter (`DEC-01`), Spec vs Prototype, WBS `<50L`
 - `orchestrate` — 3-Tier Native Swarm dispatch (pin Hydrogen Low/Medium, single verifier)
 - `create` — Clean layered feature/module implementation + 1x build verify
 - `debug` — Sherlock root-cause debug (`<=3` files, 3-strike architecture stop)
 - `test` — On-demand scoped tests + test-count lock on refactor
-- `audit` — `[mr|security|goldfish|fix|clean]` Diff/MR review, OWASP Top 10:2025/CWE, Fresh-Eyes Goldfish Swarm review & Clean Code
+- `audit` — `[mr|security|goldfish|fix|clean]` Goldfish-default Diff/MR review, OWASP Top 10:2025/CWE & Clean Code
 - `shrink` — `[scan|cut|fix|weigh]` Test-gated dead code/file/dep/clone pruning & build weight
 - `qa-live-testing` — `[sweep|uat]` Playwright-first CLI route sweep & Hybrid Swarm UAT
 - `reframe` — Technical blind-spot scan (stack, OOS, YAGNI) & prompt clarification
