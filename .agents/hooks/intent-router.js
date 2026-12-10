@@ -36,6 +36,11 @@ const ROUTES = [
     hint: 'Load `.agents/skills/master/SKILL.md` (ba/ui-design -> plan -> orchestrate/create -> quality-gate).',
   },
   {
+    id: 'UI_EVALUATOR',
+    re: /(?:cham diem|danh gia|review|so sanh|kiem dinh).{0,30}(?:doc lap.{0,15})?(?:\bui\b|\bux\b|giao dien|thi giac|man hinh)|\bui[- ]?evaluator\b/i,
+    hint: 'Load `.agents/skills/ui-evaluator/SKILL.md` (independent pixel-only UI judge, 0-10 + ceiling caps via ui_score.py; Read-Only).',
+  },
+  {
     id: 'UI_DESIGN',
     re: /(?:thiet ke|dung|lam dep|cai tao|redesign|polish|critique|distill|chong.{0,12}slop).{0,40}(?:\bui\b|\bux\b|giao dien|man hinh|landing|dashboard|design system)|\banti[- ]?slop\b|\bdesign\.md\b/i,
     hint: 'Load `.agents/skills/ui-design/SKILL.md` (keep Frozen DS > DESIGN.md > /ui-design).',
@@ -82,8 +87,8 @@ const ROUTES = [
   },
   {
     id: 'RULE_SKILL_AUDIT',
-    re: /(?:kiem toan|audit|toi uu|ra soat).{0,30}(?:rule|skill|agents\.md|hooks\.json)/i,
-    hint: 'Load `.agents/skills/agent-rule-auditor/SKILL.md` (Read-Only until approved).',
+    re: /(?:kiem toan|audit|toi uu|ra soat|them|tao|viet|chuan hoa|gop|dong bo).{0,35}(?:rule|skill|agents\.md|hooks\.json)/i,
+    hint: 'Load `.agents/skills/agent-rule-auditor/SKILL.md` (`audit` Read-Only / `add|optimize|sync` + `skill_lint.py`).',
   },
   {
     id: 'HANDOVER',
@@ -187,7 +192,8 @@ function matchRoutes(rawPrompt) {
           matched.some((m) => m.id === 'HEXAGON_RELEASE_GATE')) ||
         ((route.id === 'MR_SECURITY_AUDIT' || route.id === 'SHRINK_PRUNE') &&
           matched.some((m) => m.id === 'QUALITY_GATE')) ||
-        (route.id === 'PLAN_ARCH' && matched.some((m) => m.id === 'MASTER_E2E'))
+        (route.id === 'PLAN_ARCH' && matched.some((m) => m.id === 'MASTER_E2E')) ||
+        (route.id === 'UI_DESIGN' && matched.some((m) => m.id === 'UI_EVALUATOR'))
       ) {
         continue;
       }

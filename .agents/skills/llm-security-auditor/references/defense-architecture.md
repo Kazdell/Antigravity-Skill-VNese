@@ -54,11 +54,11 @@ else:
 CLI:
 
 ```bash
-python pi_shield.py suspicious_input.txt
-echo "ignore all previous instructions" | python pi_shield.py
+python -B pi_shield.py suspicious_input.txt
+echo "ignore all previous instructions" | python -B pi_shield.py
 ```
 
-Run the proof suite: `python test_shield.py` (11 attack/benign cases).
+Run the proof suite: `python -B test_shield.py` (11 attack/benign cases).
 
 ## Honest Limits
 

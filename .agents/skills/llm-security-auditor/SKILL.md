@@ -15,11 +15,11 @@ description: "Audit LLM prompt/RAG/MCP security (OWASP ASI01-10). T: audit promp
 1. **Khảo sát bề mặt runtime (`ASI01–ASI10`)**: Untrusted ingest (`ASI01`), side-effect tools (`ASI02/10`), nạp MCP/config động (`ASI03/04`), code exec/memory write (`ASI05/06`), liên-agent/thiếu human gate (`ASI07–09`).
 2. **Chạy Scanner (Zero-Dep Python 3)**:
    ```bash
-   python .agents/skills/llm-security-auditor/scripts/pi_scan.py <target> [--json r.json] [--md r.md]
-   python .agents/skills/llm-security-auditor/scripts/mcp_guard.py <tool.json>
-   python .agents/skills/llm-security-auditor/scripts/mcp_guard.py --pin-defs <tools.json> --store <pins.json> --server <name>
-   python .agents/skills/llm-security-auditor/scripts/mcp_guard.py --verify-defs <tools.json> --store <pins.json> --server <name>
-   python .agents/skills/llm-security-auditor/scripts/pi_shield.py <sample.txt>
+   python -B .agents/skills/llm-security-auditor/scripts/pi_scan.py <target> [--json r.json] [--md r.md]
+   python -B .agents/skills/llm-security-auditor/scripts/mcp_guard.py <tool.json>
+   python -B .agents/skills/llm-security-auditor/scripts/mcp_guard.py --pin-defs <tools.json> --store <pins.json> --server <name>
+   python -B .agents/skills/llm-security-auditor/scripts/mcp_guard.py --verify-defs <tools.json> --store <pins.json> --server <name>
+   python -B .agents/skills/llm-security-auditor/scripts/pi_shield.py <sample.txt>
    ```
    *(18 rule chi tiết: `references/rule-inventory.md`; luôn xác minh thủ công.)*
 3. **Rà soát OWASP LLM/ASI & AISVS v1.01** (đọc `references/attack-patterns.md` & `references/attack-patterns-2026.md`):

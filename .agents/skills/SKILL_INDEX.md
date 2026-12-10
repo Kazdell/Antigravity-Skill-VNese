@@ -1,4 +1,4 @@
-# SKILL_INDEX.md — Compact Skill, Rule & Hook Registry (54 Skills · 17 Rules · 5 Hooks · `security`)
+# SKILL_INDEX.md — Compact Skill, Rule & Hook Registry (55 Skills · 17 Rules · 5 Hooks · `security`)
 
 > Query this index first (Layer 1) before loading a `SKILL.md`. NEVER scan `/skills/`.
 
@@ -18,7 +18,7 @@
 - `code-index` — `[init|update]` Multi-repo `SERVICE_INDEX.md` & symbol search
 - `mem0-brain` — `[index|search|remember|recall]` Local AST+FTS5+Vector project brain
 - `repomix-pack` — Secret-safe Repomix bundles for external LLMs
-- `agent-rule-auditor` — 7-axis rule/skill/hook audit (ambiguity, conflict, bloat, triggers)
+- `agent-rule-auditor` — `[audit|add|optimize|sync]` Skill/rule lifecycle: 7-axis audit, agent-first author, compress, lint (`skill_lint.py`) & sync
 - `skill-supply-chain-scanner` — Zero-dep 5-vector static scan (`skill_audit.py`) before install
 - `llm-security-auditor` — OWASP LLM/ASI01-10 prompt/RAG/MCP security audit
 - `humanize-writing` — `[pasted|file|embedded]` Strip AI prose tells while preserving facts
@@ -31,8 +31,9 @@
 - `customize-stack` — Specialize `.agents/` rules per stack (Java/Angular/Rust/.NET/Go/Py)
 - `full-stack-scaffold` — Multi-stack project scaffold (Node/Py/Rust/Mobile + CI/CD)
 
-## TIER 2 — UI/UX, Frontend & TypeScript (3)
-- `ui-design` — `[discover|system|extract|during|critique|distill|polish|learn-taste]` UI/UX, `DESIGN.md`, anti-slop (`slop-check.py` + `contrast-check.py`)
+## TIER 2 — UI/UX, Frontend & TypeScript (4)
+- `ui-design` — `[discover|explore|system|during|critique|redesign|polish]` UI/UX, aesthetic perception (`aesthetic-audit.py`, `slop-check.py`, `contrast-check.py`)
+- `ui-evaluator` — `[score|compare|gate]` Independent pixel-only UI evaluator (`0–10` weighted rubric + anti-inflation ceiling caps via `ui_score.py`, Read-Only)
 - `frontend-engineering` — `[react|tailwind|audit]` React/Next perf, Tailwind v4 OKLCH/CVA, 16-area Web Audit
 - `typescript-expert` — Strict TS, generics/conditional/mapped types, monorepo & build perf
 
@@ -65,7 +66,7 @@
 `agents.md` (always_on) | `agent-routing.md` | `business-analysis.md` | `planning-architect.md` | `frontend.md` (glob) | `backend.md` (glob) | `infrastructure.md` (glob) | `security.md` | `ai-agentic.md` | `debug.md` | `testing-mandatory.md` | `commit-convention.md` | `bounty-roe-and-scope.md` | `bounty-validation-discipline.md` | `re-constitution.md` | `static-and-binary-analysis.md` | `runtime-and-capture-safety.md`
 
 ## HOOKS (5 — `.agents/hooks.json`)
-- `hooks/intent-router.js` (`PreInvocation`) — 0-token 14-route VN/EN intent -> skill injector
+- `hooks/intent-router.js` (`PreInvocation`) — 0-token 15-route VN/EN intent -> skill injector
 - `hooks/context-guard.js` (`PreInvocation`/`PreToolUse`) — Context budget & worker read-span guard
 - `hooks/prevent-overwrite.js` (`PreToolUse`) — CRLF normalize & block `>50%` `write_file` wipe
 - `hooks/scan-skill-write.js` (`PreToolUse`) — Block injection/exfil on writes into `.agents/skills/`

@@ -23,7 +23,7 @@ description: "[mr|security|fix|clean] Diff/MR review, OWASP/CWE, Clean Code. T: 
 
 ## 3. `/audit mr [lite|deep]` (Read-Only Git)
 - Cấm `git checkout`/`switch`/`stash`. Liệt kê commit & file đổi: `git log <base>..<head> --no-merges --format='%h %an <%ae> %ad %s' --date=short` và `git diff --name-only --diff-filter=ACMR <base>..<head>`.
-- Diff `> 400` dòng: chạy `git diff <base>..<head> | python scripts/pr_analyzer.py --stats`. Check `git blame -L <s,e> -- <file>` tránh chấm oan lỗi cũ. Merge-commit (`>= 2` parents): `git diff-tree --cc --name-only -r <sha>` + so `<P1>` vs `<P2>` chống mất route/menu/provider/migration/i18n.
+- Diff `> 400` dòng: chạy `git diff <base>..<head> | python -B scripts/pr_analyzer.py --stats`. Check `git blame -L <s,e> -- <file>` tránh chấm oan lỗi cũ. Merge-commit (`>= 2` parents): `git diff-tree --cc --name-only -r <sha>` + so `<P1>` vs `<P2>` chống mất route/menu/provider/migration/i18n.
 - **Lite (mặc định)**: Check (1) Kiến trúc & Vùng đóng băng, (2) Security & Boundary, (3) Async/Perf/Leaks (N+1, `fetch join` paging, **TOCTOU**, **No-Op updates**, **Over-Broad Reads**, **Sequential Async Waterfalls**/unbounded cache), (4) Clean Code & Type Safety. Nhãn: 🔴 `[blocking]`, 🟠 `[important]`, 🟢 `[good-practice]`, `[nit]`, `[suggestion]`, `[question]` kèm `file:dòng` + `❌ Current` / `✅ Fix`.
 - **Deep**: Đọc 2 file `references/` ở bảng 1 và xuất đúng format; mục chưa kiểm được ghi vào *Giả định và phần chưa kiểm*.
 
