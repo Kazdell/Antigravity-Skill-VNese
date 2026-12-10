@@ -23,12 +23,12 @@ const ROUTES = [
   {
     id: 'HEXAGON_RELEASE_GATE',
     re: /(?:cham diem|danh gia|kiem duyet).{0,25}(?:6 truc|sau truc|phat hanh|truoc khi ban|mo ban|san sang phat hanh)|\b(?:release[- ]?gate|hexagon[- ]?(?:release[- ]?)?gate|hexagon radar)\b|bieu do.{0,25}(?:luc giac|6 truc|chat luong app|danh gia app)|san sang phat hanh chua/i,
-    hint: 'Load `.agents/skills/quality-gate/SKILL.md` (mode: `release` 6-axis Hexagon Gate + Radar, floor >=7.5, evidence-first; Read-Only unless fix requested).',
+    hint: 'Load `.agents/skills/quality-gate/SKILL.md` (mode: `release` 6-axis Hexagon Gate + Goldfish non-forked Swarm default, floor >=7.5; Read-Only unless fix requested).',
   },
   {
     id: 'QUALITY_GATE',
     re: /(?:verify|check|kiem tra|ra soat|duyet).{0,40}(?:toan bo|tat ca|het\b|tong the|truoc khi commit|truoc khi merge|lan cuoi)|tong kiem tra|\bquality[- ]?gate\b|(?:shrink|audit).{0,30}(?:sonar|sonarqube)/i,
-    hint: 'Load `.agents/skills/quality-gate/SKILL.md` (shrink->audit->Sonar+slop; Read-Only unless fix requested).',
+    hint: 'Load `.agents/skills/quality-gate/SKILL.md` (shrink->audit[Goldfish Swarm default]->Sonar+slop; Read-Only unless fix requested).',
   },
   {
     id: 'MASTER_E2E',
@@ -38,7 +38,7 @@ const ROUTES = [
   {
     id: 'UI_EVALUATOR',
     re: /(?:cham diem|danh gia|review|so sanh|kiem dinh).{0,30}(?:doc lap.{0,15})?(?:\bui\b|\bux\b|giao dien|thi giac|man hinh)|\bui[- ]?evaluator\b/i,
-    hint: 'Load `.agents/skills/ui-evaluator/SKILL.md` (independent pixel-only UI judge, 0-10 + ceiling caps via ui_score.py; Read-Only).',
+    hint: 'Load `.agents/skills/ui-evaluator/SKILL.md` (independent Goldfish pixel-only UI judge, 0-10 + ceiling caps via ui_score.py; Read-Only).',
   },
   {
     id: 'UI_DESIGN',
@@ -63,7 +63,7 @@ const ROUTES = [
   {
     id: 'MR_SECURITY_AUDIT',
     re: /(?:review|duyet)\s+(?:pr|mr|pull request|merge request|diff|code)\b|\b(?:owasp|cwe|quet bao mat|audit security|kiem toan bao mat)\b/i,
-    hint: 'Load `.agents/skills/audit/SKILL.md` (mr/security = Read-Only).',
+    hint: 'Load `.agents/skills/audit/SKILL.md` (Goldfish non-forked Native Swarm default; mr/security = Read-Only).',
   },
   {
     id: 'SHRINK_PRUNE',

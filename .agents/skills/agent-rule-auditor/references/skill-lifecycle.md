@@ -63,11 +63,14 @@ Tiêu chí đạt: `skill_lint.py` `0 FAIL`, `skill_audit.py` phán quyết `SAF
 - **Nhánh legacy (KHÔNG ĐỤNG)**: `Browser-Use`, `resume-previous-task-progress`.
 - Trước khi commit từng nhánh: xóa `__pycache__`, chạy `skill_lint.py .agents`, xác nhận đúng số đếm `skills/rules/hooks`.
 
-### B. Đồng bộ Global & Dự án Local (Non-Destructive)
-- **Global (`~/.gemini/config/`)**:
-  - Đồng bộ toàn bộ core skills từ `main` (chỉ xóa skill thuộc danh sách deprecated của repo; giữ nguyên skill ngoài repo nếu có).
-  - Đồng bộ `hooks/` và `hooks.json` (đổi key prefix `workspace-* -> global-*`).
-- **Dự án Local**:
-  - `Template/.agents`: đồng bộ trọn bộ core rules + hooks + `hooks.json`.
-  - Các dự án có rule đặc thù (`D:\Modding`, `D:\book-studio`, `D:\QLKHDT`, `Study`, `SecBrain`): **chỉ cập nhật rule/skill lõi tương ứng nhánh**, **CẤM ghi đè** rule đặc thù dự án (`project-constitution.md`, `QLKHDT` `agents.md`/`backend-modulith.md`/`frontend-angular.md`/`qlkhdt-*`, `SecBrain` `agents.md`/`workflows/`).
-  - **CẤM chèn trùng `hooks.json`** vào các workspace không có sẵn `hooks.json` (vì đã kế thừa tự động từ `~/.gemini/config/hooks.json`).
+### B. Đồng bộ Global & Dự án Local (Zero-Duplication Architecture)
+- **Global (`~/.gemini/config/`) — Single Machine-Wide Source**:
+  - `AGENTS.md`: Hiến pháp lõi toàn cục (Simplicity, Frozen Zones, Swarm-Only, Goldfish-By-Default).
+  - `rules/`: 11 rule lõi `model_decision`/`glob` từ `main` (`agent-routing`, `ai-agentic`, `backend`, `business-analysis`, `commit-convention`, `debug`, `frontend`, `infrastructure`, `planning-architect`, `security`, `testing-mandatory`) — 0 token always-on cho tới khi trigger.
+  - `skills/`: 41 core skills từ `main` (xóa skill deprecated; giữ skill ngoài repo nếu có).
+  - `hooks/` + `hooks.json`: 5 core hooks (`global-*`).
+  - `.shared/`: DNA tham chiếu dùng chung.
+- **Dự án Local (CHỈ giữ file đặc thù dự án — CẤM nhân bản file trùng Global)**:
+  - Mọi workspace (`D:\Modding`, `D:\book-studio`, `D:\QLKHDT`, `Study`, `SecBrain`, `Template`) tự kế thừa toàn bộ core rules/skills/hooks từ `~/.gemini/config/`.
+  - **CHỈ** giữ lại các file tùy biến/đặc thù dự án (`project-constitution.md`, `rust-core.md`, `web-frontend.md`, `backend-modulith.md`, `frontend-angular.md`, `qlkhdt-*`, `Modding` 18 RE skills + 8 custom rules, `SecBrain` custom rules/`workflows/`, `Study` 2 tutor skills).
+  - **CẤM** chèn trùng `hooks.json`, core skills, hoặc core rules giống hệt Global vào workspace local.
