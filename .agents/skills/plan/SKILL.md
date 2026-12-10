@@ -12,6 +12,7 @@ Lập kế hoạch kỹ thuật rõ ràng trước khi sửa code lớn hoặc r
 2. **Socratic Gate**: Nếu yêu cầu còn điểm mơ hồ về kiến trúc hoặc ràng buộc, hỏi tối đa 2–3 câu ngắn gọn trước khi chốt.
 3. **3-Tier Teamwork Allocation**: Xác định rõ kế hoạch chạy ở Tầng 0 (Direct), Tầng 1 (Swarm Scouts `Hydrogen Low`) hay Tầng 2 (Native Swarm `Hydrogen Low/Medium` với danh sách workers dự kiến; cấm `invoke_subagent`/`run_workflow`).
 4. **Read-Proof & Conflict Clarity**: Không ghi "đã đọc" với tài liệu chưa đọc hết; khi có cả Spec/SRS và Prototype UI, áp dụng ma trận ưu tiên (*Bố cục/kiểu thành phần* $\rightarrow$ Prototype chốt; *Dữ liệu/Validation/Quyền* $\rightarrow$ Spec; *Component/Token* $\rightarrow$ Design System repo).
+5. **Goldfish Spec Gate (Chống Tự Khen — `> 5` files / Kiến Trúc Lớn)**: Trước khi chốt plan/spec lớn, chạy `/audit goldfish` qua Native Swarm không `fork` (hoặc `/egm-review` cho Design Doc chính thức) để kiểm tra Paraphrase-First & phơi bày giả định ẩn từ lịch sử chat.
 
 ## Cấu Trúc Kế Hoạch Chuẩn (Ghi Vào Artifact `implementation_plan.md`)
 

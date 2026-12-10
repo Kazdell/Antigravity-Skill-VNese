@@ -56,6 +56,11 @@ const ROUTES = [
     hint: 'Load `.agents/rules/business-analysis.md` + `.agents/skills/ba/SKILL.md` (`elicit|bpmn|jtbd|uxr|prd|usecase|story|delta`).',
   },
   {
+    id: 'GOLDFISH_REVIEW',
+    re: /\bgoldfish\b|(?:\breview\b|phan bien|kiem dinh|cham).{0,25}(?:doc lap|khach quan|chong tu khen|fresh[- ]?eyes|adversarial)|\begm[- ]?review\b/i,
+    hint: 'Load `.agents/skills/audit/SKILL.md` (mode: `goldfish` fresh-eyes non-forked Native Swarm Read-Only; or `/egm-review` for full 5-stage design doc).',
+  },
+  {
     id: 'MR_SECURITY_AUDIT',
     re: /(?:review|duyet)\s+(?:pr|mr|pull request|merge request|diff|code)\b|\b(?:owasp|cwe|quet bao mat|audit security|kiem toan bao mat)\b/i,
     hint: 'Load `.agents/skills/audit/SKILL.md` (mr/security = Read-Only).',
@@ -192,6 +197,7 @@ function matchRoutes(rawPrompt) {
           matched.some((m) => m.id === 'HEXAGON_RELEASE_GATE')) ||
         ((route.id === 'MR_SECURITY_AUDIT' || route.id === 'SHRINK_PRUNE') &&
           matched.some((m) => m.id === 'QUALITY_GATE')) ||
+        (route.id === 'MR_SECURITY_AUDIT' && matched.some((m) => m.id === 'GOLDFISH_REVIEW')) ||
         (route.id === 'PLAN_ARCH' && matched.some((m) => m.id === 'MASTER_E2E')) ||
         (route.id === 'UI_DESIGN' && matched.some((m) => m.id === 'UI_EVALUATOR'))
       ) {
