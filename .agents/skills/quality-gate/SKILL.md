@@ -18,7 +18,7 @@ description: "[check|fix|release|release-fix] Code gate + 6-axis Hexagon Radar (
 ## 2. Pipeline A — Code Gate (`check` | `fix`, also feeds Axes 1, 5, 6 of `release`)
 0. **Scope (1 Shell Block)**: `git status --short`, `git diff --stat`, `git diff --name-only` per sub-repo; confirm Frozen Gate (`shared/ui/`, `shared/utils/`, `core/`, `src/scss/`, executed migrations); check Sonar (`sonar --version`, `sonar auth status`, or Sonar MCP). Record `tests_before` if writing.
 1. **Pha 1 — `/shrink`**: Read [shrink/SKILL.md](../shrink/SKILL.md). Scan dead vars/imports/files, unused deps, clones (`>= 6L`). `fix`: cut `Safe` only; report `Risky`.
-2. **Pha 2 — `/audit` + UI Gate**: Read [audit/SKILL.md](../audit/SKILL.md). Check Clean Code, Type Safety, Zero Defensive Redundancy, OWASP/AppSec. If non-frozen UI diff, run `python .agents/skills/ui-design/scripts/slop-check.py <changed_dir>`.
+2. **Pha 2 — `/audit` + UI Gate**: Read [audit/SKILL.md](../audit/SKILL.md). Check Clean Code, Type Safety, Zero Defensive Redundancy, OWASP/AppSec. If non-frozen UI diff, run `python -B .agents/skills/ui-design/scripts/slop-check.py <changed_dir>`.
 3. **Pha 3 — `SonarQube` (3-Tier Fallback)**: T1 `sonar analyze secrets <files>` -> T2 Sonar MCP -> T3 `sonar list issues` or static OWASP fallback.
 4. **Pha 4 — 1x Verify & Report**: In `fix`, batch edits -> 1 final compile/lint/scoped test (`exit 0` & `tests_after >= tests_before`). Report 3 sections w/ `file://` links: **1. Shrink** | **2. Audit & UI Gate** | **3. SonarQube**.
 
@@ -41,7 +41,7 @@ Load [references/hexagon-rubric.md](references/hexagon-rubric.md) before scoring
    - Launch real app in isolated mode, capture screenshots (Dark/Light, key views, `min_size`/mobile) per [references/hexagon-rubric.md](references/hexagon-rubric.md), copy into `<artifact_dir>`, and inspect every screenshot via `read_file` (`visual` + `usability` states: Busy/Empty/Error/Confirm-Undo).
 2. **Compute Verdict & Update History (Deterministic, Token-Lean)**:
    - Write evidence JSON to `<artifact_dir>/scratch/hexagon-input.json` (include `git_ref` from `git describe --tags --always` if inside a Git repo) and run:
-     `python .agents/skills/quality-gate/scripts/hexagon-gate.py --input <input.json> --history .qa/release-gate-history.json --git-ref <ref> --out-md <artifact_dir>/scratch/report.md --print-html`
+     `python -B .agents/skills/quality-gate/scripts/hexagon-gate.py --input <input.json> --history .qa/release-gate-history.json --git-ref <ref> --out-md <artifact_dir>/scratch/report.md --print-html`
    - `--print-html` emits the compact (~3.5 KB JS-rendered) HTML directly to stdout so you write `hexagon_radar.html` in 1 turn without an extra `read_file`.
 3. **Emit 3 Deliverables**:
    - **`release_gate_report.md`** (artifact via `write_file` + `ArtifactMetadata{UserFacing:true, RequestFeedback:false}`): Line 1 = **`GO — Sẵn sàng phát hành`** or **`NO-GO — Chặn phát hành`**, 6-axis `Before -> After` evidence table, embedded screenshots, P0 Blockers if `NO-GO`.
