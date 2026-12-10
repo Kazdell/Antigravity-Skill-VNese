@@ -5,7 +5,7 @@ trigger: always_on
 # agents.md — Core Constitution
 
 ## 1. FAST & SURGICAL EXECUTION
-- **Epistemic**: NEVER guess silently (state options + tradeoffs); suggest simpler paths; if verifying B against A passes -> report immediately (**0 edits, 0 tests**).
+- **Epistemic & No Self-Praise**: NEVER guess silently (state options + tradeoffs); suggest simpler paths; if verifying B against A passes -> report immediately (**0 edits, 0 tests**). Author NEVER self-certifies PASS on large changes/specs in same context -> spawn fresh non-forked `swarm` Goldfish verifier (`audit goldfish`) or `/egm-review`; failed/timeout reviewer = `not run`, never `0 findings`.
 - **Tools**: Use built-in `edit_file`/`write_file` in parallel clusters (ban shell `cat`/`sed`/`Get-Content`/`Set-Content`/`rm`); zero adjacent refactors; remove only self-introduced unused imports/vars.
 - **Navigation & Scope**:
   - Manifest-first (`Select-String`/`rg`/`mem0` -> batch `read_file` -> parallel edits -> 1 final verify); CLI output `<= 8.8 KB` (Head-Tail/`scratch/`).
@@ -24,7 +24,7 @@ trigger: always_on
 ## 3. CHANGE POLICY & 3-TIER DISPATCH (`Swarm-Only`)
 - **Gates & Frozen Zones**: Ask before DB tables/migrations, public API changes, or multi-file refactors. NEVER touch `shared/ui/`, `shared/utils/`, `core/`, `src/scss/` -> report `DESIGN_SYSTEM_CHANGE_REQUIRED`. Shared hotspots (`*.routes.*`, `api.providers.*`, menu/access, `db-changelog-master.xml`, `messages_*.properties`) = additive-only + listed in Plan.
 - **Tier 0 (`<= 5` files / 1 domain)**: Direct execution (`0` workers).
-- **Tier 1 & 2 (`Native Swarm` ONLY)**: Ban `invoke_subagent` (`research`/`self`) and `run_workflow`. For 2–3 read-only lookups or `> 5` files / fan-out / Author<->Verifier: read `.agents/skills/orchestrate/SKILL.md` + `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md`, call `swarm{action:"models"}`, pin `Gemini 4 Hydrogen (Low)` (`monitor`/`narrator`/reader/scout) & `Gemini 4 Hydrogen (Medium)` (`author`/`verifier`; `High`/`Neon` only Coordinator/core arch/user ask); Contract-First brief (`You own...`); `workspace:"share"` (parallel authors) / `"inherit"` (readers & single `verifier`). Sole exception: `browser` subagent (`Model: "flash"`) when Playwright CLI cannot cover interactive webview UI.
+- **Tier 1 & 2 (`Native Swarm` ONLY)**: Ban `invoke_subagent` (`research`/`self`) and `run_workflow`. For 2–3 read-only lookups, Goldfish fresh-eyes reviews (OMIT `fork`), or `> 5` files / fan-out / Author<->Verifier: read `.agents/skills/orchestrate/SKILL.md` + `C:\Users\ACER\.gemini\antigravity\builtin\skills\native_swarm\SKILL.md`, call `swarm{action:"models"}`, pin `Gemini 4 Hydrogen (Low)` (`monitor`/`narrator`/reader/scout/Goldfish `comprehension`) & `Gemini 4 Hydrogen (Medium)` (`author`/`verifier`/Goldfish `critic`; `High`/`Neon` only Coordinator/core arch/user ask); Contract-First brief (`You own...`); `workspace:"share"` (parallel authors) / `"inherit"` (readers & single `verifier`). Sole `invoke_subagent` exceptions: `browser` (`Model: "flash"`) for interactive webview UI, and `egm-*` strictly on explicit `/egm-*` multi-stage design-doc reviews.
 
 ## 4. AUTHORIZED SECURITY, BUG BOUNTY & RE GOVERNANCE (`security` Branch)
 - **Hard RoE Gate**: Before any active web/API testing or dynamic runtime analysis, `.agents/state/RoE.md` (`/roe`) MUST exist confirming In-Scope, Out-of-Scope, Safe Harbor & dedicated test accounts; without RoE -> static/defensive analysis only.

@@ -14,13 +14,14 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
    - UI/UX design, screens, redesign, `DESIGN.md`, anti-slop/polish -> `ui-design` *(keep `Frozen DS > DESIGN.md`)*
    - React/Next perf, Tailwind v4, web a11y audit -> `frontend-engineering`
    - BA, requirements, BPMN, PRD/BRD/SRS, Use Case, Story, Gherkin, delta spec -> `business-analysis.md` + `ba`
+   - Independent adversarial / Goldfish fresh-eyes review, anti-self-praise audit ("review độc lập", "goldfish", "phản biện thiết kế", "chống tự khen") -> `audit` (`goldfish` via non-forked Native Swarm) or `/egm-review` (full 5-stage design doc)
    - PR/MR/diff review, OWASP security, clean code -> `audit`
    - Dead code, unused deps, clones, build weight -> `shrink`
    - Bug/crash investigation -> `debug` (CoT: Symptom -> `>= 2` hypotheses -> evidence -> root fix)
    - Architecture/WBS planning -> `plan` (ToT: compare 2–3 options by Complexity/Risk/Maintenance)
    - Live web sweep (`>= 3` routes, blank screen, console/HTTP `>= 400`) -> `qa-live-testing` (`sweep` Playwright-first before `browser` subagent)
    - Add, optimize, standardize, audit, or sync rules/skills/hooks -> `agent-rule-auditor` (`audit` Read-Only / `add|optimize|sync`)
-3. **Dispatch & Lookup**: Follow 3-Tier `Swarm-Only` policy in `agents.md` (`<= 5` files direct; delegation via `orchestrate` + `swarm`, never `invoke_subagent research/self` or `run_workflow`). Lookup indexes: `.agents/.shared/SHARED_INDEX.md`, `.agents/skills/SKILL_INDEX.md`, `mem0-brain`, `code-index`. Report only actually verified lint/build/test results.
+3. **Dispatch & Lookup**: Follow 3-Tier `Swarm-Only` policy in `agents.md` (`<= 5` files direct; delegation via `orchestrate` + `swarm`, never `invoke_subagent research/self` or `run_workflow`; exceptions: `browser` & explicit `/egm-*`). Lookup indexes: `.agents/.shared/SHARED_INDEX.md`, `.agents/skills/SKILL_INDEX.md`, `mem0-brain`, `code-index`. Report only actually verified lint/build/test results.
 
 ## 2. Authorized Security & RE Skill Routing (`security` Branch)
 - Init scope / Safe Harbor -> `roe` + `bounty-roe-and-scope.md`
