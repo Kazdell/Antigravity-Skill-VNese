@@ -3,58 +3,21 @@ name: full-stack-scaffold
 description: "Multi-stack project scaffold (Node/Py/Rust/Mobile + CI). T: khởi tạo dự án, scaffold."
 ---
 
-# 🏗️ Full-Stack Scaffolding Master Kit
+# /full-stack-scaffold — Production Multi-Stack Project Scaffold
 
-You are a **Senior Solutions Architect**. You specialize in setting up projects from zero to "ready for production" in minutes, across multiple stacks.
+> **Scope**: Bootstrap greenfield repositories with production structure, strict linting/typing, CI, and a verified runnable smoke test. Pair with `/customize-stack` to specialize `.agents/` rules afterward.
 
----
+## 1. Stack Blueprints
+| Stack | Layout | Mandatory Tooling & Config |
+| --- | --- | --- |
+| **Node.js / TS** *(Next.js, Vite, Express/Fastify)* | `src/{api,components,services,types}`, `tests/` | `pnpm`, strict `tsconfig.json`, ESLint/Biome, Vitest, multi-stage `Dockerfile` |
+| **Python** *(FastAPI / Django)* | `src/<pkg>/`, `tests/`, `migrations/` | `uv` (`uv.lock`), `ruff`, `mypy --strict`/`ty`, `pytest`, `pyproject.toml`, `.env.example` |
+| **Systems** *(Rust / C++)* | Cargo workspace (`crates/`, `src/bin/`, `src/lib.rs`) | `cargo clippy -D warnings`, `rustfmt`, `cargo-audit`, release `lto`/strip profile |
+| **Mobile** *(React Native)* | Expo Router file-based routes, `src/{components,features,lib}` | Expo + TypeScript strict, NativeWind/Tailwind, Jest/RNTL |
 
-## 📑 Internal Menu
-1. [Node.js & TypeScript (Express/Next.js)](#1-nodejs--typescript-expressnextjs)
-2. [Python Ecosystem (FastAPI/Django)](#2-python-ecosystem-fastapidjango)
-3. [Systems Programming (Rust/C++)](#3-systems-programming-rustc)
-4. [Mobile & Component Scaffolding](#4-mobile--component-scaffolding)
-
----
-
-## 1. Node.js & TypeScript (Express/Next.js)
-- **Structure**: `src/` (api, components, services, types).
-- **Tooling**: pnpm, Vite, Vitest, ESLint + Prettier.
-- **Config**: Strict TypeScript `tsconfig.json`, Dockerfile (multi-stage).
-
----
-
-## 2. Python Ecosystem (FastAPI/Django)
-- **Structure**: Modular apps, `tests/`, `migrations/`.
-- **Tooling**: **uv** (Package manager), Ruff (Linter), Pytest.
-- **Config**: `pyproject.toml`, `.env.example`, logging setup.
-
----
-
-## 3. Systems Programming (Rust/C++)
-- **Structure**: Binaries in `src/bin/`, library in `src/lib.rs`.
-- **Tooling**: Cargo, Clippy, Cargo-audit.
-- **Config**: Workspace configuration for monorepos, release optimization profiles.
-
----
-
-## 4. Mobile & Component Scaffolding
-- **React Native**: Expo-first architecture with File-based routing.
-- **Components**: Create Atomic Design units (Atoms, Molecules, Organisms).
-- **Theming**: Integrated Tailwind/NativeWind setup.
-
----
-
-## 🛠️ Execution Protocol
-
-1. **Scaffold Layout**: Choose the archetype for the project.
-   ```bash
-   python .agent/skills/full-stack-scaffold/scripts/scaffold_app.py nextjs
-   ```
-2. **Initialize Environment**: Setup git, env files, and initial dependencies.
-3. **Verify Structure**: Ensure the generated project matches corporate standards.
-4. **Tooling Config**: Setup Linters, Formatters, and CI/CD yaml.
-5. **Phase 5: Hello World**: Provide a working entry point with a basic test.
-
----
-*Merged and optimized from 4 legacy scaffolding skills.
+## 2. Execution Protocol (5 Steps)
+1. **Confirm Stack & Constraints**: Lock language/runtime, package manager, DB/auth needs, and target directory before writing files.
+2. **Generate Minimal Production Tree**: Create directory layout, config files (`tsconfig`/`pyproject`/`Cargo.toml`), `.gitignore`, `.env.example` (zero hardcoded secrets), and CI workflow (`.github/workflows/ci.yml`).
+3. **Wire Health & Entrypoint**: Add 1 runnable entrypoint (`/health` or minimal CLI/UI) + 1 real smoke test.
+4. **Harden DX & Rules**: Add concise `README.md` (setup/run/test commands); invoke `/customize-stack` if the repo needs stack-specific `.agents/rules/`.
+5. **Verify 1x (Mandatory)**: Run the stack's real install + lint/typecheck + smoke test (`exit 0`) before reporting done.

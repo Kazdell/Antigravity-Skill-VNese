@@ -37,9 +37,6 @@
 - **[README.md](./dx-toolkit/README.md)**: > **Status**: Developer Experience
 - **[index.md](./dx-toolkit/index.md)**: > File index.md này đóng vai trò là cửa ngõ để AI nắm bắt các tiêu chuẩn/kiến trúc (DNA) liên quan đ...
 
-###  GAME-DEV-STANDARDS
-- **[index.md](./game-dev-standards/index.md)**: > File `index.md` này đóng vai trò là cửa ngõ để AI nắm bắt các tiêu chuẩn/kiến trúc (DNA) liên quan...
-
 ###  I18N-MASTER
 - **[README.md](./i18n-master/README.md)**: > **Status**: Global Reach
 - **[index.md](./i18n-master/index.md)**: > File index.md này đóng vai trò là cửa ngõ để AI nắm bắt các tiêu chuẩn/kiến trúc (DNA) liên quan đ...

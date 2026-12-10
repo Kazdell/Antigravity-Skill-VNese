@@ -10,6 +10,7 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
    - Release gate, 6-axis app scoring, pre-ship audit, hexagon radar ("chấm 6 trục", "kiểm duyệt phát hành", "trước khi bán") -> `quality-gate` (`release` Read-Only / `release-fix` if fix asked)
    - Verify/check all, pre-commit/merge full review -> `quality-gate` (`check` Read-Only default unless `fix`)
    - End-to-end full delivery -> `master` (`ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`)
+   - Independent UI scoring, pixel-only visual audit, before/after UI comparison ("chấm điểm UI", "đánh giá UI độc lập", "so sánh giao diện") -> `ui-evaluator` (`score|compare|gate`, strictly Read-Only)
    - UI/UX design, screens, redesign, `DESIGN.md`, anti-slop/polish -> `ui-design` *(keep `Frozen DS > DESIGN.md`)*
    - React/Next perf, Tailwind v4, web a11y audit -> `frontend-engineering`
    - BA, requirements, BPMN, PRD/BRD/SRS, Use Case, Story, Gherkin, delta spec -> `business-analysis.md` + `ba`
@@ -18,6 +19,6 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
    - Bug/crash investigation -> `debug` (CoT: Symptom -> `>= 2` hypotheses -> evidence -> root fix)
    - Architecture/WBS planning -> `plan` (ToT: compare 2–3 options by Complexity/Risk/Maintenance)
    - Live web sweep (`>= 3` routes, blank screen, console/HTTP `>= 400`) -> `qa-live-testing` (`sweep` Playwright-first before `browser` subagent)
-   - Rule/skill/hook audit -> `agent-rule-auditor` (Read-Only until approved)
+   - Add, optimize, standardize, audit, or sync rules/skills/hooks -> `agent-rule-auditor` (`audit` Read-Only / `add|optimize|sync`)
    - Java 21 / Spring Boot 4 / Vauthz / JPA / Kafka (`java` branch) -> TIER 4 in `SKILL_INDEX.md` (`ttpmvt-architecture`, `vauthz-authorization`, `spring-boot-patterns`, `jpa-patterns`, `kafka-patterns`, `quartz-scheduler`, `excel-export`, `vault-secrets`, `code-quality`)
 3. **Dispatch & Lookup**: Follow 3-Tier `Swarm-Only` policy in `agents.md` (`<= 5` files direct; delegation via `orchestrate` + `swarm`, never `invoke_subagent research/self` or `run_workflow`). Lookup indexes: `.agents/.shared/SHARED_INDEX.md`, `.agents/skills/SKILL_INDEX.md`, `mem0-brain`, `code-index`. Report only actually verified lint/build/test results.
