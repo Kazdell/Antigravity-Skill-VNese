@@ -10,7 +10,26 @@ Quy trình khảo sát tĩnh an toàn, không thực thi tập tin mục tiêu, 
 > **Instruction truy cập tài liệu chuyên sâu**:
 > Toàn bộ **154 cẩm nang kỹ thuật** (`guides/*.md` + `README_vi.md`), **8 cẩm nang điều phối** (`references/*.md`) và bộ bridge scripts (`resources/bridge/`) nằm trong thư mục của skill `reverse-engineer-anything`. Dùng `read_file` mở trực tiếp file tương ứng khi cần tra cứu chi tiết.
 
-## 1. Bảng Điều Hướng Công Cụ Theo Định Dạng Mục Tiêu
+## 0. Tầng 0 — `leanrea` CLI & Zword Fast-Path (Agent Primary Static RE)
+
+> **Nguyên tắc *"Turns cost more than bytes"*:** Dùng CLI local (`< 5s`) hoặc **Zword MCP 1-call** (`inspect_artifact`, `find_string`, `find_function`, `decompile` + `compact_evidence: true`, `xrefs`, `read_class`). Chỉ leo thang sang REA specialized inspectors hoặc **Ghidra GUI** (User tự mở) cho định dạng ngoài phạm vi Zword (UnityFS/UEFI/8051/m68k/obfuscation nặng).
+
+- **Kỷ luật thực thi nhanh**:
+  1. **Work on a copy**: Giải nén/sao chép mục tiêu vào `$env:TEMP\re\<name>` (hoặc `scratch/re/<name>`), tái sử dụng bản đã giải nén.
+  2. **Cheapest inventory first**: Nhận diện magic bytes/loại tệp $\rightarrow$ `strings`, imports/exports, hoặc unpacker trước; **chỉ decompile khi thực sự cần**.
+  3. **Tìm bằng `rg -uu` & cắt lát file lớn**: Bundler hay giấu code trong `.webpack/`, `.vite/` nên luôn dùng `rg -uu`. Tuyệt đối không đọc cả file minified/disassembly — cắt lát (`rg -uu -o ".{0,200}NEEDLE.{0,200}" F | Select-Object -First 20`) hoặc dump disassembly 1 lần ra file rồi grep.
+  4. **Gom probe 1 lượt (`<= 8.8 KB`)**: Ghép các lệnh dò độc lập vào 1 lần gọi `pwsh` với marker `--- NAME`; nhắm 2–4 tool calls là đủ trả lời, mọi phát hiện ghi rõ `Observed` (`file:line`/RVA) / `Inferred` / `Unknown`.
+
+| Mục tiêu / Magic | CLI Fast-Path (Tầng 0 — Chạy Ngay) | Khi nào leo thang Zword MCP / REA |
+| :--- | :--- | :--- |
+| **Windows PE (`.exe`/`.dll`/`.node`)** | `diec T`; `dumpbin /exports /imports T` hoặc `rabin2 -I/-E/-i T`; `llvm-objdump -d -M intel -C T > "$D\dis.txt"` | Cần giả mã C++ phức tạp / struct / xrefs / AOB $\rightarrow$ **Zword MCP** (`decompile` + `compact_evidence: true`, `read_class`, `xrefs`) |
+| **Unity Mono / `.NET`** | `ilspycmd -p -o "$D\src" T.dll` rồi `rg -uu` (`DllImport` cho native call) | Bundle single-file/NativeAOT/CIL strip $\rightarrow$ **Zword MCP** (`discover_tools {"query":"cil"}` / `decompile`) hoặc REA `inspect_managed_artifact` |
+| **Electron (`app.asar`)** | `npx -y @electron/asar extract app.asar "$env:TEMP\re\asar"` $\rightarrow$ `rg -uu -o --glob "!node_modules/**" ".{0,120}(ipcMain\|ipcRenderer\|contextBridge\|preload:).{0,140}"`; `npx -y @electron/fuses read` | Cần đồ thị IPC quy mô lớn / semantic taint $\rightarrow$ REA `analyze_javascript_application` |
+| **Web / Minified JS & Hermes** | Tìm `sourceMappingURL`; hoặc `npx -y prettier --parser babel F > F.pretty.js` rồi cắt lát. Hermes (`c6 1f bc 03`): `hermes-dec` / `hbc-decompiler` | Cần khôi phục toàn bộ bundle hoặc hook runtime |
+| **Android APK / Flutter** | `jadx -d "$D\src" --show-bad-code app.apk` + `rg -uu`; res: `apktool d --no-src`. `libflutter.so` $\rightarrow$ `blutter` (snapshot hash tại `libapp.so` magic `f5 f5 dc dc` +20 = 32 hex) | R8 obfuscation sâu hoặc native JNI `.so` cần trace |
+| **Go / Rust / WASM / SQLite** | Go: `go version -m T`, `go tool nm T`. Rust: `cargo audit bin T`, `/rustc/[0-9a-f]{40}`. WASM: `wasm-objdump -x`, `wasm-decompile`. SQLite: copy DB + `-wal`, `sqlite3 "file:C?mode=ro" ".schema"` | Cần audit binary hardening/YARA/cấu trúc đặc thù |
+
+## 1. Bảng Điều Hướng Công Cụ Theo Định Dạng Mục Tiêu (REA v7.0.0 Escalation)
 
 | Loại Tập Tin / Gói | Công cụ MCP / CLI đầu tiên (Target-Free / Session) | Tài liệu trong `reverse-engineer-anything/guides/` |
 | :--- | :--- | :--- |
@@ -30,8 +49,8 @@ Quy trình khảo sát tĩnh an toàn, không thực thi tập tin mục tiêu, 
    - Chạy các công cụ target-free ở bảng trên với `detail: "summary"` để thu thập SHA-256 (`subject.identity`), trạng thái hardening, bảng import/export, chuỗi ký tự, chữ ký số và cấu trúc gói.
 2. **Bước 2 — Phân trang có chọn lọc (`inspect_analysis_view`)**:
    - Dùng `normalized_result.parent_evidence_id` thu được để truy vấn đúng trang/module/collection/symbol cần tìm thay vì kéo toàn bộ dữ liệu lớn vào ngữ cảnh.
-3. **Bước 3 — Dịch ngược Hàm / Luồng dữ liệu (Decompilation & Cross-References)**:
-   - Với native binary cần đọc giả mã C/Assembly: gọi `open_binary` (chọn `ghidra` >= 12.2, `ida` profile `hexrays`/headless/`native`, `hopper`, hoặc `kuna` trên Linux/macOS), dùng `search_strings` / `list_procedures` định vị hàm, sau đó gọi `analyze_function` và phân trang các facet `pseudocode`, `assembly`, `callers`, `callees`, `value_flow_operations`.
-4. **Bước 4 — Đóng phiên & Lập Báo cáo Bằng chứng (Evidence Ledger)**:
-   - Luôn gọi `close_binary` khi kết thúc phiên native (dùng `reset_investigation(save_path)` nếu cần checkpoint toàn bộ phiên).
-   - Ghi báo cáo kèm `evidence_id`, địa chỉ VA/RVA/file offset và phân loại rõ `Observed` / `Inferred` / `Unknown`.
+3. **Bước 3 — Dịch ngược Hàm / Luồng dữ liệu (Zword MCP Primary)**:
+   - Với native/bytecode binary (PE, ELF, Mach-O, CIL, DEX, JVM, WASM, dyldcache/kernelcache): gọi trực tiếp **Zword MCP** (`find_string` / `find_function` / `list_functions` $\rightarrow$ `decompile` với `compact_evidence: true` & `instruction_limit` $\rightarrow$ `xrefs` / `callers` / `callees` / `caller_args` / `read_class` / `emulate_function`). Dùng `discover_tools` + `invoke_tool` cho chuyên mục mở rộng (`search_bytes`, `start_sweep`, `read_pe_resources`, `android_resources`).
+   - Truyền `binary_id` (từ `resolved_input`) ở các lần gọi đọc tiếp theo để tránh re-hash. Chỉ bàn giao cho User mở **Ghidra GUI** khi gặp kiến trúc lạ (raw 8051/m68k) hoặc cần chỉnh sửa graph/struct thủ công dài hạn.
+4. **Bước 4 — Lập Báo cáo Bằng chứng (Evidence Ledger)**:
+   - Ghi báo cáo kèm SHA-256/`binary_id`, địa chỉ VA/RVA/file offset, raw instruction bytes (từ `compact_evidence: true`) và phân loại rõ `Observed` / `Inferred` / `Unknown`.

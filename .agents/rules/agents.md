@@ -28,5 +28,6 @@ trigger: always_on
 
 ## 4. AUTHORIZED SECURITY, BUG BOUNTY & RE GOVERNANCE (`security` Branch)
 - **Hard RoE Gate**: Before any active web/API testing or dynamic runtime analysis, `.agents/state/RoE.md` (`/roe`) MUST exist confirming In-Scope, Out-of-Scope, Safe Harbor & dedicated test accounts; without RoE -> static/defensive analysis only.
-- **Evidence Provenance (`re-constitution.md`)**: Every binary/network/black-box claim MUST be tagged `Observed` (with reproducible proof), `Inferred`, or `Unknown`; never fabricate findings.
+- **Zword MCP (`zword-mcp` `--tools compact`, Primary Agent Static RE)**: Use direct 1-call tools (`inspect_artifact`, `find_string`, `find_function`, `decompile` + `compact_evidence: true`, `xrefs`, `callers`/`callees`, `caller_args`, `read_class`, `metadata`, `emulate_function`) and `discover_tools`/`invoke_tool` for specialist ops (CIL/DEX/JVM/WASM, PE resources, sweeps, `search_bytes`). Pass `binary_id` on repeated reads; files outside `--import-root` -> copy to `C:\Users\ACER\zword\samples` or call `zword.exe --store "%LOCALAPPDATA%\zword\store"`. Reserve Ghidra GUI strictly for user-driven manual RE.
+- **Evidence Provenance (`re-constitution.md`)**: Every binary/network/black-box claim MUST be tagged `Observed` (with reproducible proof / raw bytes), `Inferred`, or `Unknown`; never fabricate findings.
 - **Zero Impact & Hygiene**: Stop at minimum-impact PoC, redact all PII/JWT/Cookies (`/bb-triage-validator`); ban DoS, persistence, post-exploitation, or touching real user data.

@@ -59,7 +59,7 @@
 - `bb-report-writer` — Impact-first CVSS 3.1 reports for HackerOne, Bugcrowd, Intigriti, Immunefi
 - `hunt-api` | `hunt-llm` | `hunt-secrets` | `nday` — Focused deep hunting (API, LLM/RAG, live-validated secrets, N-day patch-diff)
 - `reverse-engineer-anything` — Universal RE knowledge base v7.0.0
-- `static-binary-triage` — Execution-free static binary/package triage
+- `static-binary-triage` — Execution-free static triage via Zword MCP/CLI & Tier-0 CLI (PE, ELF, Mach-O, APK, `.asar`, `.pyc`, UEFI, YARA)
 - `dynamic-runtime-tracing` — Runtime observation (Frida, GDB/LLDB, Rizin, network capture) & cleanup
 
 ## RULES (17)
