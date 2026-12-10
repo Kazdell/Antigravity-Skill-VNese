@@ -251,15 +251,34 @@ function Get-ReverseToolCatalog {
             )
         }
         [pscustomobject]@{
+            Name = 'zword'
+            Skill = 'reverse-engineering'
+            Purpose = 'Zword AI-agent static reverse engineering CLI (byte-backed decompiler)'
+            VersionArgs = @('--version')
+            Fallbacks = @(
+                [pscustomobject]@{ Type = 'command'; Value = 'zword' },
+                [pscustomobject]@{ Type = 'path'; Value = 'D:\Modding\Tool\StaticAnalysis\zword\zword.exe' }
+            )
+        }
+        [pscustomobject]@{
+            Name = 'zword-mcp'
+            Skill = 'reverse-engineering'
+            Purpose = 'Zword native MCP server for AI agents (--tools compact)'
+            VersionArgs = @('--version')
+            Fallbacks = @(
+                [pscustomobject]@{ Type = 'command'; Value = 'zword-mcp' },
+                [pscustomobject]@{ Type = 'path'; Value = 'D:\Modding\Tool\StaticAnalysis\zword\zword-mcp.exe' }
+            )
+        }
+        [pscustomobject]@{
             Name = 'analyzeHeadless'
             Skill = 'reverse-engineering'
-            Purpose = 'Ghidra 无头分析（免费 IDA 替代）'
+            Purpose = 'Ghidra headless/GUI fallback (manual interactive RE only)'
             VersionArgs = @()
             Fallbacks = @(
                 [pscustomobject]@{ Type = 'command'; Value = 'analyzeHeadless' },
-                [pscustomobject]@{ Type = 'path'; Value = '&lt;工具根目录&gt;\ghidra\support\analyzeHeadless.bat' },
-                [pscustomobject]@{ Type = 'path'; Value = (Join-Path $userProfile 'Tools\ghidra\support\analyzeHeadless.bat') },
-                [pscustomobject]@{ Type = 'path'; Value = (Join-Path $userProfile 'Tools\ghidra\ghidra_11.3_PUBLIC\support\analyzeHeadless.bat') }
+                [pscustomobject]@{ Type = 'path'; Value = 'D:\Modding\Tool\StaticAnalysis\Ghidra\support\analyzeHeadless.bat' },
+                [pscustomobject]@{ Type = 'path'; Value = (Join-Path $userProfile 'Tools\ghidra\support\analyzeHeadless.bat') }
             )
         }
         [pscustomobject]@{
