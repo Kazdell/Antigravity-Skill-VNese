@@ -1,11 +1,11 @@
 ---
 name: audit
-description: "[mr|security|fix|clean] Diff/MR review, OWASP/CWE, Clean Code. T: review PR, audit, bảo mật."
+description: "[mr|security|goldfish|fix|clean] Diff/MR, OWASP, Goldfish review & Clean Code. T: review PR, audit, goldfish."
 ---
 
 # /audit — Code Review, MR Gate, Security & Clean Code
 
-> **Mode Lock**: Duy nhất `/audit fix` | `/audit clean` được phép sửa code; 3 chế độ còn lại **100% Read-Only**. Không báo `PASS`/`Done` nếu chưa `read_file` và chạy lệnh verify trong lượt hiện tại. Muốn kiểm tra toàn diện (Shrink + Audit + SonarQube) -> dùng `/quality-gate` (luôn chạy `/shrink` trước rồi mới `/audit`).
+> **Mode Lock**: Duy nhất `/audit fix` | `/audit clean` được phép sửa code; 4 chế độ còn lại **100% Read-Only**. Không báo `PASS`/`Done` nếu chưa `read_file` và chạy lệnh verify trong lượt hiện tại. Muốn kiểm tra toàn diện (Shrink + Audit + SonarQube) -> dùng `/quality-gate` (luôn chạy `/shrink` trước rồi mới `/audit`).
 
 ## 1. Bảng Chế Độ & References
 | Lệnh | Quyền sửa | Tham chiếu nạp on-demand |
@@ -13,6 +13,7 @@ description: "[mr|security|fix|clean] Diff/MR review, OWASP/CWE, Clean Code. T: 
 | `/audit` *(mặc định)* | Read-Only | Quét `git diff` + Frozen Gate + Clean Code + 1 lệnh compile/lint cuối. |
 | `/audit mr [lite\|deep]` | Read-Only Git | `deep`: nạp [references/mr-checklist-deep.md](./references/mr-checklist-deep.md) + [references/mr-report-format.md](./references/mr-report-format.md). |
 | `/audit security` | Read-Only | [references/owasp-2025-cwe-checklist.md](./references/owasp-2025-cwe-checklist.md); AI/MCP: `../llm-security-auditor/SKILL.md`; skill ngoài: `../skill-supply-chain-scanner/SKILL.md`. |
+| `/audit goldfish` | Read-Only Swarm | Fresh-eyes adversarial review qua Native Swarm **không `fork`** (`Hydrogen Low/Medium`, Paraphrase-First + Zero-Findings Guard). Design doc lớn -> `/egm-review`. |
 | `/audit fix` \| `/audit clean` | `edit_file` | [references/clean-code-standards.md](./references/clean-code-standards.md) + 1 lệnh compile/lint cuối. |
 
 ## 2. `/audit` Mặc Định (4 Bước)
@@ -30,3 +31,11 @@ description: "[mr|security|fix|clean] Diff/MR review, OWASP/CWE, Clean Code. T: 
 ## 4. `/audit security` & `/audit fix`
 - **Security**: Nạp `owasp-2025-cwe-checklist.md` (OWASP Top 10:2025 + API Top 10); nếu chạm AI/MCP/CI-PR đối chiếu `llm-security-auditor` & `AISVS Appendix C` (`AC.4/AC.7/AC.8/AC.12/AC.13.3`); skill ngoài dùng `skill-supply-chain-scanner`. Xuất: `OWASP/AISVS ID | CWE | Severity | file:dòng | Khắc phục`.
 - **Fix / Clean**: Nạp `clean-code-standards.md`. Dọn comment AI (giữ nguyên logic nếu chỉ yêu cầu dọn comment) hoặc làm phẳng Guard Clauses / Deep Modules / Ponytail 5-Step Ladder / bỏ 5 anti-patterns phòng thủ thừa. Phẫu thuật `edit_file` (không chạm vùng đóng băng), dọn import thừa, chạy 1 lệnh compile/lint cuối kèm exit code thật.
+
+## 5. `/audit goldfish` (Fresh-Eyes Adversarial Review — Chống Tự Khen)
+1. **Goldfish Isolation (Bắt buộc)**: Spawn 1–3 worker `swarm` mới (**CẤM truyền `fork`**, `workspace: "inherit"`, 100% Read-Only), chỉ đưa đường dẫn file đích / `git diff` + tiêu chuẩn kiểm tra — **không** truyền lịch sử tranh luận hay lời tự bào chữa của Author. Nếu không tạo được ngữ cảnh tách biệt -> **DỪNG review** (cấm giả vờ review trong cùng context).
+2. **Pin Model Tiết Kiệm Quota (`Native Swarm`)**:
+   - `goldfish-comprehension` (`Gemini 4 Hydrogen (Low)`): **Paraphrase-First Gate** — diễn giải lại mục tiêu & cơ chế hiện có trong 2–5 câu chỉ từ tài liệu/diff; đoạn nào không tự hiểu nổi = **`🔴 Blocker`**; soi khái niệm mơ hồ & giả định ẩn.
+   - `goldfish-critic` (`Gemini 4 Hydrogen (Medium)`): **Hostile Design/Code Critic** — công kích edge cases, race/security/scale, YAGNI, và đối chiếu trực tiếp với code thật (mâu thuẫn code hiện tại = `🔴 Blocker`).
+   - *(Tùy chọn cho plan/spec lớn)* `goldfish-readiness` (`Gemini 4 Hydrogen (Medium)`): kiểm tra từng bước có đủ cụ thể để code ngay mà không phải tự đoán thiết kế.
+3. **Zero-Findings Guard & Output**: Worker nào timeout/lỗi/trả rỗng -> retry 1 lần, nếu vẫn lỗi ghi **`not run`** (CẤM tính là `0` lỗi). Tổng hợp bảng `Reviewer Status (completed | not run)` + danh sách gộp trùng xếp hạng `🔴 Blocker -> 🟡 Major -> 🟢 Nit` kèm `file:dòng`. Với Design Doc lớn cần đủ 5 pha chuẩn Google EGM -> gọi plugin `/egm-review`.

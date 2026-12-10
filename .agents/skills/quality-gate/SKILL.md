@@ -32,7 +32,7 @@ Load [references/hexagon-rubric.md](references/hexagon-rubric.md) before scoring
    - No real app launch + `read_file` visual inspection of screenshots -> Axis 3 (`visual`) auto-capped **`<= 3.0` (`HARD-FAIL`)**. NEVER pass UI on compile alone.
    - No real perf / UX / security / shipping verification -> auto-capped by `scripts/hexagon-gate.py`.
 3. **Live Environment Isolation**: System/network/DB apps MUST run with temp config copies or read-only/preview non-UAC flags for screenshots & benchmarks; NEVER mutate user's live system.
-4. **Swarm Role Separation**: Builder worker != Gate Signer; Lead/Coordinator MUST inspect evidence & screenshots (`read_file`) before signing `GO`.
+4. **Swarm Role Separation & No Self-Praise**: Builder/Author NEVER self-certifies `GO` in the same context; gate verification for `> 5` files or `release` MUST use a fresh non-forked `swarm` verifier (`audit goldfish` / `ui-evaluator` / real tool exit codes). Timeout/error = `not run`, never `0 findings`. Lead/Coordinator MUST inspect evidence & screenshots (`read_file`) before signing `GO`.
 
 ### Execution Steps & 3 Mandatory Deliverables
 1. **Collect Real Evidence (6 Axes)**:

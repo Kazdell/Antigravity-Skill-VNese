@@ -11,7 +11,7 @@
 - `create` — Clean layered feature/module implementation + 1x build verify
 - `debug` — Sherlock root-cause debug (`<=3` files, 3-strike architecture stop)
 - `test` — On-demand scoped tests + test-count lock on refactor
-- `audit` — `[mr|security|fix|clean]` Diff/MR review, OWASP Top 10:2025/CWE, Clean Code
+- `audit` — `[mr|security|goldfish|fix|clean]` Diff/MR review, OWASP Top 10:2025/CWE, Fresh-Eyes Goldfish Swarm review & Clean Code
 - `shrink` — `[scan|cut|fix|weigh]` Test-gated dead code/file/dep/clone pruning & build weight
 - `qa-live-testing` — `[sweep|uat]` Playwright-first CLI route sweep & Hybrid Swarm UAT
 - `reframe` — Technical blind-spot scan (stack, OOS, YAGNI) & prompt clarification
@@ -64,7 +64,7 @@
 `agents.md` (always_on) | `agent-routing.md` | `business-analysis.md` | `planning-architect.md` | `frontend.md` (glob) | `backend.md` (glob) | `infrastructure.md` (glob) | `security.md` | `ai-agentic.md` | `debug.md` | `testing-mandatory.md` | `commit-convention.md`
 
 ## HOOKS (5 — `.agents/hooks.json`)
-- `hooks/intent-router.js` (`PreInvocation`) — 0-token 15-route VN/EN intent -> skill injector
+- `hooks/intent-router.js` (`PreInvocation`) — 0-token 16-route VN/EN intent -> skill injector
 - `hooks/context-guard.js` (`PreInvocation`/`PreToolUse`) — Context budget & worker read-span guard
 - `hooks/prevent-overwrite.js` (`PreToolUse`) — CRLF normalize & block `>50%` `write_file` wipe
 - `hooks/scan-skill-write.js` (`PreToolUse`) — Block injection/exfil on writes into `.agents/skills/`
