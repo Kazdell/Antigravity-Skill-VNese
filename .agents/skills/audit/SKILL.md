@@ -1,26 +1,26 @@
 ---
 name: audit
-description: "[mr|security|goldfish|fix|clean] Diff/MR, OWASP, Goldfish review & Clean Code. T: review PR, audit, goldfish."
+description: "[mr|security|goldfish|fix|clean] Goldfish-default diff/MR, OWASP & Clean Code. T: review PR, audit, goldfish."
 ---
 
 # /audit — Code Review, MR Gate, Security & Clean Code
 
-> **Mode Lock**: Duy nhất `/audit fix` | `/audit clean` được phép sửa code; 4 chế độ còn lại **100% Read-Only**. Không báo `PASS`/`Done` nếu chưa `read_file` và chạy lệnh verify trong lượt hiện tại. Muốn kiểm tra toàn diện (Shrink + Audit + SonarQube) -> dùng `/quality-gate` (luôn chạy `/shrink` trước rồi mới `/audit`).
+> **Mode Lock & Goldfish-By-Default**: Duy nhất `/audit fix` | `/audit clean` được phép sửa code; các chế độ còn lại **100% Read-Only**. **MẶC ĐỊNH mọi lệnh `/audit` chạy qua Goldfish Fresh-Eyes Isolation** (spawn worker `Native Swarm` mới, **CẤM `fork`**, `Hydrogen Low/Medium`, zero lịch sử chat Author — xem §5). Chỉ bỏ qua Goldfish khi User ghi rõ `--direct`/`--no-goldfish` HOẶC diff nhỏ `<= 20` dòng typo/config. Không báo `PASS`/`Done` nếu chưa `read_file` và chạy lệnh verify trong lượt hiện tại. Muốn kiểm tra toàn diện (Shrink + Audit + SonarQube) -> dùng `/quality-gate`.
 
 ## 1. Bảng Chế Độ & References
-| Lệnh | Quyền sửa | Tham chiếu nạp on-demand |
+| Lệnh | Quyền sửa | Cơ chế mặc định & Tham chiếu nạp on-demand |
 |---|---|---|
-| `/audit` *(mặc định)* | Read-Only | Quét `git diff` + Frozen Gate + Clean Code + 1 lệnh compile/lint cuối. |
-| `/audit mr [lite\|deep]` | Read-Only Git | `deep`: nạp [references/mr-checklist-deep.md](./references/mr-checklist-deep.md) + [references/mr-report-format.md](./references/mr-report-format.md). |
-| `/audit security` | Read-Only | [references/owasp-2025-cwe-checklist.md](./references/owasp-2025-cwe-checklist.md); AI/MCP: `../llm-security-auditor/SKILL.md`; skill ngoài: `../skill-supply-chain-scanner/SKILL.md`. |
-| `/audit goldfish` | Read-Only Swarm | Fresh-eyes adversarial review qua Native Swarm **không `fork`** (`Hydrogen Low/Medium`, Paraphrase-First + Zero-Findings Guard). Design doc lớn -> `/egm-review`. |
-| `/audit fix` \| `/audit clean` | `edit_file` | [references/clean-code-standards.md](./references/clean-code-standards.md) + 1 lệnh compile/lint cuối. |
+| `/audit` *(mặc định)* | Read-Only | **Goldfish Swarm mặc định**: `git diff` + Frozen Gate + Clean Code + 1 lệnh compile/lint cuối. |
+| `/audit mr [lite\|deep]` | Read-Only Git | **Goldfish Swarm mặc định**; `deep`: nạp [references/mr-checklist-deep.md](./references/mr-checklist-deep.md) + [references/mr-report-format.md](./references/mr-report-format.md). |
+| `/audit security` | Read-Only | **Goldfish Swarm mặc định** + [references/owasp-2025-cwe-checklist.md](./references/owasp-2025-cwe-checklist.md); AI/MCP: `../llm-security-auditor/SKILL.md`; skill ngoài: `../skill-supply-chain-scanner/SKILL.md`. |
+| `/audit goldfish` | Read-Only Swarm | Alias tường minh của giao thức Goldfish (§5) cho code/plan/spec. Design doc lớn 5 pha -> `/egm-review`. |
+| `/audit fix` \| `/audit clean` | `edit_file` | Thu kết quả Goldfish trước -> sửa theo [references/clean-code-standards.md](./references/clean-code-standards.md) + 1x compile/lint (+ tái kiểm Goldfish nếu `> 5` files). |
 
-## 2. `/audit` Mặc Định (4 Bước)
-1. **Khoanh vùng**: `git status --short` & `git diff --stat` tại sub-repo -> `read_file` các file đổi. Đảm bảo không chạm `shared/ui/`, `shared/utils/`, `core/`, `src/scss/` hay migration đã chạy. Nếu `> 5` files nhiều mảng -> fan-out qua `swarm` theo `../orchestrate/SKILL.md` (pin `Gemini 4 Hydrogen (Low)` cho readers, `Medium` cho verifier; cấm `invoke_subagent`/`run_workflow`).
-2. **Kiểm tra**: Zero Defensive Redundancy (chỉ validate tại boundary, không abstraction thừa, `catch` rỗng phải comment lý do, không `console.log`/dead code); AppSec (no secrets, parameterized SQL, anti-XSS, `BigDecimal`/`Decimal`); Architecture (`MockApi`/`HttpApi`, anti double-toast, i18n).
+## 2. `/audit` Mặc Định (4 Bước — Goldfish-First)
+1. **Khoanh vùng**: `git status --short` & `git diff --stat` tại sub-repo -> kiểm tra không chạm `shared/ui/`, `shared/utils/`, `core/`, `src/scss/` hay migration đã chạy.
+2. **Thẩm định Goldfish (Mặc định theo §5)**: Spawn fresh non-forked `swarm` workers (`goldfish-comprehension` Low + `goldfish-critic` Medium; chỉ bỏ qua nếu `--direct` hoặc diff `<= 20L` typo/config) soi Zero Defensive Redundancy, AppSec (no secrets, parameterized SQL, anti-XSS, `BigDecimal`/`Decimal`), Architecture (`MockApi`/`HttpApi`, anti double-toast, i18n) và đối chiếu code thật.
 3. **Verify 1x cuối**: 1 lệnh tại service root (`cargo check`, `dotnet build --no-restore`, `.\mvnw.cmd test "-Dtest=..."`, `pnpm lint`, `go vet ./...`) -> `0 errors`.
-4. **Báo cáo**: `[Blocker]` $\rightarrow$ `[Warning]` $\rightarrow$ `[Suggestion]` kèm `file:dòng`.
+4. **Báo cáo**: Bảng `Reviewer Status (completed | not run)` + `[Blocker]` $\rightarrow$ `[Major/Warning]` $\rightarrow$ `[Nit/Suggestion]` kèm `file:dòng`.
 
 ## 3. `/audit mr [lite|deep]` (Read-Only Git)
 - Cấm `git checkout`/`switch`/`stash`. Liệt kê commit & file đổi: `git log <base>..<head> --no-merges --format='%h %an <%ae> %ad %s' --date=short` và `git diff --name-only --diff-filter=ACMR <base>..<head>`.

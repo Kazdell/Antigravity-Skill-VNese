@@ -7,15 +7,15 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
 
 1. **Risk Gate**: High-risk / irreversible changes (DB migration, breaking API, Design System edits, file deletion) -> **STOP & ask approval** first.
 2. **Direct Intent -> Skill Map** *(read target `SKILL.md` directly; NEVER scan `skills/`)*:
-   - Release gate, 6-axis app scoring, pre-ship audit, hexagon radar ("chấm 6 trục", "kiểm duyệt phát hành", "trước khi bán") -> `quality-gate` (`release` Read-Only / `release-fix` if fix asked)
-   - Verify/check all, pre-commit/merge full review -> `quality-gate` (`check` Read-Only default unless `fix`)
+   - Release gate, 6-axis app scoring, pre-ship audit, hexagon radar ("chấm 6 trục", "kiểm duyệt phát hành", "trước khi bán") -> `quality-gate` (`release` Goldfish Swarm default, Read-Only / `release-fix` if fix asked)
+   - Verify/check all, pre-commit/merge full review -> `quality-gate` (`check` Goldfish Swarm default, Read-Only unless `fix`)
    - End-to-end full delivery -> `master` (`ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`)
-   - Independent UI scoring, pixel-only visual audit, before/after UI comparison ("chấm điểm UI", "đánh giá UI độc lập", "so sánh giao diện") -> `ui-evaluator` (`score|compare|gate`, strictly Read-Only)
+   - Independent UI scoring, pixel-only visual audit, before/after UI comparison ("chấm điểm UI", "đánh giá UI độc lập", "so sánh giao diện") -> `ui-evaluator` (`score|compare|gate`, Goldfish non-forked Swarm default, strictly Read-Only)
    - UI/UX design, screens, redesign, `DESIGN.md`, anti-slop/polish -> `ui-design` *(keep `Frozen DS > DESIGN.md`)*
    - React/Next perf, Tailwind v4, web a11y audit -> `frontend-engineering`
    - BA, requirements, BPMN, PRD/BRD/SRS, Use Case, Story, Gherkin, delta spec -> `business-analysis.md` + `ba`
-   - Independent adversarial / Goldfish fresh-eyes review, anti-self-praise audit ("review độc lập", "goldfish", "phản biện thiết kế", "chống tự khen") -> `audit` (`goldfish` via non-forked Native Swarm) or `/egm-review` (full 5-stage design doc)
-   - PR/MR/diff review, OWASP security, clean code -> `audit`
+   - Independent adversarial / Goldfish fresh-eyes review, anti-self-praise audit ("review độc lập", "goldfish", "phản biện thiết kế", "chống tự khen") -> `audit` (Goldfish non-forked Swarm default) or `/egm-review` (full 5-stage design doc)
+   - PR/MR/diff review, OWASP security, clean code -> `audit` (Goldfish non-forked Swarm default; `--direct` for `<= 20L` typo/config)
    - Dead code, unused deps, clones, build weight -> `shrink`
    - Bug/crash investigation -> `debug` (CoT: Symptom -> `>= 2` hypotheses -> evidence -> root fix)
    - Architecture/WBS planning -> `plan` (ToT: compare 2–3 options by Complexity/Risk/Maintenance)
