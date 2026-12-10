@@ -1,12 +1,12 @@
 ---
 name: quality-gate
-description: "[check|fix|release|release-fix] Code gate + 6-axis Hexagon Radar (GO/NO-GO). T: verify toàn bộ, chấm 6 trục, release gate."
+description: "[check|fix|release|release-fix] Goldfish-default code gate & 6-axis Hexagon Radar. T: verify toàn bộ, release gate."
 ---
 
 # /quality-gate — Unified Code Gate & 6-Axis Hexagon Release Gate
 
-> **Mode Lock**: `check` and `release` are **100% Read-Only** (NEVER edit/delete app code). Only `fix` / `release-fix` mutate code (`tests_after >= tests_before`, never touch Frozen zones).
-> **Fixed Order**: Code layer ALWAYS runs **`/shrink` -> `/audit` -> `SonarQube`** (+ `slop-check.py` if UI diff) before scoring or refactoring.
+> **Mode Lock & Goldfish-By-Default**: `check` and `release` are **100% Read-Only** (NEVER edit/delete app code). Only `fix` / `release-fix` mutate code (`tests_after >= tests_before`, never touch Frozen zones). **Goldfish Isolation is DEFAULT** for BOTH Pipeline A (`check`/`fix`) and Pipeline B (`release`/`release-fix`): Phase 2 (`/audit`), Gate Scoring, and `/ui-evaluator` MUST run via fresh non-forked `swarm` workers (`Hydrogen Low/Medium`, zero author chat history; opt-out ONLY on `--direct` or `<= 20L` trivial typo/config diff).
+> **Fixed Order**: Code layer ALWAYS runs **`/shrink` -> `/audit` (Goldfish default) -> `SonarQube`** (+ `slop-check.py` if UI diff) before scoring or refactoring.
 
 ## 1. Modes
 - `check` *(Read-Only default)*: Diff-level 3-in-1 code verification (`shrink -> audit -> SonarQube + slop-check.py`).
@@ -32,7 +32,7 @@ Load [references/hexagon-rubric.md](references/hexagon-rubric.md) before scoring
    - No real app launch + `read_file` visual inspection of screenshots -> Axis 3 (`visual`) auto-capped **`<= 3.0` (`HARD-FAIL`)**. NEVER pass UI on compile alone.
    - No real perf / UX / security / shipping verification -> auto-capped by `scripts/hexagon-gate.py`.
 3. **Live Environment Isolation**: System/network/DB apps MUST run with temp config copies or read-only/preview non-UAC flags for screenshots & benchmarks; NEVER mutate user's live system.
-4. **Swarm Role Separation & No Self-Praise**: Builder/Author NEVER self-certifies `GO` in the same context; gate verification for `> 5` files or `release` MUST use a fresh non-forked `swarm` verifier (`audit goldfish` / `ui-evaluator` / real tool exit codes). Timeout/error = `not run`, never `0 findings`. Lead/Coordinator MUST inspect evidence & screenshots (`read_file`) before signing `GO`.
+4. **Goldfish-By-Default Role Separation**: Builder/Author NEVER self-certifies `PASS`/`GO` in the same context; BOTH `check` and `release` MUST run code/spec review & UI pixel grading via fresh non-forked `swarm` Goldfish workers (`audit` + `ui-evaluator`, `Hydrogen Low/Medium`, Read-Only). Timeout/error = `not run`, never `0 findings`. Lead/Coordinator MUST inspect evidence & screenshots (`read_file`) before signing `GO`.
 
 ### Execution Steps & 3 Mandatory Deliverables
 1. **Collect Real Evidence (6 Axes)**:

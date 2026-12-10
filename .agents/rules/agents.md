@@ -5,7 +5,7 @@ trigger: always_on
 # agents.md — Core Constitution
 
 ## 1. FAST & SURGICAL EXECUTION
-- **Epistemic & No Self-Praise**: NEVER guess silently (state options + tradeoffs); suggest simpler paths; if verifying B against A passes -> report immediately (**0 edits, 0 tests**). Author NEVER self-certifies PASS on large changes/specs in same context -> spawn fresh non-forked `swarm` Goldfish verifier (`audit goldfish`) or `/egm-review`; failed/timeout reviewer = `not run`, never `0 findings`.
+- **Epistemic & Goldfish-By-Default Quality Law**: NEVER guess silently (state options + tradeoffs); suggest simpler paths; if verifying B against A passes -> report immediately (**0 edits, 0 tests**). ALL quality/review/QA workflows (`/audit`, `/quality-gate`, `/ui-evaluator`, `/qa-live-testing`, MR/security/spec reviews) **default to fresh non-forked `swarm` Goldfish workers** (Read-Only, zero chat history, Paraphrase-First + Hostile Critic; opt-out ONLY on `--direct`/`--no-goldfish` or `<= 20L` trivial typo/config diff; failed/timeout reviewer = `not run`, never `0 findings`).
 - **Tools**: Use built-in `edit_file`/`write_file` in parallel clusters (ban shell `cat`/`sed`/`Get-Content`/`Set-Content`/`rm`); zero adjacent refactors; remove only self-introduced unused imports/vars.
 - **Navigation & Scope**:
   - Manifest-first (`Select-String`/`rg`/`mem0` -> batch `read_file` -> parallel edits -> 1 final verify); CLI output `<= 8.8 KB` (Head-Tail/`scratch/`).
