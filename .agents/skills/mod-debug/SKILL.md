@@ -20,7 +20,7 @@ Kiểm tra theo đúng thứ tự 4 nguyên nhân phổ biến nhất:
 1. **Nhầm RVA vs File Offset vs ASLR Base**: Xác nhận địa chỉ cộng với `ModuleBase` trong RAM là **RVA** (không phải file offset trên đĩa).
 2. **Thiếu Engine Object Header**: Đối chiếu [`Reverse_Engineering_Offsets §0`](../Reverse_Engineering_Offsets/SKILL.md) — Unity IL2CPP thiếu `Il2CppObject +0x10` / `Il2CppArray +0x20`, `List<T>._items + 0x20`, hoặc UE4/5 `FName` size (`0x08` vs `0x0C`), C++ thiếu `vtable* +0x00`.
 3. **Đảo Ngược Pointer Chain hoặc Stale Pointer**: Kiểm tra thứ tự `<Offset>` từ CE `.CT` XML (cuối XML áp dụng trước); kiểm tra con trỏ có bị giải phóng khi chuyển màn/load save không.
-4. **Live Hex-Dump Evidence**: Dùng Phase-0 Probe CLI hoặc `ghidra` debugger MCP (`debugger_read_memory`) dump **64–128 bytes hex** quanh địa chỉ gốc để tìm chính xác vị trí giá trị thật thay vì đoán mò.
+4. **Live Hex-Dump Evidence**: Dùng Phase-0 Probe CLI (`src\Probe\phase0_probe.cpp`) hoặc `x64dbg`/`ReClass.NET` dump **64–128 bytes hex** quanh địa chỉ gốc để tìm chính xác vị trí giá trị thật thay vì đoán mò.
 
 ---
 
@@ -30,7 +30,7 @@ Thực hiện đúng thứ tự, dừng ngay tại bước đầu tiên thành c
 1. **Bước 1 — Tra `OFFSETS_DICTIONARY.md`**: Nếu có sẵn AOB Signature -> sang Bước 2/3; nếu chưa có -> sang Bước 4.
 2. **Bước 2 — Chạy Lại Dumper (`/mod-dump`)**: Dump bản game mới (`Il2CppDumper` / `Dumper-7`). Nếu offset không đổi thì lỗi nằm ở chuỗi con trỏ (pointer chain).
 3. **Bước 3 — Quét Lại Bằng AOB Scanner**: Dùng AOB Signature đã lưu quét trên binary mới (xem [`Reverse_Engineering_Offsets/SKILL.md`](../Reverse_Engineering_Offsets/SKILL.md)). Nếu khớp -> trích xuất offset mới & cập nhật phiên bản trong từ điển.
-4. **Bước 4 — Ghidra Headless / Ghidra MCP RE (Khi hàm bị viết lại hoặc strip)**: Dùng `analyzeHeadless -process <bin> -noanalysis -postScript ...` (hoặc Ghidra MCP `connect_instance`) theo playbook [`ghidra-headless-escalation.md`](../Reverse_Engineering_Offsets/references/ghidra-headless-escalation.md) để quét lại xref chuỗi/hằng số/RTTI/vtable, lấy RVA mới và sinh AOB Signature mới. Nếu lỗi đặc thù engine (UE5 double FVector, Godot AES `.pck`, Unity encrypted metadata), đối chiếu [`engine-modding-playbooks.md`](../Reverse_Engineering_Offsets/references/engine-modding-playbooks.md).
+4. **Bước 4 — Zword MCP / CLI Static RE (Khi hàm bị viết lại hoặc strip)**: Dùng **`Zword MCP`** (`find_string`, `search_instructions`, `read_class`, `decompile` + `compact_evidence: true`, `instructions_at`) theo playbook [`zword-static-re-escalation.md`](../Reverse_Engineering_Offsets/references/zword-static-re-escalation.md) để quét lại xref chuỗi/hằng số/RTTI/vtable, lấy RVA mới và sinh AOB Signature mới. Nếu lỗi đặc thù engine (UE5 double FVector, Godot AES `.pck`, Unity encrypted metadata), đối chiếu [`engine-modding-playbooks.md`](../Reverse_Engineering_Offsets/references/engine-modding-playbooks.md).
 
 ---
 

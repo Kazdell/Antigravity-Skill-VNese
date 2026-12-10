@@ -47,10 +47,10 @@ uintptr_t FindPatternExternal(HANDLE hProcess, uintptr_t startAddress, DWORD siz
 
 | Triệu chứng | Nguyên nhân | Hướng xử lý chuẩn |
 |---|---|---|
-| **UE: `FName` ra chuỗi rác/trống** | `GNames` / `FNamePool` bị XOR/rotate | Mở binary trong Ghidra -> tìm chuỗi `"None"` -> lần xref tìm hàm giải mã -> patch `NameEncryption.cpp` của Dumper-7. |
+| **UE: `FName` ra chuỗi rác/trống** | `GNames` / `FNamePool` bị XOR/rotate | Dùng **Zword MCP** (`find_string {"text":"None"}` -> `xrefs` -> `decompile` kèm `compact_evidence: true`) tìm hàm giải mã -> patch `NameEncryption.cpp` của Dumper-7. |
 | **UE: Offset toàn `0x0`** | `GUObjectArray` bị xáo trộn/đổi stride | Dùng x64dbg đặt breakpoint `FUObjectArray::AllocateUObjectIndex` -> lấy base & stride thật. |
 | **IL2CPP: `Il2CppDumper` crash / file rỗng** | `global-metadata.dat` bị mã hóa trên đĩa | Cho game chạy vào menu chính -> dump vùng nhớ metadata đã giải mã bắt đầu bằng magic `AF 1B B1 FA` từ RAM -> nạp vào `Il2CppDumper`. |
-| **IL2CPP: Tên class/method rối (`a`/`b`)** | Beebyte / custom obfuscator | Chuyển sang `Cpp2IL` hoặc kết hợp Ghidra Headless string/xref. |
+| **IL2CPP: Tên class/method rối (`a`/`b`)** | Beebyte / custom obfuscator | Chuyển sang `Cpp2IL` hoặc kết hợp **Zword MCP** (`find_string` / `xrefs` / `decompile`). |
 
 ---
 

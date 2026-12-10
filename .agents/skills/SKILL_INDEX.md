@@ -52,7 +52,7 @@
 ## TIER 4 — Game Modding & Universal RE (17)
 - `mod-master` — `[fast|full]` Offline modding pipeline (`templates/new-mod.ps1` Fast-Track or 5-phase `/mod-*`)
 - `mod-plan` | `mod-dump` | `mod-create` | `mod-test` | `mod-debug` — Engine/Template triage, 3-layer offset lock, offline Track C/A/B/SaveEditor build, FPS verification & debug
-- `Reverse_Engineering_Offsets` — Zero-Drift 3-Layer Gate, x64 ABI, Phase-0 Probe, Ghidra headless, Web/Electron & Save Editor playbooks
+- `Reverse_Engineering_Offsets` — Zero-Drift 3-Layer Gate, x64 ABI, Phase-0 Probe, Zword MCP/CLI, Web/Electron & Save Editor playbooks
 - `Game_Engine_Math_Overlay` — Track A External offline (Batch-Read RPM, Thread Pacing, VSync, W2S & GLFW overlay)
 - `Code_Injection_Internal_Modding` — Track B Internal offline (Minimal DLL vs BepInEx/UE4SS, MinHook/VMT, DX ImGui)
 - `Java_Swing_Javassist_Modding` — Track C Java bytecode patching via Javassist, launcher wrapper & modeless Swing overlay
@@ -60,7 +60,7 @@
 - `Project_Architecture_Scaffold` — Workspace (`mods/`, `templates/<engine>/`, `new-mod.ps1`) & per-game Mod/SaveEditor/`3rd/`/`dump/` layout
 - `roe` — Authorized Rules of Engagement initializer (`.agents/state/RoE.md`)
 - `reverse-engineer-anything` — Universal RE knowledge base v7.0.0 (mobile, web/Electron, desktop, firmware)
-- `static-binary-triage` — Execution-free static triage (PE, ELF, Mach-O, APK, `.asar`, `.pyc`, UEFI, YARA)
+- `static-binary-triage` — Execution-free static triage via Zword MCP/CLI & Tier-0 CLI (PE, ELF, Mach-O, APK, `.asar`, `.pyc`, UEFI, YARA)
 - `dynamic-runtime-tracing` — Runtime observation (Frida, GDB/LLDB, Rizin, CDP, AgentEnv) & session cleanup
 - `feature-reconstruction` — Clean-room behavioral reconstruction from binary/runtime evidence
 

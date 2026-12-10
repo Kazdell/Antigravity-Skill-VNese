@@ -31,7 +31,7 @@ Khi làm mod **Single-player / Offline** có Engine phổ biến (Unity Mono/IL2
 
 1. **Strict State Machine (Cấm Nhảy Cóc)**: Bắt buộc đi đúng thứ tự **Pha 1 → Pha 2 → Pha 3 → Pha 4 (⇄ Pha 5)**. Không được viết code Mod chính ở Pha 3 trước khi hoàn tất Pha 2.
 2. **Zero-Drift 3-Layer Offset Gate**:
-   - **Layer 1**: Ưu tiên **Resolve-Once at Init** (`il2cpp_class_get_field_from_name`, `UE4SS FindProperty`, startup AOB) hoặc trích xuất trực tiếp từ Dumper / `Ghidra MCP` (`Observed`). Cấm tính nhẩm struct padding bằng mắt.
+   - **Layer 1**: Ưu tiên **Resolve-Once at Init** (`il2cpp_class_get_field_from_name`, `UE4SS FindProperty`, startup AOB) hoặc trích xuất trực tiếp từ Dumper / **`Zword MCP`** (`compact_evidence: true`, `Observed`). Cấm tính nhẩm struct padding bằng mắt.
    - **Layer 2**: Khóa mọi struct bằng `static_assert(offsetof(...))` (C++) / `const_assert!` (Rust) và ghi vào `docs/offsets/OFFSETS_DICTIONARY.md`.
    - **Layer 3 (Gate B)**: Với Track A/B dùng memory offset, bắt buộc chạy **Phase-0 Read-Only Live Probe** (`src\Probe\phase0_probe.cpp`) đọc giá trị thật từ RAM game đang chạy và xác nhận khớp 100% với User trước khi sang Pha 3.
 3. **Performance-First Budget**:
@@ -60,14 +60,14 @@ Khi làm mod **Single-player / Offline** có Engine phổ biến (Unity Mono/IL2
 
 ## PHA 2: Dump, Offset Contract Lock & Phase-0 Live Probe (`../mod-dump/SKILL.md`)
 
-1. **Trích xuất SDK / Source / Ghidra RE**:
-   - Chạy đúng Dumper cục bộ (`D:\Modding\Tool\`) hoặc kết nối `Ghidra MCP` (`connect_instance(project="<name>")`). Dùng lại dump cũ nếu đúng phiên bản game.
+1. **Trích xuất SDK / Source / Zword Static RE**:
+   - Chạy đúng Dumper cục bộ (`D:\Modding\Tool\`) hoặc gọi **`Zword MCP`** (`find_string`, `find_function`, `decompile` + `compact_evidence: true`, `read_class`). Dùng lại dump cũ nếu đúng phiên bản game.
    - Nếu là **Track C (Source Patch)** không dùng memory offset → chuyển thẳng sang **Pha 3**.
 2. **Khóa Boundary Contract (`OFFSETS_DICTIONARY.md` + `offsets.hpp/.rs`)**:
    - Đối chiếu **Engine ABI Cheat Sheet** ([`Reverse_Engineering_Offsets §0`](../Reverse_Engineering_Offsets/SKILL.md)) để không thiếu `+0x10` (`Il2CppObject`), `+0x20` (`Il2CppArray`), `TArray`, `vtable*`, hay nhầm RVA/File Offset.
    - Ghi bảng `OFFSETS_DICTIONARY.md` và tạo header `offsets.hpp`/`offsets.rs` kèm `static_assert(offsetof(...))`.
 3. **Chạy Phase-0 Read-Only Live Probe**:
-   - Dùng `ghidra` debugger MCP (`debugger_read_memory`) hoặc biên dịch nhanh 1 CLI probe tối giản (~30 dòng) đọc Read-Only vào PID game đang mở, in giá trị thực (HP, Gold, Tọa độ...) + 64B hex dump lân cận.
+   - Biên dịch nhanh CLI probe tối giản (`src\Probe\phase0_probe.cpp`, ~30 dòng) hoặc dùng `x64dbg`/`ReClass.NET` đọc Read-Only vào PID game đang mở, in giá trị thực (HP, Gold, Tọa độ...) + 64B hex dump lân cận.
 4. **⛔ GATE B**: Đối chiếu kết quả Probe với User. Nếu giá trị lệch → quay lại Bước 1–2 ngay lập tức (tuyệt đối không sang Pha 3 khi offset chưa `Observed`).
 
 ---
@@ -81,7 +81,7 @@ Khi làm mod **Single-player / Offline** có Engine phổ biến (Unity Mono/IL2
 
 | Roster Worker | Workspace | Quyền Sở Hữu File & Nhiệm Vụ |
 | :--- | :--- | :--- |
-| `re-scout` | `inherit` | RE tĩnh/động bổ sung (Ghidra MCP / Dumper), cập nhật `OFFSETS_DICTIONARY.md` (Boundary Contract). |
+| `re-scout` | `inherit` | RE tĩnh/động bổ sung (Zword MCP / Dumper), cập nhật `OFFSETS_DICTIONARY.md` (Boundary Contract). |
 | `mod-core` | `share` | Sở hữu `src/Trainer/core/` — Init resolver, AOB scanner, hooks/memory batch-reader theo Contract. |
 | `mod-ui` | `share` | Sở hữu `src/Trainer/ui/` — ImGui/egui overlay, hotkeys, fast-exit render loop (không chạm `core/`). |
 | `offset-verifier` | `inherit` | Thẩm định chéo từng byte `static_assert`, ABI alignment, null/page safety và Performance Guardrails (`0` lookup trong hot paths); ping thẳng `@mod-core` / `@mod-ui` qua `#seq`. |
@@ -104,6 +104,6 @@ Khi làm mod **Single-player / Offline** có Engine phổ biến (Unity Mono/IL2
 - **Autonomous `/goal` Persistence**: Khi chạy kèm `/goal`, theo dõi sát **Obligation Checklist** đã cam kết ở Pha 1.
   - Nếu gặp **lỗi build, crash `0xC0000005`, lệch offset, hoặc tụt FPS** ở Pha 4 → **KHÔNG DỪNG NỬA CHỪNG**: tự động chuyển sang [`/mod-debug`](../mod-debug/SKILL.md) (CoT + Offset-Drift Checklist + Performance Regression Audit), sửa dứt điểm nguyên nhân gốc và quay lại Pha 4 đến khi đạt **100% PASS**.
 - **Đóng phiên & Bàn giao**:
-  - Đóng sạch mọi phiên Ghidra debugger / Frida / binary session nếu có mở.
+  - Đóng sạch mọi phiên Frida / debugger / binary session nếu có mở.
   - Cập nhật trạng thái cuối vào `docs/PLAN-{GameName}.md` và `docs/offsets/OFFSETS_DICTIONARY.md`.
   - Xuất báo cáo tóm tắt ngắn gọn (3–5 ý: Track đã chọn, danh sách Offset `Observed`, kết quả Build/FPS, link file) hoặc chạy `/handover` nếu phiên dài.

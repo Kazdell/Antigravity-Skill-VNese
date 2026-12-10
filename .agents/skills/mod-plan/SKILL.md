@@ -30,12 +30,12 @@ description: "Nhận diện Engine, chọn Template/Track (C/A/B/Save) & lập P
 | `*.pck` + `godot.exe` / `libGDScript` | **Godot 3/4** | `godot/pck-patch` | `Godot\GDRE_tools\` |
 | `*.jar` | **Java / LWJGL** | `java/javassist-patch` | `jadx` + `Javassist` |
 | `resources\app.asar` / `nw.exe` / `www\js\` | **Electron / NW.js / RPG Maker** | `web-electron/js-asar-patch` | `@electron/asar` / DevTools F12 |
-| Native `.exe` (C++/Rust, không dấu hiệu trên) | **Custom / Native C++** | `native/external-cpp` hoặc `native/internal-cpp` | `StaticAnalysis\Ghidra\` + `x64dbg` + `ReClass.NET` |
+| Native `.exe` (C++/Rust, không dấu hiệu trên) | **Custom / Native C++** | `native/external-cpp` hoặc `native/internal-cpp` | `StaticAnalysis\zword\` (`zword-mcp`) + `x64dbg` + `ReClass.NET` *(Ghidra GUI fallback)* |
 | Chỉ cần sửa file save offline | **Save Editor** | `save-editor/universal-py` | Python 3 stdlib (JSON/Base64/Gzip/SQLite) |
 
-- **Công cụ bổ trợ đa Engine**: `Ghidra` (`Tool\StaticAnalysis\Ghidra\`), `ghidra-mcp` (`connect_instance`), `x64dbg` (`Tool\Memory_Analysis\x64dbg\`), `ReClass.NET`, `SystemInformer`, `frida-env` (`Tool\_Universal\frida-env\`).
-- **Thứ tự ưu tiên bắt buộc**: `Engine Detection → Community Intel Recon (§1.5) → Source Recovery / SDK Dumper → Resolve-Once Init / Runtime AOB Scan → Ghidra Headless / MCP RE → Live HWBP / Frida` (chi tiết thang leo thang & từng engine tại [`Reverse_Engineering_Offsets/references/`](../Reverse_Engineering_Offsets/references/ghidra-headless-escalation.md)).
-- Nếu mục tiêu lớn cần rà nhiều tầng cùng lúc (Ghidra tĩnh + Network/Crypto + SDK), cân nhắc bật `/orchestrate` (Native Swarm).
+- **Công cụ bổ trợ đa Engine**: `Zword` (`Tool\StaticAnalysis\zword\`, `zword-mcp` — Agent primary), `Ghidra GUI` (`Tool\StaticAnalysis\Ghidra\` — User interactive fallback), `x64dbg` (`Tool\Memory_Analysis\x64dbg\`), `ReClass.NET`, `SystemInformer`, `frida-env` (`Tool\_Universal\frida-env\`).
+- **Thứ tự ưu tiên bắt buộc**: `Engine Detection → Community Intel Recon (§1.5) → Source Recovery / SDK Dumper → Resolve-Once Init / Runtime AOB Scan → Zword MCP / CLI Static RE → Live HWBP / Frida` (chi tiết thang leo thang & từng engine tại [`Reverse_Engineering_Offsets/references/`](../Reverse_Engineering_Offsets/references/zword-static-re-escalation.md)).
+- Nếu mục tiêu lớn cần rà nhiều tầng cùng lúc (Zword tĩnh + Network/Crypto + SDK), cân nhắc bật `/orchestrate` (Native Swarm).
 
 ---
 

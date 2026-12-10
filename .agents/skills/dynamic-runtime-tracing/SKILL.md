@@ -35,4 +35,4 @@ Quy trình phân tích động, điều tra gói tin mạng và ghi nhận kịc
 
 - Chỉ khởi chạy hoặc gắn (attach) vào tiến trình khi người dùng đã xác nhận rõ mục tiêu.
 - Với **Frida**: `list_frida_processes` $\rightarrow$ `start_frida_session` $\rightarrow$ `load_frida_script` $\rightarrow$ thu thập kết quả $\rightarrow$ luôn đóng bằng `close_frida_session`.
-- Với **GDB / Rizin**: Đóng phiên Ghidra (`close_binary`) trước khi chạy lệnh điều khiển debugger để tránh xung đột tài nguyên.
+- Với **GDB / Rizin**: Đảm bảo không chạy đồng thời nhiều debugger attach vào cùng một PID (và đóng sạch mọi phiên debugger/Frida khi xong).

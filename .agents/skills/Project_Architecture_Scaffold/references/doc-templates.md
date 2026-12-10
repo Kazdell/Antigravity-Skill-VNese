@@ -22,7 +22,7 @@ File path: `docs/functions/FUNCTIONS.md`
 | **Method**         | `set_currency(amount: int)`                        |
 | **Address**        | `GameAssembly.dll + 0x3A8` (IL2CPP) / N/A (GDScript)|
 | **Return type**    | `void`                                             |
-| **Found via**      | dump.cs / Ghidra / x64dbg HW BP / Source read      |
+| **Found via**      | dump.cs / Zword MCP / x64dbg HW BP / Source read   |
 | **Game version**   | v1.4.2                                             |
 | **Server validated?** | ✅ YES — sync sau 30s / ❌ NO — local only        |
 

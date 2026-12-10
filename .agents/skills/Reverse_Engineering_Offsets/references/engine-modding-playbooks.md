@@ -28,7 +28,7 @@ Không giả định cứng 1 ổ đĩa cố định; luôn dò công cụ theo 
 - **`global-metadata.dat` bị mã hóa / sai magic `AF 1B B1 FA` (`Il2CppDumper` báo lỗi)**:
   1. Kiểm tra file có bị XOR/header tùy biến không (đọc 32 byte đầu bằng `static-binary-triage`).
   2. Chạy game vào menu chính (lúc này Unity đã giải mã metadata trên RAM) → dùng `Scylla` / `GameGuardian` / `Frida` dump vùng nhớ metadata đã giải mã bắt đầu bằng magic `AF 1B B1 FA` (hoặc dump toàn bộ `GameAssembly.dll` + metadata từ RAM).
-  3. Chạy lại `Il2CppDumper` trên bản đã dump hoặc chuyển sang **Ghidra Headless** tìm `il2cpp::vm::MetadataLoader::LoadMetadataFile` để xem thuật toán giải mã.
+  3. Chạy lại `Il2CppDumper` trên bản đã dump hoặc dùng **Zword MCP** (`find_function` / `find_string`) tìm `il2cpp::vm::MetadataLoader::LoadMetadataFile` để xem thuật toán giải mã.
 - **Đọc sai toàn bộ field trong struct External (Track A)**:
   - Kiểm tra header `Il2CppObject` (`+0x10`), `System.String` (`+0x10 length`, `+0x14 UTF-16`), `Il2CppArray` (`+0x18 max_length`, `+0x20 elements[0]`), `List<T>` (`+0x10 _items`, `+0x18 _size`, rồi `+0x20`).
 - **Crash khi gọi Mono API từ thread phụ**: Bắt buộc gọi `mono_thread_attach(mono_get_root_domain())` trước khi đụng bất kỳ object Mono nào.
@@ -49,9 +49,9 @@ Không giả định cứng 1 ổ đĩa cố định; luôn dò công cụ theo 
 ### 2.2 Xử Lý Sự Cố Thường Gặp (Godot)
 - **`.pck` bị mã hóa AES-256 (`GDRE Tools` báo `encrypted PCK`)**:
   1. Khóa giải mã 32-byte (64 ký tự hex) được biên dịch cứng trong binary chính `Game.exe` (`script_encryption_key`).
-  2. Dùng **Ghidra Headless** (xem [ghidra-headless-escalation.md](./ghidra-headless-escalation.md)) tìm xref tới chuỗi `"Can't open encrypted pack-file"` / `FileAccessEncrypted::open_internal` hoặc đọc trực tiếp mảng tĩnh `script_encryption_key` (32 bytes) rồi truyền `--key=<64_hex_chars>` cho `gdre_tools`.
+  2. Dùng **Zword MCP** (xem [zword-static-re-escalation.md](./zword-static-re-escalation.md)) gọi `find_string` tìm xref tới chuỗi `"Can't open encrypted pack-file"` / `FileAccessEncrypted::open_internal` hoặc đọc trực tiếp mảng tĩnh `script_encryption_key` (32 bytes) rồi truyền `--key=<64_hex_chars>` cho `gdre_tools`.
 - **Game Godot viết logic lõi bằng C++ (`GDExtension` / `.dll`/`.so`)**:
-  - Logic nằm trong thư viện native chứ không nằm trong `.gd` → chuyển sang quy trình Native C++ (Ghidra Headless + AOB + MinHook/External).
+  - Logic nằm trong thư viện native chứ không nằm trong `.gd` → chuyển sang quy trình Native C++ (Zword MCP + AOB + MinHook/External).
 
 ---
 
@@ -66,9 +66,9 @@ Không giả định cứng 1 ổ đĩa cố định; luôn dò công cụ theo 
 ### 3.2 Xử Lý Sự Cố Thường Gặp (Unreal Engine)
 - **`Dumper-7` thất bại hoặc không tìm thấy `GWorld` / `GNames` / `GUObjectArray`**:
   1. Xác định đúng version UE (`FNamePool` thay thế `GNames` từ UE4.23+; `FName` có thể 8 bytes hoặc 12 bytes nếu bật `WITH_CASE_PRESERVING_NAME`; UE5 dùng `double` 64-bit cho `FVector`/`FRotator` thay vì `float` 32-bit ở UE4!).
-  2. Dùng **Ghidra Headless** tìm các chuỗi anchor kinh điển: `"SeamlessTravel"`, `"GWorld"`, `"ByteProperty"`, `"MulticastInlineDelegateProperty"`, `"ProcessEvent"` để định vị hàm khởi tạo `GUObjectArray` / `FNamePool` và rút RVA + AOB.
+  2. Dùng **Zword MCP** (`find_string` + `xrefs` + `decompile`) tìm các chuỗi anchor kinh điển: `"SeamlessTravel"`, `"GWorld"`, `"ByteProperty"`, `"MulticastInlineDelegateProperty"`, `"ProcessEvent"` để định vị hàm khởi tạo `GUObjectArray` / `FNamePool` và rút RVA + AOB.
 - **`.pak` / `.utoc` bị mã hóa AES (cần inspect Blueprint/DataTable bằng FModel)**:
-  - Tìm hàm gọi `FAES::DecryptData` trong binary bằng Ghidra Headless hoặc Frida hook vào thời điểm game mount pak để ghi lại khóa AES 32-byte (trong phạm vi nghiên cứu cục bộ).
+  - Tìm hàm gọi `FAES::DecryptData` trong binary bằng **Zword MCP** (`find_function` / `callers` / `caller_args`) hoặc Frida hook vào thời điểm game mount pak để ghi lại khóa AES 32-byte (trong phạm vi nghiên cứu cục bộ).
 - **Crash trong `ProcessEvent` hook**: Không bao giờ gọi `GetFullName()` hay cấp phát `std::string` trong `ProcessEvent` (chạy hàng nghìn lần/giây) — so sánh trực tiếp `UFunction*` đã cache lúc Init!
 
 ---
@@ -76,7 +76,7 @@ Không giả định cứng 1 ổ đĩa cố định; luôn dò công cụ theo 
 ## 4. Native C++ / Custom Engine & Java / LWJGL
 
 - **Native C++ (x64 MSVC / MinGW)**:
-  - Không có SDK metadata → áp thẳng **Nấc 2 (Ghidra Headless RTTI/vtable/string xref)** + **Nấc 3 (`x64dbg` HWBP on Write + `ReClass.NET` + Phase-0 64B Hex Dump)**.
+  - Không có SDK metadata → áp thẳng **Nấc 2 (Zword MCP: `read_class` / `find_string` / `xrefs` / `decompile`)** + **Nấc 3 (`x64dbg` HWBP on Write + `ReClass.NET` + Phase-0 64B Hex Dump)**.
   - Luôn kiểm tra `#pragma pack` / natural 8-byte alignment và xác nhận `vtable*` ở `+0x00` trước khi viết `static_assert(offsetof(...))`.
 - **Java / LWJGL / Swing**:
   - Decompile bằng `jadx`, kiểm tra mapping (nếu bị ProGuard/obfuscate thì đối chiếu theo string/constant/method signature), vá bằng Javassist hoặc Java Agent (`-javaagent:`) — chi tiết tại [`Java_Swing_Javassist_Modding`](../../Java_Swing_Javassist_Modding/SKILL.md) và template `templates/java/javassist-patch/`.

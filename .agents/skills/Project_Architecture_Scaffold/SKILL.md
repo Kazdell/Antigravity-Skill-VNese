@@ -15,7 +15,7 @@ description: "Cấu trúc D:\\Modding (mods/, templates/, new-mod.ps1) & khung d
 ```text
 D:\Modding\
 ├── .agents\          ← Rules, skills & state
-├── Tool\             ← Công cụ RE/Dump dùng chung (Unity, UE, Godot, Ghidra, x64dbg)
+├── Tool\             ← Công cụ RE/Dump dùng chung (Unity, UE, Godot, Zword, Ghidra GUI, x64dbg)
 ├── templates\        ← Kho template phân chia theo Engine + script new-mod.ps1
 │   ├── _common\      ← RoE.md, PLAN.md, OFFSETS_DICTIONARY.md, phase0_probe.cpp
 │   ├── unity\        ← mono-bepinex/, il2cpp-native/
