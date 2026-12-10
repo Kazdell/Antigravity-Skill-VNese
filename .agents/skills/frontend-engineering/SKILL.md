@@ -25,6 +25,7 @@ description: "[react|tailwind|audit] React/Next perf, Tailwind v4, A11y audit. T
 - CSS-first `@import "tailwindcss";` + `@theme` with perceptually uniform **OKLCH** tokens: `Brand -> Semantic (--color-canvas/surface/ink/accent/border) -> Component`.
 - Dark mode via `@custom-variant dark (&:where(.dark, .dark *));`; entry transitions via `@starting-style`; component variants via **CVA** + `cn()` (`clsx` + `tailwind-merge`).
 
-## 4. `audit` — Web Interface Guidelines
-- Load [references/react-tailwind-checklist.md](./references/react-tailwind-checklist.md) for deep 16-area inspection.
-- Run `python .agents/skills/ui-design/scripts/slop-check.py <src_dir>` for static evidence.
+## 4. `audit` — Web Interface Guidelines & React Evidence Audit
+- Load [references/react-tailwind-checklist.md](./references/react-tailwind-checklist.md) for 16-area Web inspection & React Leverage Audit rubric.
+- Run static evidence scans: `python -B .agents/skills/ui-design/scripts/slop-check.py <src_dir>` and (for React repos, when user permits CLI scan) `npx react-doctor@latest` (verify fixes with `--scope changed`).
+- **Evidence & Leverage Gate**: Confirm every finding at exact `file:line`; rank by **impact / effort** (`HIGH` bug/hot-path -> `MEDIUM` bounded waste -> `LOW` hygiene); **never invent a new canonical pattern** when the repo already has an exemplar. Report 2–4 additive **Missed Opportunities** (Error Boundary, Suspense, optimistic UI, context split) separately, then stop for user selection before editing.

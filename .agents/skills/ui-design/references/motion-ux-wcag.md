@@ -13,12 +13,27 @@
 - Focus: trap inside open modal/drawer; `Escape`/close restores focus to trigger; `scroll-margin-top` prevents sticky header hiding `:focus-visible`.
 - Stability: `font-variant-numeric: tabular-nums` on numbers/prices/timestamps; `min-w-0` on flex children with `truncate`; `text-wrap: balance` on long headings.
 
-## 3. Purpose-Gate (No 1-line purpose -> cut it)
+## 3. Surface, Overlay & Icon Polish (Exact Values)
+- **Concentric Radius**: `outer = inner + pad + border`; past `24px` padding or deliberately asymmetric padding, treat layers as separate surfaces with their own radius tokens.
+- **Optical Alignment**: When geometric centering looks off, nudge visually — buttons take `2px` less padding on the icon side; shift asymmetric glyphs (e.g., play triangle) toward their visual weight.
+- **Shadow Rings & High Contrast**: Shadow-ring elevation (`box-shadow: 0 0 0 1px ...`) MUST include `border: 1px solid transparent` so `forced-colors` mode still renders edges. Keep real borders on inputs (`>= 3:1`), dividers, tables, and selected states.
+- **Content Image Outlines**: Add `1px` inset outline in pure black/white (`oklch(0 0 0 / 0.1)` light, `oklch(1 0 0 / 0.1)` dark) to prevent edge blending; never use tinted neutral/accent hues; skip transparent logos/illustrations.
+- **Pointer & Scroll Containment**: Wrap plain-CSS/TW3 `:hover` inside `@media (hover: hover)` (built-in on Tailwind v4) so touch taps never latch; set `-webkit-tap-highlight-color: transparent` on custom pressed controls; add `overscroll-behavior: contain` to scrollable dialogs, drawers, menus, and side panels.
+- **Icons**: Match icon stroke to adjacent font-weight (`1.5px` @ 400 -> `2.5px` @ 700); stick to 1 icon library per surface; use 1 SVG with `currentColor` (outline default, fill active; never separate SVGs per state); mirror only directional icons under `dir="rtl"`.
+
+## 4. Critique Proof Gate (Read-Only Evidence Protocol)
+Before reporting any UI critique finding, require all **3 Proofs** then run a **Falsify/Vet pass**:
+1. **Contract**: Cite a binding design token/rule or direct UI contradiction in the same task (omissions, names, or "prefer" are NOT contracts).
+2. **Runtime**: Trace that the cited owner/value actually reaches the target surface at runtime (no cross-layer guesses).
+3. **Correction**: State **one** deterministic fix naming exact existing token/variant/exemplar; drop any candidate that has multiple ambiguous choices or invents product intent.
+- **Falsify & Cap**: Re-open cited files to try disproving each candidate; drop duplicates or deliberate exceptions; order survivors by confidence + leverage and **cap at top 3** + 1 `Improve first` pick. Wait for user selection before editing or writing implementation plans.
+
+## 5. Purpose-Gate (No 1-line purpose -> cut it)
 - Glassmorphism/Glow: max 1–2 focal elements/page (never blanket navbar/cards/buttons).
 - Radius/Shadow: consistent scale (never `9999px` on every box); shadow only for deliberate elevation.
 - Color/Font: 2–3 core + 1 accent; avoid default `Inter`/`Space Grotesk`/`JetBrains Mono` without reason; dark mode only when domain-fit or full light/dark toggle exists.
 
-## 4. WCAG 2.x Reference Table (Used by `contrast-check.py --selftest`)
+## 6. WCAG 2.x Reference Table (Used by `contrast-check.py --selftest`)
 | Pairing (text on background) | Ratio | Normal text (4.5) | Large text (3.0) |
 |------------------------------|-------|-------------------|------------------|
 | Black on white | 21.00 | Pass | Pass |

@@ -9,7 +9,7 @@ description: "Static security scan external skills/plugins/MCP before install. T
 
 ## 1. Quét Tĩnh Tự Động (0 Thực Thi Code)
 ```bash
-python .agents/skills/skill-supply-chain-scanner/scripts/skill_audit.py <path-or-zip> [--json r.json] [--md r.md] [--sarif r.sarif.json]
+python -B .agents/skills/skill-supply-chain-scanner/scripts/skill_audit.py <path-or-zip> [--json r.json] [--md r.md] [--sarif r.sarif.json]
 ```
 Kiểm 6 bề mặt (`file:line`, không có cờ in-file ignore):
 1. **Download-and-run**: `curl|wget|sh`, `irm|iwr|iex`, `base64 -d|bash`, `-EncodedCommand`, zip có mật khẩu.
