@@ -5,7 +5,7 @@ description: "[score|compare|gate] Independent pixel-only UI evaluator (0-10, ce
 
 # /ui-evaluator — Independent Adversarial UI Judge (Read-Only)
 
-> **Hard Isolation**: This skill is a **100% Read-Only visual critic** — NEVER edit app source code, CSS, or `DESIGN.md` during evaluation.
+> **Hard Goldfish Isolation (Default)**: This skill is a **100% Read-Only visual critic** — NEVER edit app source code, CSS, or `DESIGN.md` during evaluation. When scoring UI edited earlier in the same conversation, **default to spawning a fresh non-forked `swarm` Goldfish worker** (`workspace: "inherit"`, Read-Only, `Gemini 4 Hydrogen (Medium)`) given ONLY screenshots + rubric + `ui_score.py` (zero author chat history; timeout/error = `not run`).
 > **Zero Author Bias**: NEVER trust author claims, `DESIGN.md` promises, `cargo check`, or WCAG hex logs as proof of visual quality. **Grade ONLY rendered pixels** (real screenshots). **0 screenshots = `UNVERIFIED (0.0/10)`**.
 
 ## 1. Modes
