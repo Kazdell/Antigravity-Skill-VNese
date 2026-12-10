@@ -35,3 +35,12 @@
 | `array.sort(...)` mutate state/prop | `array.toSorted(...)` hoặc `[...array].sort(...)` |
 | Props truyền nguyên bản ghi DB vào `'use client'` | Chỉ serialize đúng DTO field cần hiển thị |
 | `isSmall`, `isPrimary`, `isOutline`, `isDanger` lộn xộn | CVA `variant: 'primary' | 'outline' | 'danger'`, `size: 'sm' | 'md' | 'lg'` |
+
+## 3. Quy Trình Audit React Có Bằng Chứng (Read-Only -> Plan)
+- **Recon & Scan**: Chạy `npx react-doctor@latest` (nếu có quyền chạy CLI) + đọc trực tiếp các file trọng yếu; không báo cáo bất kỳ dòng nào chưa xác minh tại `file:line`.
+- **Phân hạng theo Đòn bẩy (`impact / effort`) — không chép nguyên severity máy móc**:
+  - `HIGH`: Gây bug thực tế hoặc làm chậm mọi phiên dùng (stale closure/thiếu dep, `dangerouslySetInnerHTML` chưa sanitize, Provider value không ổn định re-render cả cây, allocation trên đường gõ phím, control chính thiếu accessible name).
+  - `MEDIUM`: Lãng phí/lỗi có phạm vi hẹp (re-render thừa ở nhánh ấm, thiếu key ổn định, `useEffect` đáng lẽ là event handler, thiếu a11y ở UI phụ).
+  - `LOW`: Vệ sinh mã (dead code, lặp logic nhỏ, memoize trên nhánh lạnh).
+- **Kỷ luật sửa chuẩn**: Không tự bịa pattern/abstraction mới — luôn bám đúng exemplar có sẵn trong repo; tách riêng mục **Missed Opportunities** (Error Boundary, `<Suspense>`, optimistic UI, tách Context) vì đó là năng lực bổ sung, không phải lỗi.
+- **Verify sau khi sửa**: Chạy lại `npx react-doctor@latest --scope changed` + kiểm tra trực quan trên React DevTools Profiler nếu liên quan re-render/timing.

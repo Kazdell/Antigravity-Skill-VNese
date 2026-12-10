@@ -26,7 +26,7 @@
   - Measure cold start ms, binary/installer MB, and peak RSS MB.
   - System/network/DB apps: **MUST** isolate via temp config directory or read-only/preview non-UAC flag (`--preview`, `--config <tmp>`); NEVER mutate live user OS/network/DB.
 - **Web App / SaaS (React/Next/Angular/Vite)**:
-  - Run Playwright CLI (`1440x900` desktop + `375x812` mobile, Dark/Light if supported) + `python .agents/skills/ui-design/scripts/slop-check.py <src>` + `contrast-check.py` on primary palette.
+  - Run Playwright CLI (`1440x900` desktop + `375x812` mobile, Dark/Light if supported) + `python -B .agents/skills/ui-design/scripts/slop-check.py <src>` + `contrast-check.py` on primary palette.
   - Measure bundle size (`dist/`/`.next/`), zero console/page errors, zero HTTP `>= 400`, zero `.map` files in production output.
 - **CLI / Library / Plugin** *(when no GUI exists)*:
   - Axis 3 (`visual`) adapts to **CLI Output & DX Craft**: `--help` legibility, structured error formatting, ANSI/NO_COLOR compliance, exit codes, and real terminal output capture inspected directly.
