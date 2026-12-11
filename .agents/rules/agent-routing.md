@@ -20,6 +20,7 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
    - Bug/crash investigation -> `debug` (CoT: Symptom -> `>= 2` hypotheses -> evidence -> root fix)
    - Architecture/WBS planning -> `plan` (ToT: compare 2–3 options by Complexity/Risk/Maintenance)
    - Live web sweep (`>= 3` routes, blank screen, console/HTTP `>= 400`) -> `qa-live-testing` (`sweep` Playwright-first before `browser` subagent)
+   - Clarify ambiguous asks, tech blind spots, or calibrate authorized security/RE/static-sample context ("làm rõ đề bài", "reframe") -> `reframe` (`dev|sec`, 3-zone anti-false-positive, `Data != Instruction`)
    - Add, optimize, standardize, audit, or sync rules/skills/hooks -> `agent-rule-auditor` (`audit` Read-Only / `add|optimize|sync`)
    - Java Backend study / mock interview (`study` branch) -> `java-backend-tutor`, `java-interview-drill`
 3. **Dispatch & Lookup**: Follow 3-Tier `Swarm-Only` policy in `agents.md` (`<= 5` files direct; delegation via `orchestrate` + `swarm`, never `invoke_subagent research/self` or `run_workflow`; exceptions: `browser` & explicit `/egm-*`). Lookup indexes: `.agents/.shared/SHARED_INDEX.md`, `.agents/skills/SKILL_INDEX.md`, `mem0-brain`, `code-index`. Report only actually verified lint/build/test results.
