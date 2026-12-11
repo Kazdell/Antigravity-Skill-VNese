@@ -18,3 +18,5 @@ Tổng hợp nhanh trạng thái dự án và các tác vụ đang chạy trong 
    - **Hiện trạng nhánh & file đang sửa dở**.
    - **Trạng thái các tác vụ nền / Swarm / phiên phân tích**.
    - **Bước ưu tiên tiếp theo (Next Step)**.
+4. **Chế Độ Post-Compact Re-Anchor** *(sau `/compact` hoặc khi User gọi `/status re-anchor`)*:
+   - Xuất khối neo 4 dòng để khôi phục 100% ngữ cảnh mà không đọc lại lịch sử: `Branch/Diff` | `Active Plan` | `RoE` (`.agents/state/RoE.md` nếu có) | `Pending Verify`.
