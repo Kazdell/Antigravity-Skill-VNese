@@ -12,9 +12,10 @@ trigger: always_on
   - NEVER blind-read large files, `*.routes.*`, or recurse `node_modules|target|bin|obj|build|dist|.venv`. PowerShell: `Get-ChildItem "<src>" -Filter "*.<ext>" -Recurse | Select-String "..."` (no `-Recurse` on `Select-String`).
   - Debug call-chain `<= 3` files (`Handler -> Service -> Repo`); no BE<->FE sprawl or OS/port probes; stop & ask if params missing. Multi-repo: always `Set-Location` to target sub-repo root.
 - **Verify, Cache & Comms**:
+  - **Adaptive CoT Gate (`Think-Heavy -> Execute-Lean -> Verify-Independent`)**: Full CoT on discovery/design/hard-debug (`/reframe`, `/plan`, `/debug`, `/ba`); compressed telegraphic `Chain-of-Draft` on approved-plan execution (`/create`, `author`, clear `file:line` fixes); Full Critical CoT on independent Goldfish verification (`/quality-gate`, `/audit`).
   - **BE**: Only Lead (or single `verifier`) runs 1 compile/scoped test at service root at end. **FE**: NEVER run `tsc`/build under live watcher; never auto-run DB/unit tests.
   - **Context/Cache**: `< 150k` max 1–2 images; `>= 150k` ban direct image reads. No standalone `update_steps`/`update_focus` turns; mid-session checks `<= 45s` (`> 60s` drops cache); suggest `/compact` or `/handover` at ~60–80 turns.
-  - **Output**: Concise **Vietnamese** to User (code/comments/identifiers in English) + `file:///` links; large tables -> Artifact; NEVER run mutating Git commands without approval.
+  - **Output**: Concise **Vietnamese** to User (code/comments/identifiers in English) + `file:///` links; for RE/debug/patch closures state `Verified:` (actually run/observed), `Risk/Catch:` (1 line if relevant), and `Missing:` (only if any part remains unfinished); large tables -> Artifact; NEVER run mutating Git commands without approval.
   - **Cache Keepalive (`/schedule`)**: OFF by default; create `*/3 * * * *` (`IsDaemon: false`) ONLY if User requests or waiting `> 4m` on async work (auto-cancel on done or idle `>= 40m`).
 
 ## 2. SIMPLICITY & ZERO DEFENSIVE REDUNDANCY

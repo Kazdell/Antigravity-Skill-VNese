@@ -27,6 +27,7 @@ Quy trình khảo sát tĩnh an toàn, không thực thi tập tin mục tiêu, 
 | **Electron (`app.asar`)** | `npx -y @electron/asar extract app.asar "$env:TEMP\re\asar"` $\rightarrow$ `rg -uu -o --glob "!node_modules/**" ".{0,120}(ipcMain\|ipcRenderer\|contextBridge\|preload:).{0,140}"`; `npx -y @electron/fuses read` | Cần đồ thị IPC quy mô lớn / semantic taint $\rightarrow$ REA `analyze_javascript_application` |
 | **Web / Minified JS & Hermes** | Tìm `sourceMappingURL`; hoặc `npx -y prettier --parser babel F > F.pretty.js` rồi cắt lát. Hermes (`c6 1f bc 03`): `hermes-dec` / `hbc-decompiler` | Cần khôi phục toàn bộ bundle hoặc hook runtime |
 | **Android APK / Flutter** | `jadx -d "$D\src" --show-bad-code app.apk` + `rg -uu`; res: `apktool d --no-src`. `libflutter.so` $\rightarrow$ `blutter` (snapshot hash tại `libapp.so` magic `f5 f5 dc dc` +20 = 32 hex) | R8 obfuscation sâu hoặc native JNI `.so` cần trace |
+| **iOS `.ipa` / Mach-O / `.dylib`** | Unpack `.ipa` (`.zip`) vào `$env:TEMP\re\<name>`; kiểm kê `Info.plist`, `Payload/*.app/Frameworks/*.dylib`, `LC_LOAD_DYLIB`; **FairPlay `cryptid` gate** (`llvm-objdump --macho --private-headers` hoặc Zword `metadata`: nếu `cryptid == 1` $\rightarrow$ dừng, báo `Encrypted FairPlay`) | Phân tích Mach-O/`.dylib` không mã hóa $\rightarrow$ **Zword MCP** (`find_string` $\rightarrow$ `xrefs` $\rightarrow$ `decompile` + `compact_evidence: true`) |
 | **Go / Rust / WASM / SQLite** | Go: `go version -m T`, `go tool nm T`. Rust: `cargo audit bin T`, `/rustc/[0-9a-f]{40}`. WASM: `wasm-objdump -x`, `wasm-decompile`. SQLite: copy DB + `-wal`, `sqlite3 "file:C?mode=ro" ".schema"` | Cần audit binary hardening/YARA/cấu trúc đặc thù |
 
 ## 1. Bảng Điều Hướng Công Cụ Theo Định Dạng Mục Tiêu (REA v7.0.0 Escalation)
@@ -53,4 +54,20 @@ Quy trình khảo sát tĩnh an toàn, không thực thi tập tin mục tiêu, 
    - Với native/bytecode binary (PE, ELF, Mach-O, CIL, DEX, JVM, WASM, dyldcache/kernelcache): gọi trực tiếp **Zword MCP** (`find_string` / `find_function` / `list_functions` $\rightarrow$ `decompile` với `compact_evidence: true` & `instruction_limit` $\rightarrow$ `xrefs` / `callers` / `callees` / `caller_args` / `read_class` / `emulate_function`). Dùng `discover_tools` + `invoke_tool` cho chuyên mục mở rộng (`search_bytes`, `start_sweep`, `read_pe_resources`, `android_resources`).
    - Truyền `binary_id` (từ `resolved_input`) ở các lần gọi đọc tiếp theo để tránh re-hash. Chỉ bàn giao cho User mở **Ghidra GUI** khi gặp kiến trúc lạ (raw 8051/m68k) hoặc cần chỉnh sửa graph/struct thủ công dài hạn.
 4. **Bước 4 — Lập Báo cáo Bằng chứng (Evidence Ledger)**:
-   - Ghi báo cáo kèm SHA-256/`binary_id`, địa chỉ VA/RVA/file offset, raw instruction bytes (từ `compact_evidence: true`) và phân loại rõ `Observed` / `Inferred` / `Unknown`.
+   - Ghi báo cáo kèm SHA-256/`binary_id`, địa chỉ VA/RVA/file offset, raw instruction bytes (từ `compact_evidence: true`) và phân loại rõ `Observed` / `Inferred` / `Unresolved (FILL)`.
+   - **Quy tắc `Unresolved (FILL)`**: Mọi offset, signature hoặc key chưa đo trực tiếp trong phiên **CẤM đoán mò** — xuất placeholder `FILL` kèm đúng 1 lệnh CLI hoặc lời gọi Zword MCP dùng để đo ra giá trị thật.
+
+## 3. Patch Verification Ledger & Kỷ Luật Systems/RE (Trong Phạm Vi `.agents/state/RoE.md`)
+
+Áp dụng khi thực hiện kiểm chứng sửa đổi binary/container hợp lệ (`Own Build / Local Lab / CTF / Offline Mod`) hoặc audit chống chỉnh sửa:
+
+- **Patch Verification Ledger (Trước $\rightarrow$ Sau)**:
+  1. **Work-on-copy**: Tuyệt đối giữ nguyên bản gốc; chỉ thao tác trên bản sao trong `$env:TEMP\re\<name>` hoặc `scratch/re/<name>`.
+  2. **Bảng đối chiếu bắt buộc**: Ghi đủ `SHA-256` trước & sau, `binary_id`, địa chỉ `VA / RVA / file offset`, `raw bytes / instruction` trước & sau.
+  3. **Post-Patch Verify**: Kiểm chứng lại bản đã sửa qua **Zword MCP** (`instructions_at` / `decompile`) trước khi đóng gói/test local (Android: `apktool b` $\rightarrow$ `zipalign` $\rightarrow$ `apksigner verify`; iOS local test: đối chiếu `Info.plist` + `LC_LOAD_DYLIB` + `zsign` trên môi trường lab).
+- **4 Kỷ Luật Systems/RE Bắt Buộc**:
+  1. **Reverse-Path (LIFO) & Partial-Failure Safe**: Mọi `acquire` (`handle`, `VirtualProtect`, `mmap`, `callback`) phải có cặp `release` ngược thứ tự và an toàn khi thất bại nửa chừng.
+  2. **Fallback Ladder (`Derivation > Version-Pin`)**: `Debug Symbols` $\rightarrow$ `Unique Pattern (tight anchor bytes)` $\rightarrow$ `Version-Pinned Offset (ghi rõ build)` $\rightarrow$ `Loud Fail`; cấm trộn pin và derivation gây lệch ngầm.
+  3. **Minimum-Access Handle**: Phase-0 Read-Only Probe chỉ mở quyền đọc tối thiểu (`PROCESS_VM_READ`), đóng handle trên mọi nhánh thoát.
+  4. **Alignment & Checksum Ripple**: Bảo toàn section/page alignment, cập nhật mọi offset downstream và tính lại checksum container sau khi chỉnh sửa.
+- **Defensive Anti-Tamper Quick-Check (cho Own Build / Audit)**: Xác định logic gate/license có nằm thuần client-side không, gói có kiểm tra chữ ký toàn vẹn (`codesign`/APK v2–v3/checksum) không, và trạng thái trọng yếu có được xác thực phía server không.

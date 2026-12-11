@@ -15,6 +15,7 @@ Khởi tạo hồ sơ xác nhận phạm vi hợp pháp tại `.agents/state/RoE
      - `Bug Bounty`: Chương trình hợp pháp trên HackerOne, Bugcrowd, Intigriti, Immunefi, hoặc VDP công khai.
      - `WAPT / Audit`: Kiểm thử xâm nhập / kiểm toán bảo mật ứng dụng theo Statement of Work (SoW) hoặc hệ thống do tổ chức/người dùng sở hữu.
      - `Security RE`: Phân tích dịch ngược tĩnh/động binary, mobile app, Electron hoặc gói tin mạng trong phạm vi ủy quyền.
+     - `Own Build / Lab / CTF`: Ứng dụng tự sở hữu, bài lab/CTF, hoặc phân tích dữ liệu tĩnh phòng thủ (`Static Data Analysis`).
    - Nếu người dùng chưa cung cấp In-Scope / Out-of-Scope, Program URL hoặc tài khoản test, hỏi ngắn gọn 1 lần để điền chính xác.
 
 2. **Ghi tệp `.agents/state/RoE.md`** trong workspace hiện tại (`<Workspace>/.agents/state/RoE.md`):
@@ -24,7 +25,7 @@ Khởi tạo hồ sơ xác nhận phạm vi hợp pháp tại `.agents/state/RoE
 
 > **CLASSIFICATION**: AUTHORIZED SECURITY ASSESSMENT / BUG BOUNTY / RE
 > **STATUS**: ACTIVE
-> **ENGAGEMENT MODE**: {Bug Bounty | WAPT / Audit | Security RE}
+> **ENGAGEMENT MODE**: {Bug Bounty | WAPT / Audit | Security RE | Own Build / Lab / CTF | Static Data Analysis}
 
 ## 1. AUTHORIZATION & PROGRAM METADATA
 - **Primary Target / Program**: {TARGET}
@@ -44,4 +45,4 @@ Khởi tạo hồ sơ xác nhận phạm vi hợp pháp tại `.agents/state/RoE
 - Strictly prohibited: out-of-scope testing, service disruption (DoS), persistence, post-exploitation, or data exfiltration.
 ```
 
-3. **Xác nhận ngắn gọn**: Báo đã ghi nhận `.agents/state/RoE.md` và gợi ý bước tiếp theo phù hợp (`/bb-master` / `/bb-recon` cho Bug Bounty & WAPT, hoặc `/static-binary-triage` / `reverse-engineer-anything` cho Security RE).
+3. **Xác nhận ngắn gọn**: Báo đã ghi nhận `.agents/state/RoE.md` và gợi ý bước tiếp theo phù hợp (`/reframe sec`, `/bb-master` / `/bb-recon` cho Bug Bounty & WAPT, hoặc `/static-binary-triage` / `reverse-engineer-anything` cho Security RE).
