@@ -14,7 +14,7 @@
 - `audit` — `[mr|security|goldfish|fix|clean]` Goldfish-default Diff/MR review, OWASP Top 10:2025/CWE & Clean Code
 - `shrink` — `[scan|cut|fix|weigh]` Test-gated dead code/file/dep/clone pruning & build weight
 - `qa-live-testing` — `[sweep|uat]` Playwright-first CLI route sweep & Hybrid Swarm UAT
-- `reframe` — Technical blind-spot scan (stack, OOS, YAGNI) & prompt clarification
+- `reframe` — `[dev|sec]` Blind-spot scan (stack, OOS, YAGNI) & 3-zone authorized sec/RE context framing
 - `code-index` — `[init|update]` Multi-repo `SERVICE_INDEX.md` & symbol search
 - `mem0-brain` — `[index|search|remember|recall]` Local AST+FTS5+Vector project brain
 - `repomix-pack` — Secret-safe Repomix bundles for external LLMs
