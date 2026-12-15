@@ -3,23 +3,17 @@ name: test
 description: "Write/run scoped tests & lock test count on refactor. T: viết test, chạy unit test."
 ---
 
-# /test — Scoped Automated Testing & Verification
+# /test — Scoped Automated Verification
 
-Chạy đúng tập kiểm thử mục tiêu để xác minh nhanh mà không làm chậm máy bởi toàn bộ test suite lớn.
-
-## 1. Lệnh Kiểm Thử Có Chọn Lọc Theo Ngôn Ngữ (Scoped Execution)
-
-Di chuyển vào thư mục gốc của phân hệ mục tiêu và chỉ chạy filter cần thiết:
-- **Rust**: `cargo test <filter> -- --nocapture`
-- **.NET**: `dotnet test --no-build --filter "FullyQualifiedName~<ClassOrMethod>"`
-- **Go**: `go test -v -run "^Test<Name>$" ./path/to/pkg`
-- **Python**: `pytest -k "<test_name>" -q`
-- **Java (Gradle)**: `.\gradlew.bat test --tests "*<ClassName>.<methodName>"`
-- **Node.js / TS**: `npx vitest run <path>` hoặc `npx jest <path> -t "<name>"`
-
-## 2. Nguyên Tắc Viết Test Sạch & Kiểm Chứng Tương Đương (`fast-anything`)
-- **Golden I/O & Holdout Validation**: Khi tái tạo, tối ưu hoặc port hàm sang ngôn ngữ khác, ghi nhận cặp Đầu vào – Đầu ra thực tế (*Observed Golden I/O*) và **giữ ẩn một tập ca holdout** (VD: mỗi ca thứ 5) khỏi ngữ cảnh sinh code để chống "học vẹt" case mẫu.
-- **Ma Trận Edge-Case Bắt Buộc**: Mọi hàm xử lý số/chuỗi/dữ liệu phải có ca kiểm thử biên gồm `NaN`, `±Infinity`, `-0.0`, giá trị rỗng/null, ký tự non-ASCII (đối chiếu UTF-16 code units vs Unicode code points), và input kích thước lớn.
-- **Benchmark Chống Nhiễu (A/A Control)**: Không đo 1 lần rồi kết luận tăng tốc; chạy đối chứng bản gốc vs bản gốc (A/A) để đo độ nhiễu nền và xác nhận tốc độ mỗi lượt gọi thực sự cải thiện trước khi bật thay thế.
-- **Test-Count Invariant & Immutability Gate (`shrink-anything`)**: Trước khi refactor/dọn code, chạy baseline và khóa số lượng test (`tests_after >= tests_before`); **cấm** sửa, xóa hoặc skip file test để ép `exit 0`. Nếu lệnh test không in số lượng ca chạy, nêu rõ chỉ xác minh được qua exit code.
-- Không sửa bẻ cong logic sản phẩm đúng chỉ để chiều theo một giả định sai trong bài test.
+1. **Scoped Commands** *(run from target sub-repo root)*:
+   - Rust: `cargo test <filter> -- --nocapture`
+   - .NET: `dotnet test --no-build --filter "FullyQualifiedName~<Name>"`
+   - Go: `go test -v -run "^Test<Name>$" ./path/to/pkg`
+   - Python: `pytest -k "<name>" -q`
+   - Gradle: `.\gradlew.bat test --tests "*<Class>.<method>"`
+   - Node/TS: `npx vitest run <path>` | `npx jest <path> -t "<name>"`
+2. **Invariants**:
+   - **Golden I/O & Holdout**: When porting/optimizing, record observed I/O pairs and keep a holdout subset (e.g., every 5th) out of generation context.
+   - **Edge-Case Matrix**: Test `NaN`, `±Infinity`, `-0.0`, empty/null, non-ASCII (UTF-16 vs codepoints), traversal (`../`), and large inputs.
+   - **A/A Benchmark Control**: Run baseline-vs-baseline noise control before claiming speedups.
+   - **Test-Count Lock**: Capture `tests_before` on refactor; require `tests_after >= tests_before`; NEVER edit/skip tests to force `exit 0` or bend valid prod logic to buggy test assumptions. State exact scope run.
