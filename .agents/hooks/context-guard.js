@@ -376,12 +376,43 @@ function handleWorkerPreInvocation(payload, usage, state, statePath, limits, tur
   return {};
 }
 
+function handleMainPreInvocation(payload, usage, state, statePath) {
+  if (Number(payload.invocationNum || 1) !== 1) {
+    return {};
+  }
+  const kLabel = formatK(usage.total);
+  if (usage.total >= 420000 && !state.mainWarn420Notified) {
+    state.mainWarn420Notified = true;
+    state.mainDiet330Notified = true;
+    saveState(statePath, state);
+    return {
+      injectSteps: [
+        makeSystemStep(
+          `[CONTEXT-HIGH] Conversation is ~${kLabel} (>=82%). Suggest /compact or /handover now; keep replies <= 5 lines and offload >10L output to an Artifact.`
+        ),
+      ],
+    };
+  }
+  if (usage.total >= 330000 && !state.mainDiet330Notified) {
+    state.mainDiet330Notified = true;
+    saveState(statePath, state);
+    return {
+      injectSteps: [
+        makeSystemStep(
+          `[CONTEXT-DIET] Conversation is ~${kLabel} (~65%). Keep routine replies <= 6 lines, slice read_file <= 120L, cap CLI <= 2KB; suggest /compact soon.`
+        ),
+      ],
+    };
+  }
+  if (typeof state.isWorker === 'boolean' && !fs.existsSync(statePath)) {
+    saveState(statePath, state);
+  }
+  return {};
+}
+
 function handlePreInvocation(payload, usage, state, statePath, limits) {
   if (!state.isWorker) {
-    if (typeof state.isWorker === 'boolean' && !fs.existsSync(statePath)) {
-      saveState(statePath, state);
-    }
-    return {};
+    return handleMainPreInvocation(payload, usage, state, statePath);
   }
   if (Number(payload.invocationNum || 1) !== 1) {
     return {};
