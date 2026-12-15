@@ -32,7 +32,7 @@ Khi được yêu cầu tạo mới hoặc làm mới `README.md` cho một repo
 
 Xây dựng `README.md` gọn rõ, tập trung vào điều lập trình viên mới cần biết, gồm **10 phần chuẩn** (bỏ qua mục nào không áp dụng thay vì bịa):
 
-1. **Tên Dự Án, Mô Tả & Badges**: Mục tiêu cốt lõi trong 2–3 câu + badges thật (build/version/license nếu có).
+1. **Tên Dự Án, Mô Tả & Badges**: Mục tiêu cốt lõi trong 2–3 câu + badges thật (build/version/license nếu có); tránh nhồi nhãn nội bộ hoặc chi tiết phụ ít trọng tâm vào tiêu đề/mở đầu.
 2. **Công Nghệ Sử Dụng (Tech Stack)**: Ngôn ngữ, framework và phiên bản trích trực tiếp từ manifest.
 3. **Kiến Trúc Tổng Quan**: Tóm tắt ranh giới tầng/module chính + sơ đồ Mermaid gọn (nếu đa thành phần).
 4. **Yêu Cầu Hệ Thống & Bắt Đầu Nhanh (Getting Started)**: Prerequisites, cài đặt, biến môi trường (`.env.example`) và lệnh chạy local đã kiểm chứng.
