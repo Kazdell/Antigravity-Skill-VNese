@@ -21,6 +21,7 @@ trigger: always_on
 ## 2. SIMPLICITY & ZERO DEFENSIVE REDUNDANCY
 - Minimal code solving the exact problem; ban single-use interfaces/wrappers or speculative params.
 - **BE**: Trust type system & domain contracts; validate ONCE at boundary; empty `catch` MUST comment why safe. **FE**: Trust shared controls/responses; validate once centrally; reuse auth/user helpers.
+- **Scope & Stability Brake + Automation ROI**: Before executing net-new features, batch scale-ups, or higher concurrency when known P0 perf/stability/QA debt is open, STOP & warn in `<= 3` lines (open debt + ops cost + Fix-First vs Proceed). Do not propose multi-chat/manual-relay orchestration when user supervision exceeds a deterministic local script or sequential run.
 
 ## 3. CHANGE POLICY & 3-TIER DISPATCH (`Swarm-Only`)
 - **Gates & Frozen Zones**: Ask before DB tables/migrations, public API changes, or multi-file refactors. NEVER touch `shared/ui/`, `shared/utils/`, `core/`, `src/scss/` -> report `DESIGN_SYSTEM_CHANGE_REQUIRED`. Shared hotspots (`*.routes.*`, `api.providers.*`, menu/access, `db-changelog-master.xml`, `messages_*.properties`) = additive-only + listed in Plan.
