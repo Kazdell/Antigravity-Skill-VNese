@@ -22,8 +22,8 @@ const EXPLICIT_SLASH_RE = /^\s*\/(?!goal\b)[a-z0-9_-]+/i;
 const ROUTES = [
   {
     id: 'HEXAGON_RELEASE_GATE',
-    re: /(?:cham diem|danh gia|kiem duyet).{0,25}(?:6 truc|sau truc|phat hanh|truoc khi ban|mo ban|san sang phat hanh)|\b(?:release[- ]?gate|hexagon[- ]?(?:release[- ]?)?gate|hexagon radar)\b|bieu do.{0,25}(?:luc giac|6 truc|chat luong app|danh gia app)|san sang phat hanh chua/i,
-    hint: 'Load `.agents/skills/quality-gate/SKILL.md` (mode: `release` 6-axis Hexagon Gate + Goldfish non-forked Swarm default, floor >=7.5; Read-Only unless fix requested).',
+    re: /(?:cham diem|danh gia|kiem duyet).{0,25}(?:6 truc|sau truc|phat hanh|truoc khi ban|mo ban|san sang phat hanh)|\b(?:release[- ]?gate|hexagon[- ]?(?:release[- ]?)?gate|hexagon radar|octagon(?: radar| gate)?)\b|(?:cham|danh gia|kiem tra|audit).{0,25}(?:8 truc|tam truc|\bavailability\b|\breliability\b|\bscalability\b|\bmaintainability\b|\bobservability\b|do hieu nang)|bieu do.{0,25}(?:luc giac|6 truc|chat luong app|danh gia app)|san sang phat hanh chua/i,
+    hint: 'Load `.agents/skills/quality-gate/SKILL.md` (mode: `release`/`--nfr` 8-pillar Octagon Gate + 5 parallel Goldfish non-forked Swarm workers + perf_probe.py, floor >=7.5; Read-Only unless fix requested).',
   },
   {
     id: 'QUALITY_GATE',

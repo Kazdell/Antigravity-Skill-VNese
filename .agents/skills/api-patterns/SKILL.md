@@ -21,4 +21,4 @@ description: "REST/GraphQL/RPC API design (URI, status, paging, errors, cURL). T
 - Prevent N+1 via **DataLoader** batching; enforce query depth, complexity cost limits, and persisted queries in prod.
 
 ## 4. API Test Artifact Rule
-- When user requests API tests (`cho api test`), output a complete Markdown Artifact with ready-to-run `cURL`/Postman JSON payloads for all business cases + auth header instructions (`Authorization: Bearer <TOKEN>` / Gateway headers).
+- When user requests API tests (`cho api test`), output a complete Markdown Artifact with ready-to-run **Bruno** (`.bru` request files / `bru run` CLI) and `cURL` payloads for all business cases + auth header instructions (`Authorization: Bearer <TOKEN>` / Gateway headers).
