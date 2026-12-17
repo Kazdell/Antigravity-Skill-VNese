@@ -4,7 +4,7 @@
 
 ## TIER 1 — Core Orchestration, BA & Quality (27)
 - `master` — E2E pipeline: `ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`
-- `quality-gate` — `[check|fix|release|release-fix]` Goldfish-default 3-in-1 code gate (`shrink` -> `audit` -> `SonarQube`) + 6-axis Hexagon Release Gate & Radar (`GO/NO-GO`)
+- `quality-gate` — `[check|fix|release|release-fix]` Goldfish-default 3-in-1 code gate (`shrink` -> `audit` -> `SonarQube`) + 8-pillar Octagon Release Gate (5 parallel Goldfish workers, `perf_probe.py`, Radar, `GO/NO-GO`; `--mode hexagon` legacy)
 - `ba` — `[elicit|bpmn|jtbd|uxr|prd|usecase|story|delta]` Discovery, BPMN, PRD, Use Case 13-field, Gherkin AC
 - `plan` — Architecture, Blast Radius, Collision Filter (`DEC-01`), Spec vs Prototype, WBS `<50L`
 - `orchestrate` — 3-Tier Native Swarm dispatch (pin Hydrogen Low/Medium, single verifier)
