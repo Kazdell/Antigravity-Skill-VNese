@@ -1,32 +1,37 @@
 ---
 name: quality-gate
-description: "[check|fix|release|release-fix] Goldfish-default code gate & 6-axis Hexagon Radar. T: verify toàn bộ, release gate."
+description: "[check|fix|release|release-fix] 8-pillar Goldfish Swarm gate & perf bench -> Octagon. T: verify, release."
 ---
 
-# /quality-gate — Code Gate & 6-Axis Release Gate
+# /quality-gate
 
-> **Mode Lock & Goldfish Default**: `check` & `release` = **Read-Only**. Only `fix`/`release-fix` mutate (`tests_after >= tests_before`, respect Frozen Zones). **Goldfish Isolation (non-forked `swarm` `Hydrogen Low/Medium`) is DEFAULT** for `/audit`, Gate Scoring & `/ui-evaluator` (opt-out ONLY on `--direct` or `<= 20L` trivial typo/config). Fixed order: **`/shrink` -> `/audit` -> `SonarQube`**.
+> `check`/`release` = Read-Only. `fix`/`release-fix` mutate (`tests_after >= tests_before`, respect Frozen Zones). Non-forked `swarm` Goldfish is DEFAULT (opt-out ONLY on `--direct` or `<= 20L` typo/config).
 
 ## 1. Modes & Flags
-- `check` *(Read-Only)*: Diff 3-in-1 (`shrink -> audit -> SonarQube + slop-check.py`).
-- `fix` *(Write, test-locked)*: `check` -> batch `Safe` cuts + fixes -> 1x verify.
-- `release` *(alias: `audit`, Read-Only)*: 6-Axis Hexagon Gate (`0.0–10.0`) + live visual QA + `GO/NO-GO` + `.qa/release-gate-history.json` + HTML Radar.
-- `release-fix` *(alias: `fix-to-pass`, Write)*: `release` -> fix P0 blockers -> re-verify until all axes `>= 7.5`.
-- Flags: `[path]`, `--all` (full-repo `/shrink`), `--floor <N>` (default `7.5`).
+- `check` *(Read-Only)*: `shrink -> audit -> SonarQube + slop-check.py` (diff).
+- `fix` *(Write)*: `check` -> 1 batch cuts/fixes -> 1x verify.
+- `release` *(alias `audit`, Read-Only)*: 8-pillar Octagon (`>= floor`) + live QA + `.qa/release-gate-history.json` + Radar.
+- `release-fix` *(alias `fix-to-pass`, Write)*: `release` -> fix P0 -> re-verify until all `>= floor`.
+- Flags: `[path]` | `--all` | `--bench` | `--nfr` | `--direct` | `--mode octagon|hexagon` *(default `octagon`)* | `--floor <N>` *(default `7.5`)*.
 
-## 2. Pipeline A — Code Gate (`check` | `fix`)
-0. **Scope (1 block)**: `git status --short`, `git diff --stat`, `git diff --name-only`; confirm Frozen Zones; probe Sonar (`sonar --version`, `sonar auth status`, or MCP); record `tests_before` if writing.
-1. **`/shrink`**: Load [shrink/SKILL.md](../shrink/SKILL.md); scan dead code/deps/clones (`>= 6L`); `fix` cuts `Safe` only.
-2. **`/audit` + UI Gate**: Load [audit/SKILL.md](../audit/SKILL.md) (Goldfish Swarm); if non-frozen UI diff, run `python -B .agents/skills/ui-design/scripts/slop-check.py <changed_dir>`.
-3. **`SonarQube` (3-tier)**: `sonar analyze secrets <files>` -> Sonar MCP -> `sonar list issues` / static OWASP fallback.
-4. **1x Verify & Report**: `fix` edits in 1 batch -> 1 compile/lint/test (`exit 0`, `tests_after >= tests_before`). Emit `file://` sections: **1. Shrink** | **2. Audit & UI Gate** | **3. SonarQube**.
+## 2. Scope Adapter & Quota
+- `<= 20L` or `--direct`: 0 workers. `<= 5` files (`check`/`fix`): `gf-avail-rel` + `gf-sec-obs-ship`.
+- `> 5` files, `release`, `release-fix`, or `--nfr`: 4–5 parallel Goldfish + `monitor` (`swarm_monitor`).
+- Call `swarm{action:"models"}` first. Pin `Hydrogen Low` (`monitor`/readers) & `Medium` (critics/bench). If Hydrogen `< 15%`: `swarm{action:"model"}` or spawn same-tier equivalent (e.g. `Claude Sonnet 5.5 Low/Medium`).
 
-## 3. Pipeline B — 6-Axis Hexagon Release Gate (`release` | `release-fix`)
-Load [references/hexagon-rubric.md](references/hexagon-rubric.md). Floor **`>= 7.5` per axis** (any `< 7.5` = `NO-GO`).
-- **Evidence Caps**: No real build+test -> `reliability <= 4.0`; no live app launch + `read_file` screenshots -> `visual <= 3.0`; Goldfish timeout/error = `not run` (never `0 findings`). Isolate live runs w/ temp configs or non-UAC preview flags.
-- **Run**: Collect 6-axis evidence (boot/action ms, size, screenshots across Dark/Light/views/min-size -> `read_file`) -> write `<artifact_dir>/scratch/hexagon-input.json` (w/ `git_ref`) -> run:
-  `python -B .agents/skills/quality-gate/scripts/hexagon-gate.py --input <input.json> --history .qa/release-gate-history.json --git-ref <ref> --out-md <artifact_dir>/scratch/report.md --print-html`
-- **3 Deliverables**:
-  1. `release_gate_report.md` (`ArtifactMetadata{UserFacing:true, RequestFeedback:false}`): Line 1 `GO — Sẵn sàng phát hành` | `NO-GO — Chặn phát hành` + Before/After table + screenshots + P0 blockers.
-  2. `hexagon_radar.html` (`generative_ui` `<= 430px` tall, `ArtifactMetadata{UserFacing:true, RequestFeedback:false}`): embed `<agent-embed src="file:///<artifact_dir>/hexagon_radar.html"></agent-embed>`.
-  3. `.qa/release-gate-history.json`. (`release-fix`: emit HTML once at final pass; use JSON/MD only on intermediate loops.)
+## 3. Pipeline A (`check` | `fix`)
+0. `git status --short`, `git diff --stat`, `git diff --name-only`; Frozen Zones; probe Sonar (`sonar --version`/`auth status`/MCP); record `tests_before` if writing.
+1. Run `/shrink` (`scan`; `fix` cuts `Safe` only), `/audit` (Goldfish Swarm; non-frozen UI -> `python -B .agents/skills/ui-design/scripts/slop-check.py <dir>`), `SonarQube` (`sonar analyze secrets` -> MCP -> `sonar list issues`/OWASP).
+2. `fix`: edit in 1 batch -> 1x compile/lint/test (`exit 0`, `tests_after >= tests_before`). Report `file://`: **1. Shrink** | **2. Audit & UI** | **3. SonarQube**.
+
+## 4. Pipeline B (`release` | `release-fix` | `--nfr`)
+Rubric: [references/octagon-rubric.md](references/octagon-rubric.md). Briefs: [references/goldfish-swarm-dispatch.md](references/goldfish-swarm-dispatch.md). Floor **`>= 7.5` each** (any `< 7.5` = `NO-GO`).
+- `gf-avail-rel` (`design_critic`+`codebase_details`+`implementation_readiness`) -> `availability`, `reliability`
+- `gf-perf-scale` (`design_critic`+`inventive_catalyst`+`perf_probe.py`) -> `performance`, `scalability`
+- `gf-arch-maint` (`comprehension`+`structural`+`zoom_out`+`/shrink scan`) -> `maintainability`
+- `gf-sec-obs-ship` (`codebase_details`+`/audit security`+`/shrink weigh`+`SonarQube`) -> `security`, `observability_shipping`
+- `gf-ux-visual` (`comprehension`+`/ui-evaluator`, `release`/`release-fix` only; CLI -> DX Craft) -> `ux_visual`
+- **Perf probe**: `python -B .agents/skills/quality-gate/scripts/perf_probe.py` (`--process-name <n>`|`--pid <p>`|`--exe <path> --launch`, `--footprint`); idle desktop CPU `<= 10%`.
+- **Gate (`egm-synthesizer` rules)**: any worker timeout/error/empty = `not run` -> `NO-GO`. Isolate live runs w/ temp config/non-UAC flags. Run:
+  `python -B .agents/skills/quality-gate/scripts/hexagon-gate.py --mode octagon --input <artifact_dir>/scratch/octagon-input.json --history .qa/release-gate-history.json --git-ref <ref> --out-md <artifact_dir>/scratch/report.md --print-html`
+- **Outputs**: `release_gate_report.md` (`GO — Sẵn sàng phát hành`|`NO-GO — Chặn phát hành`, Before/After, screenshots, P0), `quality_radar.html` (`generative_ui`, `<= 430px`, embed `<agent-embed src="file:///<artifact_dir>/quality_radar.html"></agent-embed>`; final pass only in `release-fix`), `.qa/release-gate-history.json`.

@@ -7,7 +7,7 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
 
 1. **Risk Gate**: High-risk / irreversible changes (DB migration, breaking API, Design System edits, file deletion) -> **STOP & ask approval** first.
 2. **Direct Intent -> Skill Map** *(read target `SKILL.md` directly; NEVER scan `skills/`)*:
-   - Release gate, 6-axis app scoring, pre-ship audit, hexagon radar ("chấm 6 trục", "kiểm duyệt phát hành", "trước khi bán") -> `quality-gate` (`release` Goldfish Swarm default, Read-Only / `release-fix` if fix asked)
+   - Release gate, 8-pillar (octagon)/6-axis app scoring, perf/availability/reliability/scalability/maintainability/observability audit, pre-ship audit, radar ("chấm 8 trục", "tám trục", "đo hiệu năng", "kiểm duyệt phát hành", "trước khi bán") -> `quality-gate` (`release`/`--nfr` 5 parallel Goldfish Swarm workers default, Read-Only / `release-fix` if fix asked)
    - Verify/check all, pre-commit/merge full review -> `quality-gate` (`check` Goldfish Swarm default, Read-Only unless `fix`)
    - End-to-end full delivery -> `master` (`ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`)
    - Independent UI scoring, pixel-only visual audit, before/after UI comparison ("chấm điểm UI", "đánh giá UI độc lập", "so sánh giao diện") -> `ui-evaluator` (`score|compare|gate`, Goldfish non-forked Swarm default, strictly Read-Only)
