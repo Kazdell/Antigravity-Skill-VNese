@@ -17,7 +17,7 @@ description: "3-Tier Native Swarm dispatch (pin Hydrogen Low/Med). T: chia team,
 2. **Start Turn (1 lượt)**:
    - `swarm{action:"title"}` + `swarm{action:"models"}`; nếu `> 6` workers tạo `#channels` riêng.
    - **Model Pinning**: `Gemini 4 Hydrogen (Low)` cho `monitor`, `narrator`, readers (`scout`/`qa-analyst`); `Gemini 4 Hydrogen (Medium)` cho `author` và `verifier` (`High` / `Gemini 4 Neon` chỉ Coordinator hoặc 1 core-arch worker khi thật sự cần).
-   - **Workspace**: Author sửa song song cùng repo dùng `workspace: "share"` (sub-repo tách hẳn có thể `"inherit"`); Reader & Verifier giữ `workspace: "inherit"`. Đặt tên theo vai (`backend`, `frontend`, `verifier`, cấm `agent-1`).
+   - **Workspace**: Parallel author trên file 100% disjoint (đặc biệt khi working tree dirty / multi-wave) -> `workspace: "inherit"`; chỉ dùng `"share"` khi sửa chồng file hoặc build cô lập từ clean HEAD (merge về trước khi `kill`). Reader & Verifier luôn `"inherit"`. Đặt tên theo vai (`backend`, `frontend`, `verifier`, cấm `agent-1`).
    - **Brief 5 ý bắt buộc** (worker trắng ngữ cảnh, không auto-mount MCP/rules/`SessionStart`):
      1. *Scope*: File sở hữu (`You own...`) & vùng cấm chạm (`shared/ui/`, `core/`, `src/scss/`).
      2. *Contract & Skill*: DTO/API schema + path `.agents/skills/<skill>/SKILL.md`.

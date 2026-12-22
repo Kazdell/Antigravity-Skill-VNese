@@ -16,7 +16,9 @@ description: "Route natural user intents (verify all, UI/UX, BA, security, debug
    - BA, requirements, BPMN, PRD/BRD/SRS, Use Case, Story, Gherkin, delta spec -> `business-analysis.md` + `ba`
    - Independent adversarial / Goldfish fresh-eyes review, anti-self-praise audit ("review độc lập", "goldfish", "phản biện thiết kế", "chống tự khen") -> `audit` (Goldfish non-forked Swarm default) or `/egm-review` (full 5-stage design doc)
    - PR/MR/diff review, OWASP security, clean code -> `audit` (Goldfish non-forked Swarm default; `--direct` for `<= 20L` typo/config)
-   - Dead code, unused deps, clones, build weight -> `shrink`
+   - Dead code, unused deps, clones, module boundary slop (`deslop-please`), build weight -> `shrink`
+   - Editorial HTML/SVG diagrams (54 types), redraw Mermaid/draw.io/Excalidraw/PlantUML ("vẽ sơ đồ", "diagram", "kiến trúc SVG") -> `diagram-design`
+   - Local AST knowledge graph, call-chain, blast radius, import cycles ("đồ thị code", "graphify", "blast radius", "callers") -> `graphify` (MCP `graphify` + `graphify update .`)
    - Bug/crash investigation -> `debug` (CoT: Symptom -> `>= 2` hypotheses -> evidence -> root fix)
    - Architecture/WBS planning -> `plan` (ToT: compare 2–3 options by Complexity/Risk/Maintenance)
    - Live web sweep (`>= 3` routes, blank screen, console/HTTP `>= 400`) -> `qa-live-testing` (`sweep` Playwright-first before `browser` subagent)
