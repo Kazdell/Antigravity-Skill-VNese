@@ -96,6 +96,16 @@ const ROUTES = [
     hint: 'Load `.agents/skills/agent-rule-auditor/SKILL.md` (`audit` Read-Only / `add|optimize|sync` + `skill_lint.py`).',
   },
   {
+    id: 'DIAGRAM_DESIGN',
+    re: /(?:ve|tao|thiet ke|redraw|chuyen).{0,25}(?:so do|diagram|svg|flowchart|sequence|er diagram|architecture diagram|sankey|wardley|swimlane)|\b(?:diagram[- ]?design|redraw mermaid|import drawio)\b/i,
+    hint: 'Load `.agents/skills/diagram-design/SKILL.md` (54 editorial HTML+SVG types; verify with self_check.py & verify_geometry.py).',
+  },
+  {
+    id: 'GRAPHIFY_GRAPH',
+    re: /\bgraphify\b|(?:do thi|knowledge graph|call graph|blast radius|import cycles|god nodes).{0,25}(?:code|repo|codebase|du an)?/i,
+    hint: 'Load `.agents/skills/graphify/SKILL.md` (prefer local MCP `graphify` tools or AST CLI `graphify update .`).',
+  },
+  {
     id: 'HANDOVER',
     re: /\b(?:ban giao phien|dong goi ban giao|ket phien|handover)\b/i,
     hint: 'Load `.agents/skills/handover/SKILL.md`.',

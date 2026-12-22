@@ -54,7 +54,7 @@ Tiêu chí đạt: `skill_lint.py` `0 FAIL`, `skill_audit.py` phán quyết `SAF
 ## 5. Playbook Đồng Bộ Đa Nhánh & Local (`sync` — Chỉ Khi User Duyệt)
 
 ### A. Kiến trúc nhánh `Antigravity-Skill-VNese`
-- **Single Source of Truth**: `main` (41 core skills · 12 rules · 5 hooks).
+- **Single Source of Truth**: `main` (43 core skills · 12 rules · 5 hooks).
 - **4 nhánh active nhận lõi từ `main`** (giữ nguyên toàn bộ Tier 4 skills, branch rules, và phần nối thêm trong `agents.md`, `agent-routing.md`, `SKILL_INDEX.md`):
   - `study`: +2 skills (`java-backend-tutor`, `java-interview-drill`).
   - `java`: +9 Spring Boot 4 / Java 21 / Vauthz / JPA / Kafka skills.
@@ -67,7 +67,7 @@ Tiêu chí đạt: `skill_lint.py` `0 FAIL`, `skill_audit.py` phán quyết `SAF
 - **Global (`~/.gemini/config/`) — Single Machine-Wide Source**:
   - `AGENTS.md`: Hiến pháp lõi toàn cục (Simplicity, Frozen Zones, Swarm-Only, Goldfish-By-Default).
   - `rules/`: 11 rule lõi `model_decision`/`glob` từ `main` (`agent-routing`, `ai-agentic`, `backend`, `business-analysis`, `commit-convention`, `debug`, `frontend`, `infrastructure`, `planning-architect`, `security`, `testing-mandatory`) — 0 token always-on cho tới khi trigger.
-  - `skills/`: 41 core skills từ `main` (xóa skill deprecated; giữ skill ngoài repo nếu có).
+  - `skills/`: 43 core skills từ `main` (xóa skill deprecated; giữ skill ngoài repo nếu có).
   - `hooks/` + `hooks.json`: 5 core hooks (`global-*`).
   - `.shared/`: DNA tham chiếu dùng chung.
 - **Dự án Local (CHỈ giữ file đặc thù dự án — CẤM nhân bản file trùng Global)**:
