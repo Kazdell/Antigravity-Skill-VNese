@@ -1,8 +1,8 @@
-# SKILL_INDEX.md — Compact Skill, Rule & Hook Registry (41 Skills · 12 Rules · 5 Hooks)
+# SKILL_INDEX.md — Compact Skill, Rule & Hook Registry (43 Skills · 12 Rules · 5 Hooks)
 
 > Query this index first (Layer 1) before loading a `SKILL.md`. NEVER scan `/skills/`.
 
-## TIER 1 — Core Orchestration, BA & Quality (27)
+## TIER 1 — Core Orchestration, BA & Quality (28)
 - `master` — E2E pipeline: `ba`/`ui-design` -> `plan` -> `orchestrate`/`create` -> `quality-gate`
 - `quality-gate` — `[check|fix|release|release-fix]` Goldfish-default 3-in-1 code gate (`shrink` -> `audit` -> `SonarQube`) + 8-pillar Octagon Release Gate (5 parallel Goldfish workers, `perf_probe.py`, Radar, `GO/NO-GO`; `--mode hexagon` legacy)
 - `ba` — `[elicit|bpmn|jtbd|uxr|prd|usecase|story|delta]` Discovery, BPMN, PRD, Use Case 13-field, Gherkin AC
@@ -12,10 +12,11 @@
 - `debug` — Sherlock root-cause debug (`<=3` files, 3-strike architecture stop)
 - `test` — On-demand scoped tests + test-count lock on refactor
 - `audit` — `[mr|security|goldfish|fix|clean]` Goldfish-default Diff/MR review, OWASP Top 10:2025/CWE & Clean Code
-- `shrink` — `[scan|cut|fix|weigh]` Test-gated dead code/file/dep/clone pruning & build weight
+- `shrink` — `[scan|cut|fix|weigh]` Test-gated dead code/file/dep/clone pruning, `deslop-please` boundary check & build weight
 - `qa-live-testing` — `[sweep|uat]` Playwright-first CLI route sweep & Hybrid Swarm UAT
 - `reframe` — `[dev|sec]` Blind-spot scan (stack, OOS, YAGNI) & 3-zone authorized sec/RE context framing
 - `code-index` — `[init|update]` Multi-repo `SERVICE_INDEX.md` & symbol search
+- `graphify` — `[build|update|query|impact]` Local AST knowledge graph, Leiden communities & MCP blast-radius (`affected`/`shortest_path`/`import_cycles`)
 - `mem0-brain` — `[index|search|remember|recall]` Local AST+FTS5+Vector project brain
 - `repomix-pack` — Secret-safe Repomix bundles for external LLMs
 - `agent-rule-auditor` — `[audit|add|optimize|sync]` Skill/rule lifecycle: 7-axis audit, agent-first author, compress, lint (`skill_lint.py`) & sync
@@ -31,9 +32,10 @@
 - `customize-stack` — Specialize `.agents/` rules per stack (Java/Angular/Rust/.NET/Go/Py)
 - `full-stack-scaffold` — Multi-stack project scaffold (Node/Py/Rust/Mobile + CI/CD)
 
-## TIER 2 — UI/UX, Frontend & TypeScript (4)
+## TIER 2 — UI/UX, Frontend & TypeScript (5)
 - `ui-design` — `[discover|explore|system|during|critique|redesign|polish]` UI/UX, aesthetic perception (`aesthetic-audit.py`, `slop-check.py`, `contrast-check.py`)
 - `ui-evaluator` — `[score|compare|gate]` Independent pixel-only UI evaluator (`0–10` weighted rubric + anti-inflation ceiling caps via `ui_score.py`, Read-Only)
+- `diagram-design` — `[create|import|export]` Editorial self-contained HTML+SVG diagrams (54 visual types, zero Mermaid slop, `self_check.py`/`verify_geometry.py`)
 - `frontend-engineering` — `[react|tailwind|audit]` React/Next perf, Tailwind v4 OKLCH/CVA, 16-area Web Audit
 - `typescript-expert` — Strict TS, generics/conditional/mapped types, monorepo & build perf
 
@@ -53,7 +55,7 @@
 `agents.md` (always_on) | `agent-routing.md` | `business-analysis.md` | `planning-architect.md` | `frontend.md` (glob) | `backend.md` (glob) | `infrastructure.md` (glob) | `security.md` | `ai-agentic.md` | `debug.md` | `testing-mandatory.md` | `commit-convention.md`
 
 ## HOOKS (5 — `.agents/hooks.json`)
-- `hooks/intent-router.js` (`PreInvocation`) — 0-token 16-route VN/EN intent -> skill injector
+- `hooks/intent-router.js` (`PreInvocation`) — 0-token 18-route VN/EN intent -> skill injector
 - `hooks/context-guard.js` (`PreInvocation`/`PreToolUse`) — Context budget & worker read-span guard
 - `hooks/prevent-overwrite.js` (`PreToolUse`) — CRLF normalize & block `>50%` `write_file` wipe
 - `hooks/scan-skill-write.js` (`PreToolUse`) — Block injection/exfil on writes into `.agents/skills/`
