@@ -13,6 +13,7 @@ description: "[scan|cut|fix|weigh] Prune dead code/files/deps/clones & weigh bui
 - `weigh` *(Read-Only)*: Inspect build artifacts (`dist/`, `build/`, `.next/`, `target/release/`, `bin/Release/`): top weights, duplicate bundles, leaked `.map`.
 
 ## 2. Execution
+- **Module Boundary Linter (`deslop-please`)**: On Rust/TS/JS/Go/Python/Java/Kotlin/C++/Swift repos, run `deslop-please [--lang <lang>]` (Read-Only) to catch `field-leak`, shallow wrappers & module cycles before/after pruning.
 - **CLI/MCP Mode** *(if `shrink-anything` or `shrink_*` MCP exists)*: `shrink-anything scan` -> `shrink-anything cut -- <check>` (add `--size dist`) -> read `.shrink/TASK.md`, merge Duplicates & judge `Risky` via `edit_file` -> `shrink-anything verify` -> `shrink-anything report`.
 - **Pure-Agent Mode**:
   1. **Baseline Lock**: Run project check (`npm test`/`cargo test`/`pytest`/`go test ./...`/`dotnet test`/`.\mvnw.cmd test`). If baseline fails -> **STOP**. Record `tests_before`. Report uncovered zones without blind deletes.
